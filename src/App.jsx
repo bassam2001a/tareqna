@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import { Loader2, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
+import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
 import ProfileScreen from './screens/ProfileScreen';
@@ -117,7 +118,7 @@ export default function App() {
   const [hideAreaModalFuture, setHideAreaModalFuture] = useState(false);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    try { const stored = localStorage.getItem('khodnimaak_theme'); return stored !== 'light'; } catch (e) { return true; }
+    try { const stored = localStorage.getItem('khodnimaak_theme'); return stored === 'dark'; } catch (e) { return false; }
   });
 
   useEffect(() => {
@@ -245,7 +246,7 @@ export default function App() {
                   isVerified: false, 
                   verificationStatus: 'none', 
                   completedTripsCount: 0, 
-                  phone: currentUser.email?.split('@')[0] || '', 
+                  phone: (currentUser.email || '').endsWith('@khodnimaak.com') ? currentUser.email.split('@')[0] : '', 
                   gender: 'male',
                   accountRole: 'passenger',
                   reviews: [],
@@ -316,23 +317,49 @@ export default function App() {
 
   useEffect(() => {
     if (!user || isGuest) return;
+    let inboxReady = false; const startedAt = Date.now() - 2000;
     const unsubscribe = onSnapshot(collection(db, `inbox_${user.uid}`), (snapshot) => {
       const inboxData = snapshot.docs.map(doc => { const data = doc.data(); return { id: doc.id, chatId: data?.chatId || doc.id, ...data }; });
       inboxData.sort((a, b) => { try { return safeMillis(b.lastMessageTime || b.createdAt) - safeMillis(a.lastMessageTime || a.createdAt); } catch(e) { return 0; } });
       setMyInbox(inboxData);
+      // تنبيه برسالة/طلب رحلة جديد (مش في أول تحميل)
+      if (inboxReady) {
+        snapshot.docChanges().forEach(ch => {
+          if (ch.type === 'removed') return;
+          const d = ch.doc.data();
+          if (!d || d.lastSenderId === user.uid || !d.lastMessage) return;
+          if (safeMillis(d.lastMessageTime) < startedAt) return;
+          const isReq = d.requestStatus === 'pending';
+          alertUser(isReq ? 'طلب رحلة جديد' : 'رسالة جديدة', String(d.lastMessage).slice(0, 120));
+        });
+      }
+      inboxReady = true;
     });
     return () => unsubscribe();
   }, [user, isGuest]);
 
   useEffect(() => {
     if (!user || isGuest) return;
+    let notifReady = false;
     const q = query(collection(db, 'notifications'), where('userId', '==', user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const notifs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       notifs.sort((a, b) => safeMillis(b.createdAt) - safeMillis(a.createdAt));
       setNotifications(notifs);
+      if (notifReady) {
+        snapshot.docChanges().forEach(ch => { if (ch.type === 'added' && !ch.doc.data().read) alertUser(ch.doc.data().title || 'إشعار جديد', ch.doc.data().body || ''); });
+      }
+      notifReady = true;
     });
     return () => unsubscribe();
+  }, [user, isGuest]);
+
+  useEffect(() => { setUnreadBadge(notifications.filter(n => !n.read).length); }, [notifications]);
+  useEffect(() => {
+    if (!user || isGuest) return undefined;
+    const ask = () => { askNotifyPermissionOnce(); window.removeEventListener('click', ask); };
+    window.addEventListener('click', ask);
+    return () => window.removeEventListener('click', ask);
   }, [user, isGuest]);
 
   const openAreaModalWithSync = () => {
@@ -398,9 +425,33 @@ export default function App() {
     return normA.indexOf(q) - normB.indexOf(q);
   });
 
+  // رقم الموبايل: أرقام عربي → إنجليزي، نشيل المسافات والشرطات، و+20 تبقى 0
+  const normalizeIdentifier = (v) => {
+    if (v.includes('@')) return v.toLowerCase();
+    let t = v.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (!/^[\d+\s-]+$/.test(t)) return t;
+    t = t.replace(/[\s-]/g, '');
+    if (t.startsWith('+20')) t = '0' + t.slice(3);
+    else if (t.startsWith('0020')) t = '0' + t.slice(4);
+    else if (/^20\d{10}$/.test(t)) t = '0' + t.slice(2);
+    return t;
+  };
+
+  const handleGoogleLogin = async () => {
+    setAuthLoading(true); setAlertMsg('');
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try { await signInWithPopup(auth, provider); }
+    catch (error) {
+      if (error && (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment')) { try { await signInWithRedirect(auth, provider); return; } catch (e2) { /* below */ } }
+      if (!error || (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request')) setAlertMsg('تعذر الدخول بجوجل. جرب تاني أو استخدم الموبايل/الإيميل.');
+    } finally { setAuthLoading(false); }
+  };
+
   const handleAuth = async (e) => {
     e.preventDefault(); setAuthLoading(true); setAlertMsg('');
     let identifier = authForm.identifier?.trim() || ''; 
+    identifier = normalizeIdentifier(identifier);
 
     let emailForFirebase = identifier.includes('@') ? identifier : `${identifier}@khodnimaak.com`;
     try {
@@ -1033,6 +1084,7 @@ export default function App() {
               </span>
             )}
             <span className="hidden sm:inline font-black text-lg text-indigo-600 dark:text-indigo-400 tracking-tight">طريقنا</span>
+            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300" dir="ltr" title={`النسخة ${__APP_VERSION__} · ${__APP_BUILD__}`}>{__APP_VERSION__}</span>
           </button>
 
           <button
@@ -1578,6 +1630,7 @@ export default function App() {
             <div className="mb-6 text-center">
               <div className="bg-indigo-600 text-white w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 transform -rotate-3 shadow-lg"><Car size={28} /></div>
               <h1 className="text-2xl font-black mb-1 text-indigo-600 dark:text-indigo-400">طريقنا</h1>
+              <span className="inline-block text-[10px] font-black text-slate-400 mb-1" dir="ltr">{__APP_VERSION__} · {__APP_BUILD__}</span>
               <p className={`${textSecondary} text-xs font-bold mt-1`}>{isLoginMode ? 'سجل دخولك للمتابعة' : 'انضم إلينا الآن وحدد هويتك'}</p>
             </div>
             {alertMsg && <div className="mb-4 bg-rose-100 text-rose-600 p-3 rounded-xl text-xs font-bold text-center border border-rose-200">{alertMsg}</div>}
@@ -1638,6 +1691,7 @@ export default function App() {
               <input type="password" required placeholder="كلمة المرور" value={authForm.password} onChange={e => setAuthForm({...authForm, password: e.target.value})} className={`w-full border rounded-xl py-3 px-4 outline-none font-bold text-sm text-left ${bgInput}`} dir="ltr" />
               <button type="submit" disabled={authLoading} className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-indigo-700 active:scale-95 flex justify-center mt-2 shadow-md">{authLoading ? <Loader2 className="animate-spin m-auto"/> : (isLoginMode ? 'تسجيل الدخول' : 'إنشاء الحساب والبدء')}</button>
             </form>
+            <button type="button" onClick={handleGoogleLogin} disabled={authLoading} className={`w-full mt-3 py-3 rounded-xl text-sm font-black border flex items-center justify-center gap-2 transition-all active:scale-95 ${isDarkMode ? 'border-slate-700 text-slate-100 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50 bg-white'}`}><span className="font-black text-base" style={{color:'#4285F4'}}>G</span> المتابعة بحساب جوجل</button>
             <div className="mt-5 text-center space-y-3">
               <button onClick={() => setIsLoginMode(!isLoginMode)} className="font-bold text-xs text-indigo-600 hover:underline">{isLoginMode ? 'ليس لديك حساب؟ أنشئ حساباً جديداً' : 'لديك حساب بالفعل؟ سجل دخولك'}</button>
               <div className={`flex items-center justify-center gap-2 text-xs ${textSecondary}`}><div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div> أو <div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div></div>
