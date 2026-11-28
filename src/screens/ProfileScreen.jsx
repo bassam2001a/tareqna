@@ -6,6 +6,7 @@ import {
   Bell, Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
+import { pushSupported, isIosNotInstalled, enablePush, disablePush, setAreaAlerts } from '../utils/push';
 import { resizeAndConvertToBase64 } from '../utils/helpers';
 import TripCard from '../components/TripCard';
 import { SUPPORTED_AREAS } from '../utils/gisConstants';
@@ -59,7 +60,7 @@ const MenuSection = ({ title, children, bgCard, isDarkMode }) => (
 const ProfileScreen = ({
   user, userData, setUserData, isGuest, isAdmin, isDarkMode,
   toggleTheme, handleLogout, handleEditName, setShowVerifyModal,
-  setShowAdminPanel, forceSignUpScreen, realTrips = [], openChatFromTrip,
+  setShowAdminPanel, forceSignUpScreen, realTrips = [], openChatFromTrip, userAreas = [],
   triggerToast, onOpenPublicProfile, onOpenGroups
 }) => {
   const [activeModal, setActiveModal] = useState(null); // 'settings' | 'bonus' | 'about' | 'my_trips'
@@ -69,6 +70,24 @@ const ProfileScreen = ({
   const [ecForm, setEcForm] = useState({ name: '', phone: '' });
   const [placesForm, setPlacesForm] = useState({ home: '', work: '', university: '' });
   useEffect(() => { setPlacesForm({ home: userData?.savedPlaces?.home || '', work: userData?.savedPlaces?.work || '', university: userData?.savedPlaces?.university || '' }); }, [userData?.savedPlaces]);
+  const pushOn = !!userData?.pushSub && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  const areaOn = (userData?.pushAreas || []).length > 0;
+  const togglePush = async () => {
+    try {
+      if (!pushSupported()) { triggerToast(isIosNotInstalled() ? 'على الآيفون ثبّت التطبيق على الشاشة الرئيسية الأول' : 'المتصفح ده مش بيدعم الإشعارات'); return; }
+      if (isIosNotInstalled()) { triggerToast('على الآيفون ثبّت التطبيق على الشاشة الرئيسية الأول (مشاركة ← إضافة للشاشة الرئيسية)'); return; }
+      if (pushOn) { await disablePush(user.uid); setUserData(p => { const n = { ...p, pushAreas: [] }; delete n.pushSub; return n; }); triggerToast('اتقفلت إشعارات الجهاز'); }
+      else { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); triggerToast('الإشعارات اتفعلت'); }
+    } catch (e) { triggerToast(e && e.message === 'denied' ? 'الإذن مرفوض: فعّله من إعدادات المتصفح' : 'تعذر تفعيل الإشعارات'); }
+  };
+  const toggleAreaAlerts = async () => {
+    try {
+      if (areaOn) { await setAreaAlerts(user.uid, []); setUserData(p => ({ ...p, pushAreas: [] })); triggerToast('اتقفلت إشعارات المنطقة'); return; }
+      if (!userAreas.length) { triggerToast('اختار منطقتك الأول من الرئيسية'); return; }
+      if (!pushOn) { await togglePush(); if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return; }
+      await setAreaAlerts(user.uid, userAreas); setUserData(p => ({ ...p, pushAreas: userAreas })); triggerToast('هتوصلك إشعارات الرحلات في منطقتك');
+    } catch (e) { triggerToast('تعذر الحفظ'); }
+  };
   const [alertsOn, setAlertsOn] = useState(() => { try { return localStorage.getItem('tareqna_alerts_off') !== '1'; } catch { return true; } });
   const toggleAlerts = () => { const n = !alertsOn; setAlertsOn(n); try { n ? localStorage.removeItem('tareqna_alerts_off') : localStorage.setItem('tareqna_alerts_off', '1'); } catch {} triggerToast(n ? 'الإشعارات شغالة' : 'الإشعارات واقفة على الجهاز ده'); };
   const ecKey = `tareqna_ec_${user?.uid}`;
@@ -335,9 +354,15 @@ const ProfileScreen = ({
               subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
               subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="الإشعارات" subtitle="طلبات الرحلات ووصول السواق"
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="تنبيهات وهو مفتوح" subtitle="صوت وإشعار لما التطبيق شغال"
               onClick={toggleAlerts} checked={alertsOn}
               trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${alertsOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: alertsOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="إشعارات والتطبيق مقفول" subtitle="طلبات الانضمام والقبول والرسائل"
+              onClick={togglePush} checked={pushOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${pushOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: pushOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
+              onClick={toggleAreaAlerts} checked={areaOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
           </MenuSection>
 

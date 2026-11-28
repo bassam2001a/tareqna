@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { sendPush } from '../utils/push';
 import { collection, onSnapshot, addDoc, doc, setDoc, serverTimestamp, getDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { ChevronLeft, Users, User, Loader2, Send, ShieldAlert, CheckCircle2, MessageCircle, Ban, Star, Phone, ShieldCheck, Check, X, Clock, Handshake } from 'lucide-react';
 
@@ -248,6 +249,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
           isSupportChat: isSupport
         };
         await setDoc(doc(db, `inbox_${liveChatInfo.otherPersonId}`, chatId), inboxUpdateOther, { merge: true }); 
+        if (!isAdminSender) sendPush({ kind: 'chat', to: liveChatInfo.otherPersonId, chatId });
       }
     } catch(e) { 
       triggerToast('تعذر إرسال الرسالة'); 

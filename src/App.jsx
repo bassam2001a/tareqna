@@ -9,6 +9,7 @@ import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Pl
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
+import { sendPush } from './utils/push';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
@@ -570,6 +571,7 @@ export default function App() {
           where('to', '==', newTrip.to),
           where('active', '==', true)
         );
+        if (newTrip.type === 'offer' && !newTrip.groupId) sendPush({ kind: 'area', area: newTrip.from, tripId: docRef.id });
         const alertsSnap = await getDocs(alertsQuery);
         
         if (!alertsSnap.empty) {
@@ -689,6 +691,7 @@ export default function App() {
       const { openNegotiation, ...cleanChatDataMe } = chatDataMe;
       await setDoc(chatRefMe, { ...cleanChatDataMe, lastMessageTime: Date.now() }, { merge: true });
       await setDoc(doc(db, `inbox_${trip.userId}`, chatId), { ...chatDataOther }, { merge: true });
+      sendPush({ kind: 'join', to: trip.userId, chatId });
     } catch (err) {
       triggerToast('حدث خطأ في النظام أثناء محاولة فتح الشات.');
       setActiveChat(null); 
@@ -940,6 +943,7 @@ export default function App() {
       await setDoc(doc(db, `inbox_${user.uid}`, chatId), updateDataMe, { merge: true });
       if (chatInfo.otherPersonId && !chatInfo.isGroup && chatInfo.otherPersonId !== 'system') { 
         await setDoc(doc(db, `inbox_${chatInfo.otherPersonId}`, chatId), updateDataOther, { merge: true }); 
+        sendPush({ kind: actionType === 'request' ? 'join' : 'status', to: chatInfo.otherPersonId, chatId });
       }
       await addDoc(collection(db, `chats_${chatId}`), { text: systemText, senderId: 'system', isSystem: true, createdAt: serverTimestamp() });
       
@@ -1609,7 +1613,7 @@ export default function App() {
           realTrips={realTrips}
           openChatFromTrip={openChatFromTrip}
           triggerToast={triggerToast}
-          onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
+          onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)} userAreas={userAreas}
         />
       )}
 
