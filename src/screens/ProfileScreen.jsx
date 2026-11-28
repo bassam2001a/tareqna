@@ -3,7 +3,7 @@ import { doc, updateDoc, collection, query, where, getDocs, writeBatch, addDoc, 
 import { 
   User, ShieldCheck, Star, Car, Package, Settings, Award, Info, LogOut, 
   Moon, Sun, Camera, CheckCircle2, Clock, Gift, ChevronLeft, Eye, Crown, 
-  X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
+  Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { resizeAndConvertToBase64 } from '../utils/helpers';
@@ -59,7 +59,7 @@ const ProfileScreen = ({
   user, userData, setUserData, isGuest, isAdmin, isDarkMode,
   toggleTheme, handleLogout, handleEditName, setShowVerifyModal,
   setShowAdminPanel, forceSignUpScreen, realTrips = [], openChatFromTrip,
-  triggerToast, onOpenPublicProfile
+  triggerToast, onOpenPublicProfile, onOpenGroups
 }) => {
   const [activeModal, setActiveModal] = useState(null); // 'settings' | 'bonus' | 'about' | 'my_trips'
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -414,6 +414,13 @@ const ProfileScreen = ({
               title={`رحلاتي وإعلاناتي (${myTrips.length})`} subtitle="إدارة ما نشرته من رحلات وأمانات"
               onClick={() => setActiveModal('my_trips')}
             />
+            {onOpenGroups && (
+              <MenuRow
+                divider isDarkMode={isDarkMode} icon={Users} tint="bg-emerald-500/10 text-emerald-500"
+                title="المجموعات" subtitle="شغل، جامعة، كومباوند: رحلات مع ناس تعرفهم"
+                onClick={onOpenGroups}
+              />
+            )}
             <MenuRow
               divider isDarkMode={isDarkMode} icon={Award} tint="bg-amber-500/15 text-amber-500"
               title="جوائز وبونص طريقنا" subtitle={`أكملت ${completedCount} رحلة — اطلب شارتك عند إكمال كل مرحلة`}

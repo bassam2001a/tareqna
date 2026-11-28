@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
-  Bell, BusFront, MapPinned, List, X, ChevronRight, ChevronLeft, Plus, 
+  Users, Bell, BusFront, MapPinned, List, X, ChevronRight, ChevronLeft, Plus, 
   Loader2, ChevronLeft as ChevronLeftIcon, Search, MapPin, Sparkles, Compass, 
   Car, CheckCircle2, Package, Shuffle, Bot, Layers, ArrowLeftRight, Check, Navigation, SlidersHorizontal
 } from 'lucide-react';
@@ -18,7 +18,7 @@ const HomeScreen = ({
   homeCategory, setHomeCategory, viewMode, setViewMode, filterType, setFilterType,
   filterFrom, setFilterFrom, filterTo, setFilterTo, openChatFromTrip,
   setSelectedStation, triggerToast, appSettings, userArea, userAreas = [], onOpenAreaModal,
-  onOpenPublicProfile, hasActiveTracker = false
+  onOpenPublicProfile, hasActiveTracker = false, onOpenGroups
 }) => {
   
   const [stationSearchQuery, setStationSearchQuery] = useState('');
@@ -541,7 +541,7 @@ const HomeScreen = ({
 
   const activeFiltersCount = (quickFilter !== 'all' ? 1 : 0) + (showCompletedTrips ? 1 : 0);
 
-  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-indigo-500' : 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500';
+  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-emerald-500' : 'bg-white border-slate-200 text-slate-900 focus:border-emerald-500';
   const textPrimary = isDarkMode ? 'text-white' : 'text-slate-900';
   const textSecondary = isDarkMode ? 'text-slate-400' : 'text-slate-500';
   const bgCard = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
@@ -565,13 +565,13 @@ const HomeScreen = ({
         type="button"
         aria-label="اسأل بيسو"
         onClick={() => setShowBesoModal(true)}
-        className={`fixed ${hasActiveTracker ? 'bottom-[150px]' : 'bottom-[80px]'} left-3 sm:left-8 z-50 flex items-center gap-1.5 px-3 py-2 rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-500/30 border border-white/20 hover:scale-105 active:scale-95 transition-all duration-300 ${
+        className={`fixed ${hasActiveTracker ? 'bottom-[150px]' : 'bottom-[80px]'} left-3 sm:left-8 z-50 flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 border border-white/20 hover:scale-105 active:scale-95 transition-all duration-300 ${
           isScrolling ? 'translate-y-28 opacity-0 pointer-events-none scale-75' : 'translate-y-0 opacity-100 scale-100'
         }`}
       >
         <div className="relative flex items-center justify-center">
           <Bot size={18} />
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-indigo-900"></span>
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-emerald-900"></span>
         </div>
         <span className="text-xs font-black tracking-tight">اسأل بيسو</span>
       </button>
@@ -582,7 +582,7 @@ const HomeScreen = ({
           <div onClick={e => e.stopPropagation()} className={`${bgCard} w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl border dark:border-slate-700 animate-fade-in-up flex flex-col max-h-[85vh]`}>
             <div className="flex items-center justify-between mb-3 shrink-0">
               <h3 className={`font-black text-sm flex items-center gap-1.5 ${textPrimary}`}>
-                <MapPin size={16} className="text-indigo-500" />
+                <MapPin size={16} className="text-emerald-500" />
                 {locationPickerType === 'from' ? 'اختر نقطة الانطلاق (من)' : 'اختر الوجهة (إلى)'}
               </h3>
               <button aria-label="إغلاق" onClick={() => { setLocationPickerType(null); setLocationPickerSearch(''); }} className="p-2 rounded-full bg-slate-100 dark:bg-slate-800"><X size={16} /></button>
@@ -606,7 +606,7 @@ const HomeScreen = ({
                   setLocationPickerType(null); setLocationPickerSearch('');
                 }}
                 className={`col-span-2 p-2.5 rounded-xl text-xs font-black border transition-all flex items-center justify-center gap-1.5 ${
-                  (locationPickerType === 'from' ? !filterFrom : !filterTo) ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  (locationPickerType === 'from' ? !filterFrom : !filterTo) ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                 }`}
               >
                 {locationPickerType === 'from' ? 'الكل (إلغاء نقطة الانطلاق)' : 'الكل (إلغاء الوجهة)'}
@@ -622,7 +622,7 @@ const HomeScreen = ({
                       setLocationPickerType(null); setLocationPickerSearch('');
                     }}
                     className={`p-2.5 rounded-xl text-xs font-black border transition-all flex items-center justify-center gap-1 active:scale-95 ${
-                      isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                      isSelected ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
                     }`}
                   >
                     {isSelected && <Check size={12} className="shrink-0" />}
@@ -639,7 +639,7 @@ const HomeScreen = ({
       {viewMode === 'list' && (
         <div className="mb-2 animate-fade-in-up">
           {appSettings?.bannerText && (
-            <div className="mb-1 px-2 border-r-4 border-indigo-500">
+            <div className="mb-1 px-2 border-r-4 border-emerald-500">
               <h2 className={`font-black text-xs ${textPrimary} leading-relaxed`}>{appSettings.bannerText}</h2>
             </div>
           )}
@@ -659,7 +659,7 @@ const HomeScreen = ({
                   <button onClick={nextSlide} className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 bg-black/35 hover:bg-black/55 text-white p-1 rounded-full backdrop-blur-sm transition-all md:opacity-0 group-hover:opacity-100"><ChevronLeft size={14} /></button>
                   <div className="absolute bottom-1.5 left-0 right-0 flex justify-center gap-1 z-20">
                     {banners.map((_, idx) => (
-                      <button key={idx} onClick={() => setCurrentSlide(idx)} className={`h-1 rounded-full transition-all duration-300 shadow-sm ${idx === currentSlide ? 'w-4 bg-indigo-600' : 'w-1.5 bg-white/80 hover:bg-white'}`}></button>
+                      <button key={idx} onClick={() => setCurrentSlide(idx)} className={`h-1 rounded-full transition-all duration-300 shadow-sm ${idx === currentSlide ? 'w-4 bg-emerald-600' : 'w-1.5 bg-white/80 hover:bg-white'}`}></button>
                     ))}
                   </div>
                 </>
@@ -670,17 +670,17 @@ const HomeScreen = ({
       )}
 
       {/* 2. شريط الأقسام المدمج */}
-      <div className={`grid ${isAdmin ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5 mb-2.5 pointer-events-auto relative z-10`}>
+      <div className={`grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 mb-2.5 pointer-events-auto relative z-10`}>
         <button
           onClick={() => { setViewMode('list'); setHomeCategory('travel'); setFilterTo(''); setShowCompletedTrips(false); }}
           className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${
-            viewMode === 'list' && homeCategory === 'travel' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-indigo-400`
+            viewMode === 'list' && homeCategory === 'travel' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-emerald-400`
           }`}
         >
           <Car size={17} className="shrink-0" />
           <span className="text-xs font-black tracking-tight">سفريات</span>
           {availableTravelCount > 0 && (
-            <span className={`px-1.5 py-0.5 rounded-full text-xs font-black ${viewMode === 'list' && homeCategory === 'travel' ? 'bg-white text-indigo-600' : 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-300'}`}>
+            <span className={`px-1.5 py-0.5 rounded-full text-xs font-black ${viewMode === 'list' && homeCategory === 'travel' ? 'bg-white text-emerald-600' : 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300'}`}>
               {availableTravelCount}
             </span>
           )}
@@ -689,13 +689,13 @@ const HomeScreen = ({
         <button
           onClick={() => { setViewMode('list'); setHomeCategory('parcel'); setFilterTo(''); setShowCompletedTrips(false); }}
           className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${
-            viewMode === 'list' && homeCategory === 'parcel' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-indigo-400`
+            viewMode === 'list' && homeCategory === 'parcel' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-emerald-400`
           }`}
         >
           <Package size={17} className="shrink-0" />
           <span className="text-xs font-black tracking-tight">توصيل</span>
           {availableParcelCount > 0 && (
-            <span className={`px-1.5 py-0.5 rounded-full text-xs font-black ${viewMode === 'list' && homeCategory === 'parcel' ? 'bg-white text-indigo-600' : 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-300'}`}>
+            <span className={`px-1.5 py-0.5 rounded-full text-xs font-black ${viewMode === 'list' && homeCategory === 'parcel' ? 'bg-white text-emerald-600' : 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300'}`}>
               {availableParcelCount}
             </span>
           )}
@@ -704,18 +704,25 @@ const HomeScreen = ({
         <button
           onClick={() => { setViewMode('list'); setHomeCategory('stations'); setFilterTo(''); }}
           className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${
-            viewMode === 'list' && homeCategory === 'stations' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-indigo-400`
+            viewMode === 'list' && homeCategory === 'stations' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-emerald-400`
           }`}
         >
           <BusFront size={17} className="shrink-0" />
           <span className="text-xs font-black tracking-tight">مواقف مصر</span>
         </button>
 
+        {onOpenGroups && !isGuest && (
+          <button onClick={onOpenGroups} className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${bgCard} text-slate-600 dark:text-slate-300`}>
+            <Users size={17} className="shrink-0" />
+            <span className="text-xs font-black tracking-tight">المجموعات</span>
+          </button>
+        )}
+
         {isAdmin && (
           <button
             onClick={() => setViewMode(viewMode === 'list' ? 'map' : 'list')}
             className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${
-              viewMode === 'map' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-indigo-400`
+              viewMode === 'map' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : `${bgCard} text-slate-600 dark:text-slate-300 hover:border-emerald-400`
             }`}
           >
             {viewMode === 'map' ? <List size={17} className="shrink-0" /> : <MapPinned size={17} className="shrink-0" />}
@@ -761,7 +768,7 @@ const HomeScreen = ({
                   onClick={() => setLocationPickerType('from')}
                   className={`flex-1 h-10 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 text-right min-w-0 ${bgInput}`}
                 >
-                  <span className="w-2.5 h-2.5 rounded-full border-2 border-indigo-500 shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-emerald-500 shrink-0" />
                   <span className="truncate">
                     {filterFrom || (activeUserAreas.length > 0 ? `منطقتك (${activeUserAreas.length})` : 'من: الكل')}
                   </span>
@@ -771,7 +778,7 @@ const HomeScreen = ({
                   type="button"
                   onClick={handleSwapLocations}
                   aria-label="عكس الاتجاه"
-                  className={`w-9 h-10 rounded-xl border flex items-center justify-center shrink-0 active:scale-95 transition-transform ${isDarkMode ? 'bg-slate-800 border-slate-700 text-indigo-400' : 'bg-slate-50 border-slate-200 text-indigo-600'}`}
+                  className={`w-9 h-10 rounded-xl border flex items-center justify-center shrink-0 active:scale-95 transition-transform ${isDarkMode ? 'bg-slate-800 border-slate-700 text-emerald-400' : 'bg-slate-50 border-slate-200 text-emerald-600'}`}
                 >
                   <ArrowLeftRight size={15} />
                 </button>
@@ -781,7 +788,7 @@ const HomeScreen = ({
                   onClick={() => setLocationPickerType('to')}
                   className={`flex-1 h-10 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 text-right min-w-0 ${bgInput}`}
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
                   <span className="truncate">{filterTo || 'إلى: كل الوجهات'}</span>
                 </button>
 
@@ -806,7 +813,7 @@ const HomeScreen = ({
                         onClick={() => setFilterType(t.id)}
                         className={`h-8 rounded-lg text-xs font-black transition-colors ${
                           filterType === t.id
-                            ? (isDarkMode ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-indigo-700 shadow-sm')
+                            ? (isDarkMode ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-emerald-700 shadow-sm')
                             : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
@@ -818,12 +825,12 @@ const HomeScreen = ({
                 <button
                   type="button" aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)}
                   className={`h-9 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 shrink-0 transition-colors ${homeCategory === 'travel' ? '' : 'flex-1'} ${
-                    showFilters || activeFiltersCount > 0 ? 'bg-indigo-600 text-white border-indigo-600' : bgInput
+                    showFilters || activeFiltersCount > 0 ? 'bg-emerald-600 text-white border-emerald-600' : bgInput
                   }`}
                 >
                   <SlidersHorizontal size={14} />
                   <span>فلاتر</span>
-                  {activeFiltersCount > 0 && <span className="bg-white text-indigo-600 rounded-full px-1.5 text-xs font-black">{activeFiltersCount}</span>}
+                  {activeFiltersCount > 0 && <span className="bg-white text-emerald-600 rounded-full px-1.5 text-xs font-black">{activeFiltersCount}</span>}
                 </button>
               </div>
 
@@ -843,7 +850,7 @@ const HomeScreen = ({
                         onClick={() => { setShowCompletedTrips(false); setQuickFilter(chip.id); }}
                         className={`h-8 px-3 rounded-full text-xs font-black border shrink-0 transition-colors ${
                           active
-                            ? (chip.id === 'females' ? 'bg-pink-600 text-white border-pink-600' : 'bg-indigo-600 text-white border-indigo-600')
+                            ? (chip.id === 'females' ? 'bg-pink-600 text-white border-pink-600' : 'bg-emerald-600 text-white border-emerald-600')
                             : (isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-600')
                         }`}
                       >
@@ -889,11 +896,11 @@ const HomeScreen = ({
                        />
                        {stationSearchQuery && <button onClick={() => setStationSearchQuery('')}><X size={13} className="text-slate-400 hover:text-rose-500"/></button>}
                      </div>
-                     <button type="button" aria-label="فلاتر المواقف" aria-expanded={showStationFilters} onClick={() => setShowStationFilters(v => !v)} className={`w-10 rounded-xl border flex items-center justify-center shrink-0 h-full ${showStationFilters || stationLocationFilter !== 'all' || stationCrowdFilter !== 'all' ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>
+                     <button type="button" aria-label="فلاتر المواقف" aria-expanded={showStationFilters} onClick={() => setShowStationFilters(v => !v)} className={`w-10 rounded-xl border flex items-center justify-center shrink-0 h-full ${showStationFilters || stationLocationFilter !== 'all' || stationCrowdFilter !== 'all' ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>
                        <SlidersHorizontal size={15} />
                      </button>
                      {!isGuest && (
-                       <button onClick={() => setShowAddStation(true)} className="flex items-center justify-center gap-1 px-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors shrink-0 h-full text-xs font-black shadow-sm">
+                       <button onClick={() => setShowAddStation(true)} className="flex items-center justify-center gap-1 px-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors shrink-0 h-full text-xs font-black shadow-sm">
                          <Plus size={14}/> <span>أضف موقف</span>
                        </button>
                      )}
@@ -901,9 +908,9 @@ const HomeScreen = ({
 
                    {/* لو المستخدم كتب مسار كامل (من ... إلى ...) جوه شريط بحث المواقف نعرضله النتيجة فوراً من محرك بيسو */}
                    {smartSearchOutput?.kind === 'route' && smartSearchOutput.plan?.options?.length > 0 && (
-                     <div className="p-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 space-y-1.5 animate-fade-in-up">
+                     <div className="p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 space-y-1.5 animate-fade-in-up">
                        <div className="flex items-center justify-between">
-                         <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
+                         <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
                             أفضل مسار محسوب لبحثك:
                          </span>
                          <span className="text-xs font-black text-emerald-600 bg-emerald-500/15 px-2 py-0.5 rounded-md">
@@ -933,7 +940,7 @@ const HomeScreen = ({
                          type="button"
                          onClick={() => setStationLocationFilter('all')}
                          className={`px-2.5 py-1 rounded-lg text-xs font-black border shrink-0 transition-all ${
-                           stationLocationFilter === 'all' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
+                           stationLocationFilter === 'all' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
                          }`}
                        >
                          الكل
@@ -942,7 +949,7 @@ const HomeScreen = ({
                          <button
                            key={loc} type="button" onClick={() => setStationLocationFilter(loc)}
                            className={`px-2.5 py-1 rounded-lg text-xs font-black border shrink-0 transition-all ${
-                             stationLocationFilter === loc ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                             stationLocationFilter === loc ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                            }`}
                          >
                             {loc}
@@ -982,7 +989,7 @@ const HomeScreen = ({
                              key={s.id}
                              type="button"
                              onClick={() => setStationSearchQuery(s.name)}
-                             className="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-500 text-xs font-black"
+                             className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-xs font-black"
                            >
                              {s.name}
                            </button>
@@ -999,10 +1006,10 @@ const HomeScreen = ({
                    visibleStations.map(station => {
                      const displayRoutes = getStationDisplayRoutes(station);
                      return (
-                       <div key={station.id} onClick={() => setSelectedStation(station)} className={`p-3 rounded-2xl border shadow-sm hover:shadow-md cursor-pointer transition-all flex flex-col justify-between gap-2 ${bgCard} hover:border-indigo-500/60`}>
+                       <div key={station.id} onClick={() => setSelectedStation(station)} className={`p-3 rounded-2xl border shadow-sm hover:shadow-md cursor-pointer transition-all flex flex-col justify-between gap-2 ${bgCard} hover:border-emerald-500/60`}>
                          <div className="flex justify-between items-start gap-2">
                            <div className="flex items-center gap-2 min-w-0">
-                             <div className="w-8 h-8 bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center shrink-0">
+                             <div className="w-8 h-8 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
                                <BusFront size={16}/>
                              </div>
                              <div className="min-w-0">
@@ -1016,7 +1023,7 @@ const HomeScreen = ({
                            <div className="flex items-center gap-1 shrink-0">
                              {station.crowdStatus === 'crowded' && <span className="text-xs bg-rose-500/15 text-rose-500 px-1.5 py-0.5 rounded font-black"> زحمة</span>}
                              {station.crowdStatus === 'empty' && <span className="text-xs bg-emerald-500/15 text-emerald-500 px-1.5 py-0.5 rounded font-black"> رايق</span>}
-                             <span className="text-xs font-black text-indigo-500 bg-indigo-500/10 px-1.5 py-0.5 rounded">
+                             <span className="text-xs font-black text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                                {displayRoutes.length} خط
                              </span>
                            </div>
@@ -1032,7 +1039,7 @@ const HomeScreen = ({
                                  )}
                                </span>
                              ))}
-                             {displayRoutes.length > 4 && <span className="text-xs font-black text-indigo-500 px-1">+{displayRoutes.length - 4}</span>}
+                             {displayRoutes.length > 4 && <span className="text-xs font-black text-emerald-500 px-1">+{displayRoutes.length - 4}</span>}
                            </div>
                          ) : (
                            <div className="text-xs font-bold text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-1.5 rounded-lg text-center border border-dashed dark:border-slate-800">
@@ -1044,7 +1051,7 @@ const HomeScreen = ({
                            <a href={station.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(station.name + ' ' + station.location)}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="py-1.5 px-2.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-black flex items-center justify-center gap-1 transition-colors shrink-0">
                              <MapPinned size={12}/> الخريطة
                            </a>
-                           <button className="flex-1 py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1 transition-colors shadow-sm">
+                           <button className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1 transition-colors shadow-sm">
                              <span>التفاصيل والخطوط</span> <ChevronLeftIcon size={12}/>
                            </button>
                          </div>
@@ -1058,7 +1065,7 @@ const HomeScreen = ({
                  {hasAreaOrSearchFilter && exactMatchedTrips.length > 0 && (
                    <div className="col-span-1 md:col-span-2 lg:col-span-3 mb-0.5">
                      <div className={`p-2 rounded-2xl border transition-all max-w-xl mx-auto ${
-                       isDarkMode ? 'bg-slate-900 border-indigo-500/30' : 'bg-indigo-50/60 border-indigo-200/80'
+                       isDarkMode ? 'bg-slate-900 border-emerald-500/30' : 'bg-emerald-50/60 border-emerald-200/80'
                      }`}>
                        <div className="flex items-center justify-between gap-1 mb-1.5 px-1">
                          <div className="flex items-center gap-1 min-w-0">
@@ -1069,14 +1076,14 @@ const HomeScreen = ({
                          <div className="flex items-center gap-1 shrink-0">
                            {!showAllAreaTrips && exactMatchedTrips.length > 1 && (
                              <div className="flex items-center gap-0.5 bg-white/80 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
-                               <button type="button" onClick={prevAreaTrip} className="p-0.5 hover:text-indigo-500"><ChevronRight size={11} /></button>
-                               <span className="text-xs font-black text-indigo-500 px-0.5">{areaSlideIndex + 1}/{exactMatchedTrips.length}</span>
-                               <button type="button" onClick={nextAreaTrip} className="p-0.5 hover:text-indigo-500"><ChevronLeft size={11} /></button>
+                               <button type="button" onClick={prevAreaTrip} className="p-0.5 hover:text-emerald-500"><ChevronRight size={11} /></button>
+                               <span className="text-xs font-black text-emerald-500 px-0.5">{areaSlideIndex + 1}/{exactMatchedTrips.length}</span>
+                               <button type="button" onClick={nextAreaTrip} className="p-0.5 hover:text-emerald-500"><ChevronLeft size={11} /></button>
                              </div>
                            )}
 
                            {exactMatchedTrips.length > 1 && (
-                             <button type="button" onClick={() => setShowAllAreaTrips(prev => !prev)} className={`px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1 transition-all ${showAllAreaTrips ? 'bg-slate-800 text-white dark:bg-slate-700' : 'bg-indigo-600 text-white'}`}>
+                             <button type="button" onClick={() => setShowAllAreaTrips(prev => !prev)} className={`px-2.5 py-1 rounded-lg text-xs font-black flex items-center gap-1 transition-all ${showAllAreaTrips ? 'bg-slate-800 text-white dark:bg-slate-700' : 'bg-emerald-600 text-white'}`}>
                                <Layers size={10} /> <span>{showAllAreaTrips ? 'ضم' : 'الكل'}</span>
                              </button>
                            )}
@@ -1123,7 +1130,7 @@ const HomeScreen = ({
                         {showCompletedTrips ? 'لا توجد رحلات مكتملة في هذا القسم' : 'لا توجد رحلات مطابقة لهذا الفلتر حالياً'}
                       </h3>
                       {quickFilter !== 'all' && (
-                        <button onClick={() => setQuickFilter('all')} className="mt-2.5 px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-black">
+                        <button onClick={() => setQuickFilter('all')} className="mt-2.5 px-3 py-1 bg-emerald-600 text-white rounded-lg text-xs font-black">
                           إظهار كل الرحلات
                         </button>
                       )}
@@ -1133,11 +1140,11 @@ const HomeScreen = ({
                  {similarTrips.length > 0 && (
                    <>
                      <div className="col-span-1 md:col-span-2 lg:col-span-3 flex items-center justify-between px-1 mt-0.5 pt-1 border-t border-slate-200 dark:border-slate-800">
-                       <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                       <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                          <Compass size={13}/> 
                          {hasAreaOrSearchFilter ? `رحلات مجاورة ومقترحات (${similarTrips.length})` : `الرحلات المتاحة (${similarTrips.length})`}
                        </span>
-                       <button onClick={handleReshuffleTrips} className="text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/60 flex items-center gap-0.5">
+                       <button onClick={handleReshuffleTrips} className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-0.5">
                          <Shuffle size={10} /> خلط الكروت
                        </button>
                      </div>
@@ -1224,7 +1231,7 @@ const HomeScreen = ({
                 ) : (
                   <div
                     onClick={() => setSelectedStation(selectedMapItem.data)}
-                    className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer border-indigo-500/50 ${isDarkMode ? 'bg-slate-800' : 'bg-indigo-50/60'}`}
+                    className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer border-emerald-500/50 ${isDarkMode ? 'bg-slate-800' : 'bg-emerald-50/60'}`}
                   >
                     <div>
                       <h4 className={`text-xs font-black ${textPrimary}`}> {selectedMapItem.data.name}</h4>
@@ -1232,7 +1239,7 @@ const HomeScreen = ({
                         {selectedMapItem.data.location} • {getStationDisplayRoutes(selectedMapItem.data).length} خطوط متاحة
                       </p>
                     </div>
-                    <button className="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-black">
+                    <button className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-black">
                       عرض الخطوط والتعريفة
                     </button>
                   </div>
@@ -1243,7 +1250,7 @@ const HomeScreen = ({
 
           <div className={`p-3.5 rounded-2xl border shadow-sm ${bgCard}`}>
             <h4 className={`font-black text-xs mb-2.5 flex items-center gap-1.5 ${textPrimary}`}>
-              <Navigation size={14} className="text-indigo-500" /> تصفح سريع حسب المنطقة:
+              <Navigation size={14} className="text-emerald-500" /> تصفح سريع حسب المنطقة:
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               {effectiveAreas.map(area => {
@@ -1254,7 +1261,7 @@ const HomeScreen = ({
                     key={area}
                     onClick={() => { setFilterFrom(area); setViewMode('list'); setHomeCategory('travel'); }}
                     className={`p-2 rounded-xl border text-right transition-all flex flex-col gap-1 ${
-                      isMyArea ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400' : count > 0 ? (isDarkMode ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-50 border-slate-200') : (isDarkMode ? 'bg-slate-900/40 border-slate-800/80 opacity-60' : 'bg-slate-50/50 border-slate-200/60 opacity-60')
+                      isMyArea ? 'bg-emerald-600/10 border-emerald-500 text-emerald-400' : count > 0 ? (isDarkMode ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-50 border-slate-200') : (isDarkMode ? 'bg-slate-900/40 border-slate-800/80 opacity-60' : 'bg-slate-50/50 border-slate-200/60 opacity-60')
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
@@ -1265,7 +1272,7 @@ const HomeScreen = ({
                       <span className={`text-xs font-black px-1.5 py-0.5 rounded ${count > 0 ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/10 text-slate-400'}`}>
                         {count > 0 ? `${count} رحلة نشطة` : 'لا توجد رحلات'}
                       </span>
-                      {isMyArea && <span className="text-xs font-black text-indigo-400">منطقتك </span>}
+                      {isMyArea && <span className="text-xs font-black text-emerald-400">منطقتك </span>}
                     </div>
                   </button>
                 );
@@ -1296,7 +1303,7 @@ const HomeScreen = ({
           <div className={`${bgCard} w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col border animate-fade-in-up dark:border-slate-700`}>
              <div className="flex justify-between items-center mb-3.5">
                <h3 className={`font-black text-base flex items-center gap-2 ${textPrimary}`}>
-                 <BusFront size={18} className="text-indigo-500" /> إضافة موقف جديد
+                 <BusFront size={18} className="text-emerald-500" /> إضافة موقف جديد
                </h3>
                <button aria-label="إغلاق" onClick={() => setShowAddStation(false)} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-rose-100 hover:text-rose-500 transition-colors"><X size={16}/></button>
              </div>
@@ -1331,7 +1338,7 @@ const HomeScreen = ({
                   className={`w-full p-3 rounded-xl border text-xs font-bold outline-none ${bgInput}`} dir="ltr"
                 />
 
-                <button type="submit" disabled={isSubmittingStation} className="w-full bg-indigo-600 text-white py-3 rounded-xl font-black text-xs flex justify-center items-center gap-2 mt-1 hover:bg-indigo-700 active:scale-95 transition-transform shadow-md">
+                <button type="submit" disabled={isSubmittingStation} className="w-full bg-emerald-600 text-white py-3 rounded-xl font-black text-xs flex justify-center items-center gap-2 mt-1 hover:bg-emerald-700 active:scale-95 transition-transform shadow-md">
                   {isSubmittingStation ? <Loader2 size={16} className="animate-spin"/> : 'حفظ الموقف الآن '}
                 </button>
              </form>

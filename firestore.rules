@@ -39,6 +39,18 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
     }
 
+    // ---- groups (work / university / compound) ----
+    match /tareqna_groups/{gid} {
+      allow read: if signedIn();
+      allow create: if member() && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid];
+      allow update: if isAdmin()
+        || (member() && resource.data.ownerId == request.auth.uid)
+        || (member() && changedKeys().hasOnly(['memberIds'])
+            && (request.resource.data.memberIds.hasAll(resource.data.memberIds.removeAll([request.auth.uid]))));
+      allow delete: if isAdmin() || (member() && resource.data.ownerId == request.auth.uid);
+    }
+
     // ---- stations ----
     match /khodni_maak_stations/{id} {
       allow read: if signedIn();

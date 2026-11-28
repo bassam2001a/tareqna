@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import RequestsScreen from './components/RequestsScreen';
+import GroupsScreen from './components/GroupsScreen';
 import { Loader2, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
@@ -155,6 +156,7 @@ export default function App() {
   const [activeChat, setActiveChat] = useState(null);
   
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showGroups, setShowGroups] = useState(false);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   
@@ -1235,6 +1237,12 @@ export default function App() {
         </button>
       )}
 
+      {showGroups && !isGuest && user && (
+        <GroupsScreen user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} triggerToast={triggerToast}
+          onClose={() => setShowGroups(false)}
+          onPostInGroup={(gid) => { setNewTrip(n => ({ ...n, groupId: gid })); setShowAddModal(true); }} />
+      )}
+
       {showAddModal && !isGuest && (
         <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[200] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto">
           <div className={`${bgCard} w-full sm:max-w-md max-h-[90vh] sm:max-h-[85vh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
@@ -1391,9 +1399,9 @@ export default function App() {
                   <div className="space-y-2 pt-1">
 
                     {newTrip.recurring && (
-                      <div className="grid grid-cols-7 gap-1">
-                        {[['ح',0],['ن',1],['ث',2],['ر',3],['خ',4],['ج',5],['س',6]].map(([l,d]) => (
-                          <button key={d} type="button" onClick={() => setNewTrip({ ...newTrip, recurDays: newTrip.recurDays.includes(d) ? newTrip.recurDays.filter(x => x !== d) : [...newTrip.recurDays, d] })} className={`py-2 rounded-lg text-xs font-black border ${newTrip.recurDays.includes(d) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>{l}</button>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[['الأحد',0],['الاثنين',1],['الثلاثاء',2],['الأربعاء',3],['الخميس',4],['الجمعة',5],['السبت',6]].map(([l,d]) => (
+                          <button key={d} type="button" onClick={() => setNewTrip({ ...newTrip, recurDays: newTrip.recurDays.includes(d) ? newTrip.recurDays.filter(x => x !== d) : [...newTrip.recurDays, d] })} className={`px-3.5 py-2 rounded-full text-xs font-black border ${newTrip.recurDays.includes(d) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>{l}</button>
                         ))}
                       </div>
                     )}
@@ -1472,7 +1480,7 @@ export default function App() {
 
       {activeTab === 'home' && (
         <HomeScreen 
-          user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips} stations={stations} links={links} transit={transit} areas={allAreas} isGuest={isGuest}
+          user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips.filter(t => !t.groupId)} onOpenGroups={() => setShowGroups(true)} stations={stations} links={links} transit={transit} areas={allAreas} isGuest={isGuest}
           homeCategory={homeCategory} setHomeCategory={setHomeCategory} viewMode={viewMode} setViewMode={setViewMode} filterType={filterType} setFilterType={setFilterType}
           filterFrom={filterFrom} setFilterFrom={setFilterFrom} filterTo={filterTo} setFilterTo={setFilterTo} openChatFromTrip={openChatFromTrip}
           setSelectedStation={setSelectedStation} triggerToast={triggerToast} appSettings={appSettings} 
@@ -1486,7 +1494,7 @@ export default function App() {
       )}
 
       {activeTab === 'profile' && (
-        <ProfileScreen 
+        <ProfileScreen onOpenGroups={() => setShowGroups(true)} 
           user={user} 
           userData={userData} 
           setUserData={setUserData} 
