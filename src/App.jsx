@@ -10,7 +10,7 @@ import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Pl
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
 import { sendPush, pushSupported, isIosNotInstalled, enablePush } from './utils/push';
-import { installLocationShim, askLocation, setLocationEnabled, permAsked, markPermAsked } from './utils/perm';
+import { askLocation, permAsked, markPermAsked } from './utils/perm';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
@@ -202,7 +202,6 @@ export default function App() {
   const [showPerm, setShowPerm] = useState(false);
   const [permBusy, setPermBusy] = useState(false);
   const [showDriverGate, setShowDriverGate] = useState(false);
-  useEffect(() => { installLocationShim(); }, []);
   useEffect(() => {
     if (!user || isGuest || !userData) return;
     if (permAsked(user.uid)) return;
@@ -211,9 +210,12 @@ export default function App() {
   }, [user, isGuest, userData]);
   const runPermFlow = async () => {
     setPermBusy(true);
-    try { setLocationEnabled(true); await askLocation(); } catch (e) { /* ignore */ }
+    // الأول الإشعارات، وبعدها الموقع
     try { if (pushSupported() && !isIosNotInstalled()) { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); } } catch (e) { /* ignore */ }
+    let r = { ok: false };
+    try { r = await askLocation(); } catch (e) { /* ignore */ }
     markPermAsked(user.uid); setPermBusy(false); setShowPerm(false);
+    triggerToast(r.ok ? 'تم تحديد موقعك' : 'الموقع مش متاح، تقدر تفعله من إعدادات الجهاز');
   };
   const skipPerm = () => { markPermAsked(user.uid); setShowPerm(false); };
   const driverReady = !!(userData?.carModel && (userData?.isVerified)) || isAdmin;

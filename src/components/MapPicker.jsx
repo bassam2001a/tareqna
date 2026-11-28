@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Search, Loader2, Crosshair, Check } from 'lucide-react';
 import { loadLeaflet } from './TripRouteMap';
+import { locState, watchLocState, askLocation, LOC_HELP } from '../utils/perm';
 
 const BBOX = 'bbox=24.5,21.5,37,32.2';
 const labelOf = (p) => [p.name, p.street, p.district || p.locality, p.city, p.state].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3).join('، ');
@@ -70,17 +71,27 @@ export default function MapPicker({ title, initial, onConfirm, onClose }) {
     if (window.L && mapRef.current) { place(window.L, r.lat, r.lng, true); setPin({ ...r }); setNaming(false); }
   };
 
+  const [locSt, setLocSt] = React.useState('granted');
+  React.useEffect(() => { let off = () => {}; locState().then(setLocSt); off = watchLocState(setLocSt); return off; }, []);
+  const enableLoc = async () => { const r = await askLocation(); setLocSt(r.state); if (r.ok && window.L && mapRef.current) place(window.L, r.coords.latitude, r.coords.longitude, true); };
   const myLoc = () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition((p) => { if (window.L && mapRef.current) place(window.L, p.coords.latitude, p.coords.longitude, true); }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
   };
 
+  const locBanner = locSt !== 'granted' && locSt !== 'unsupported' ? (
+    <div className="mx-4 mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-right z-10">
+      <p className="text-xs font-black text-amber-900">{locSt === 'denied' ? LOC_HELP : 'فعّل الموقع عشان نحدد مكانك على الخريطة بسهولة.'}</p>
+      {locSt === 'prompt' && <button onClick={enableLoc} className="mt-2 px-4 h-9 rounded-xl bg-[#0b6b52] text-white text-xs font-black">فعّل الموقع</button>}
+    </div>
+  ) : null;
   return (
     <div dir="rtl" className="fixed inset-0 z-[400] bg-[#f6f8f7] flex flex-col">
       <div className="px-4 pt-4 pb-3 flex items-center gap-3 bg-white border-b border-slate-200 z-10">
         <button aria-label="رجوع" onClick={onClose} className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0"><ChevronRight size={20} /></button>
         <h2 className="text-lg font-black text-slate-900">{title}</h2>
       </div>
+      {locBanner}
       <div className="relative flex-1">
         <div ref={mapEl} className="absolute inset-0" />
         <form onSubmit={search} className="absolute top-3 right-3 left-3 z-[500]">

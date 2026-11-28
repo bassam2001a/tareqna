@@ -1,21 +1,26 @@
-// الموقع: بيتفعل أول مرة مع الإشعارات، ويتقفل من الإعدادات بس. الـ shim بيمنع أي استخدام للموقع لو المستخدم قافله.
-const KEY_OFF = 'tareqna_loc_off';
-export const locationEnabled = () => { try { return localStorage.getItem(KEY_OFF) !== '1'; } catch { return true; } };
-export const setLocationEnabled = (on) => { try { on ? localStorage.removeItem(KEY_OFF) : localStorage.setItem(KEY_OFF, '1'); } catch { /* ignore */ } };
-export const installLocationShim = () => {
+// الموقع بيتبع صلاحية الجهاز/المتصفح الحقيقية (مفيش زر منفصل جوه التطبيق).
+export const locState = async () => {
   try {
-    const g = navigator.geolocation; if (!g || g.__tq) return;
-    const gc = g.getCurrentPosition.bind(g), wp = g.watchPosition.bind(g);
-    const deny = (err) => { if (err) setTimeout(() => err({ code: 1, message: 'location disabled in app settings', PERMISSION_DENIED: 1 }), 0); };
-    Object.defineProperty(g, 'getCurrentPosition', { value: (ok, err, o) => (locationEnabled() ? gc(ok, err, o) : deny(err)), configurable: true });
-    Object.defineProperty(g, 'watchPosition', { value: (ok, err, o) => (locationEnabled() ? wp(ok, err, o) : (deny(err), 0)), configurable: true });
-    Object.defineProperty(g, '__tq', { value: true });
+    if (!navigator.geolocation) return 'unsupported';
+    if (navigator.permissions && navigator.permissions.query) { const r = await navigator.permissions.query({ name: 'geolocation' }); return r.state; }
   } catch (e) { /* ignore */ }
+  return 'prompt';
 };
-export const askLocation = () => new Promise((res) => {
-  if (!navigator.geolocation) return res(false);
-  navigator.geolocation.getCurrentPosition(() => res(true), () => res(false), { timeout: 12000 });
+export const watchLocState = (cb) => {
+  let res = null;
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(r => { res = r; r.onchange = () => cb(r.state); }); } catch (e) { /* ignore */ }
+  return () => { if (res) res.onchange = null; };
+};
+// بتطلب الإذن وتجيب الموقع فعلًا. بترجع { ok, coords?, state }
+export const askLocation = () => new Promise((resolve) => {
+  if (!navigator.geolocation) return resolve({ ok: false, state: 'unsupported' });
+  navigator.geolocation.getCurrentPosition(
+    async (p) => { try { localStorage.setItem('tareqna_last_loc', JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() })); } catch (e) { /* ignore */ } resolve({ ok: true, coords: p.coords, state: 'granted' }); },
+    async (err) => resolve({ ok: false, state: err && err.code === 1 ? 'denied' : await locState(), code: err && err.code }),
+    { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
+  );
 });
+export const LOC_HELP = 'الموقع مقفول من إعدادات الجهاز. افتح إعدادات المتصفح (أيقونة القفل جنب العنوان) ← الموقع ← اسمح، وبعدها ارجع للتطبيق. على الآيفون: الإعدادات ← الخصوصية ← خدمات الموقع ← Safari/التطبيق.';
 const doneKey = (uid) => 'tareqna_perm_done_' + uid;
 export const permAsked = (uid) => { try { return localStorage.getItem(doneKey(uid)) === '1'; } catch { return true; } };
 export const markPermAsked = (uid) => { try { localStorage.setItem(doneKey(uid), '1'); } catch { /* ignore */ } };
