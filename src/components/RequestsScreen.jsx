@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users } from 'lucide-react';
+import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
 
 const ACTIVE = ['accepted', 'moving', 'arrived', 'in_progress_trip'];
 
 const Avatar = ({ chat, size = 'w-12 h-12', isSupport }) => (
   chat?.otherPersonPhoto
     ? <img src={chat.otherPersonPhoto} alt="" className={`${size} rounded-2xl object-cover shrink-0`} />
-    : <span className={`${size} rounded-2xl flex items-center justify-center font-black shrink-0 ${isSupport ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
+    : <span className={`${size} rounded-2xl text-lg flex items-center justify-center font-black shrink-0 ${isSupport ? 'bg-emerald-600 text-white' : 'bg-[#dcebe5] text-[#0b4f3c]'}`}>
         {isSupport ? 'ط' : (chat?.otherPersonName || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ')}
       </span>
 );
 
-const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
+const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
   const [busy, setBusy] = useState('');
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
@@ -58,13 +58,14 @@ const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, i
   );
 
   return (
-    <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-40">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-2xl font-black">{incoming.length > 0 ? 'طلبات الركاب' : 'رحلاتي'}</h2>
-          <p className={`text-xs font-bold ${sub}`}>الطلبات والرحلات والمحادثات</p>
+    <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-48">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        {onBack && <button type="button" aria-label="رجوع" onClick={onBack} className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0"><ChevronRight size={20} /></button>}
+        <div className="flex-1 min-w-0 text-right">
+          <h2 className="text-2xl font-black text-slate-900">{incoming.length > 0 ? 'طلبات الركاب' : 'رحلاتي'}</h2>
+          <p className={`text-xs font-bold truncate ${sub}`}>{myOpen ? `رحلتك ${myOpen.time} · ${myOpen.from} ← ${myOpen.to}` : 'الطلبات والرحلات والمحادثات'}</p>
         </div>
-        {incoming.length > 0 && <span className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 text-sm font-black">{incoming.length} جديد</span>}
+        {incoming.length > 0 && <span className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 text-sm font-black shrink-0">{incoming.length} جديدة</span>}
       </div>
 
       {onOpenGroups && (
@@ -75,16 +76,16 @@ const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, i
       )}
 
       {myOpen && (
-        <div className="rounded-2xl bg-slate-900 text-white p-4 mb-4">
+        <div className="rounded-3xl bg-[#0b2a22] text-white p-4 mb-4">
           <div className="flex items-center justify-between gap-3">
             <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Car size={18} /></span>
             <span className="flex-1 min-w-0 text-right">
               <span className="block font-black truncate">{myOpen.from} ← {myOpen.to}</span>
-              <span className="block text-xs text-slate-300 font-bold">{myOpen.time} · {myOpen.date}{myOpen.cost ? ` · ${myOpen.cost} ج.م للفرد` : ''}</span>
+              <span className="block text-xs text-slate-300 font-bold">{myOpen.time} · {Math.max(0, Number(myOpen.seats) || 0)} كراسي فاضية{myOpen.cost ? ` · ${myOpen.cost} ج.م للفرد` : ''}</span>
             </span>
           </div>
           <div className="flex gap-2 mt-3 text-xs font-black flex-wrap">
-            <span className="px-3 py-1.5 rounded-full bg-emerald-500 text-white">{joined} مقبولين</span>
+            <span className="px-3 py-1.5 rounded-full bg-white text-slate-900">{joined} مقبولين</span>
             <span className="px-3 py-1.5 rounded-full bg-white/10">{Math.max(0, Number(myOpen.seats) || 0)} كرسي فاضي</span>
           </div>
         </div>
@@ -101,22 +102,24 @@ const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, i
       {incoming.length > 0 && (
         <div className="space-y-3 mb-5">
           {incoming.map(chat => (
-            <div key={chat.chatId} className={`rounded-2xl border p-3.5 ${card}`}>
-              <button type="button" onClick={() => setPublicProfileUserId(chat.otherPersonId)} className="flex items-center gap-3 w-full text-right">
-                <Avatar chat={chat} />
+            <div key={chat.chatId} className={`rounded-3xl border p-4 shadow-sm ${card}`}>
+              <button type="button" onClick={() => setPublicProfileUserId(chat.otherPersonId)} className="flex items-start gap-3 w-full text-right">
+                <Avatar chat={chat} size="w-14 h-14" />
                 <span className="flex-1 min-w-0">
-                  <span className="block font-black text-lg truncate">{chat.requestSenderName || chat.otherPersonName}</span>
-                  {chat.tripInfo && <span className="block text-xs font-bold text-emerald-700 truncate">{chat.tripInfo}</span>}
-                  <span className={`flex items-center gap-1 text-xs ${sub}`}><Clock size={11} />{formatShortSentTime(chat.requestSentAt)}</span>
+                  <span className="flex items-center gap-2 flex-wrap">
+                    <span className="font-black text-lg truncate">{chat.requestSenderName || chat.otherPersonName}</span>
+                    {chat.otherPersonVerified && <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full"><ShieldCheck size={11} /> موثق</span>}
+                  </span>
+                  <span className={`block text-sm font-bold mt-0.5 line-clamp-2 ${sub}`}>{chat.lastMessage}</span>
+                  <span className={`flex items-center gap-1 text-[11px] mt-1 ${sub}`}><Clock size={11} />{formatShortSentTime(chat.requestSentAt)}</span>
                 </span>
               </button>
-              <p className={`text-sm font-bold mt-2 line-clamp-2 ${sub}`}>{chat.lastMessage}</p>
-              <div className="grid grid-cols-2 gap-2 mt-3">
-                <button type="button" disabled={!!busy} onClick={() => act(chat, 'reject')} className="h-11 rounded-xl border border-slate-300 font-black flex items-center justify-center gap-1.5 text-slate-700 disabled:opacity-50">
-                  {busy === chat.chatId + 'reject' ? <Loader2 size={16} className="animate-spin" /> : <X size={16} />} رفض
+              <div className="grid grid-cols-2 gap-3 mt-3">
+                <button type="button" disabled={!!busy} onClick={() => act(chat, 'reject')} className="h-12 rounded-2xl bg-white border border-slate-300 font-black flex items-center justify-center gap-1.5 text-slate-900 disabled:opacity-50">
+                  {busy === chat.chatId + 'reject' ? <Loader2 size={16} className="animate-spin" /> : null} رفض
                 </button>
-                <button type="button" disabled={!!busy} onClick={() => act(chat, 'accept')} className="h-11 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center gap-1.5 disabled:opacity-50">
-                  {busy === chat.chatId + 'accept' ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} قبول
+                <button type="button" disabled={!!busy} onClick={() => act(chat, 'accept')} className="h-12 rounded-2xl bg-[#0b6b52] text-white font-black flex items-center justify-center gap-1.5 disabled:opacity-50">
+                  {busy === chat.chatId + 'accept' ? <Loader2 size={16} className="animate-spin" /> : null} قبول
                 </button>
               </div>
             </div>
@@ -128,8 +131,8 @@ const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, i
       {sent.length > 0 && (<><p className="text-sm font-black mb-2 px-1">طلباتي المرسلة</p><div className="space-y-2.5 mb-5">{sent.map(c => <Row key={c.chatId} chat={c} badge="في الانتظار" badgeCls="bg-amber-50 text-amber-700" />)}</div></>)}
       {others.length > 0 && (<><p className="text-sm font-black mb-2 px-1">المحادثات</p><div className="space-y-2.5">{others.map(c => <Row key={c.chatId} chat={c} badge={isSupport(c) ? 'رسمي' : null} badgeCls="bg-emerald-600 text-white" />)}</div></>)}
 
-      <div className="rounded-2xl p-3 bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-2 mt-5 text-slate-600 dark:text-slate-300">
-        <Lock size={14} className="shrink-0" /> لما تقبل، الشات بيفتح والرقم بيفضل مخفي عن الطرفين.
+      <div className="fixed bottom-24 inset-x-4 max-w-md mx-auto rounded-2xl px-4 py-3 bg-slate-100 text-xs font-bold flex items-center justify-between gap-2 text-slate-600">
+        <span>لما تقبل، الشات بيفتح والرقم بيفضل مخفي عن الطرفين.</span><Lock size={14} className="shrink-0" />
       </div>
     </div>
   );

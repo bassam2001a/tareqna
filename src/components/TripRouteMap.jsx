@@ -80,7 +80,7 @@ export default function TripRouteMap({ trip, onInfo, isDarkMode }) {
         if (mapRef.current) mapRef.current.remove();
         const map = L.map(el.current, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false });
         mapRef.current = map;
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+        const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }); tl.addTo(map); if (tl.getContainer()) tl.getContainer().style.filter = 'grayscale(.9) brightness(1.1) contrast(.85)';
         const pts = route.coords.map(([lng, lat]) => [lat, lng]);
         const line = L.polyline(pts, { color: '#059669', weight: 5 }).addTo(map);
         L.circleMarker(a, { radius: 7, color: '#059669', fillColor: '#fff', fillOpacity: 1, weight: 4 }).addTo(map);

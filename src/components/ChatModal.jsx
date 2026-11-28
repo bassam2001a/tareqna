@@ -289,24 +289,24 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
       <div className={`bg-white dark:bg-slate-900 w-full h-[92vh] sm:h-[680px] sm:max-w-md md:max-w-2xl rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up relative border dark:border-slate-700`}>
         
         {/* الهيدر */}
-        <div className={`text-white p-4 flex items-center justify-between shadow-md z-20 ${isSupportChat ? 'bg-slate-800' : liveChatInfo?.isGroup ? 'bg-slate-800' : 'bg-emerald-600'}`}>
+        <div className={`p-4 flex items-center justify-between border-b z-20 ${isSupportChat ? 'bg-slate-800 text-white border-slate-700' : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-slate-200 dark:border-slate-800'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <button onClick={onClose} className="p-2 rounded-full hover:bg-black/20 transition-colors shrink-0"><ChevronLeft size={24} /></button>
+            <button onClick={onClose} className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors shrink-0"><ChevronLeft size={22} className="rotate-180" /></button>
             
             <div 
               onClick={() => !isSupportChat && liveChatInfo?.otherPersonId && onOpenPublicProfile && onOpenPublicProfile(liveChatInfo.otherPersonId)}
               className={`flex items-center gap-3 overflow-hidden ${!isSupportChat ? 'cursor-pointer hover:opacity-90' : ''}`}
               title={!isSupportChat ? 'اضغط لعرض صفحة البروفايل والتقييمات' : ''}
             >
-              <div className="w-11 h-11 bg-white/20 rounded-full flex items-center justify-center shrink-0 font-bold overflow-hidden border border-white/30">
+              <div className="w-11 h-11 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0 font-black overflow-hidden">
                 {liveChatInfo?.isGroup ? <Users size={20}/> : liveChatInfo?.otherPersonPhoto ? <img src={liveChatInfo.otherPersonPhoto} alt="U" className="w-full h-full object-cover"/> : (liveChatInfo?.otherPersonName || 'م').charAt(0)}
               </div>
               <div className="flex flex-col overflow-hidden">
                 <div className="flex items-center gap-1">
                   <h3 className="font-black text-sm truncate">{liveChatInfo?.otherPersonName || 'مستخدم'}</h3>
-                  {liveChatInfo?.otherPersonVerified && <ShieldCheck size={14} className="text-emerald-300 shrink-0" title="موثق"/>}
+                  {liveChatInfo?.otherPersonVerified && <ShieldCheck size={14} className="text-emerald-600 shrink-0" title="موثق"/>}
                 </div>
-                <span className="text-xs text-emerald-100 font-bold truncate opacity-90">
+                <span className="text-xs text-slate-500 font-bold truncate">
                   {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق ' : `${liveChatInfo?.tripInfo || 'محادثة'} • اضغط لعرض البروفايل`}
                 </span>
               </div>
@@ -314,27 +314,6 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {isApprovedState && otherUserPhone && !isSupportChat && (
-              <>
-                <a 
-                  href={`tel:${otherUserPhone}`} 
-                  className="p-2 bg-emerald-500 hover:bg-emerald-600 rounded-full text-white transition-colors shadow-sm" 
-                  title="اتصال هاتفي"
-                >
-                  <Phone size={16}/>
-                </a>
-                <a 
-                  href={`https://wa.me/2${otherUserPhone.startsWith('0') ? otherUserPhone : '0' + otherUserPhone}`} 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-full text-white font-bold text-xs transition-colors shadow-sm"
-                  title="واتساب"
-                >
-                  واتساب
-                </a>
-              </>
-            )}
-
             {reqStatus !== 'blocked' && !isSupportChat && (
               showBlockConfirm ? (
                 <div className="flex items-center gap-1 bg-black/30 p-1 rounded-full animate-fade-in-up">
@@ -342,7 +321,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                   <button aria-label="إغلاق" onClick={() => setShowBlockConfirm(false)} className="p-2.5 bg-white/20 text-white rounded-full hover:bg-white/30" title="تراجع"><X size={14}/></button>
                 </div>
               ) : (
-                <button onClick={() => setShowBlockConfirm(true)} className="p-2 bg-black/20 hover:bg-rose-600 rounded-full text-white transition-colors text-xs" title="حظر المستخدم">
+                <button onClick={() => setShowBlockConfirm(true)} className="p-2 bg-slate-100 hover:bg-rose-600 hover:text-white rounded-full text-slate-500 transition-colors text-xs" title="حظر المستخدم">
                   <Ban size={16}/>
                 </button>
               )
@@ -617,7 +596,9 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
             <div className="flex justify-center items-center h-full"><Loader2 className="animate-spin text-emerald-500" size={30}/></div> 
           ) : messages.length === 0 ? ( 
             <div className="flex flex-col items-center justify-center h-full text-slate-400"><MessageCircle size={40} className="mb-3 opacity-50"/><p className="text-sm font-bold">ابدأ المحادثة لتنسيق تفاصيل المشوار!</p></div> 
-          ) : messages.map(msg => {
+          ) : (<>
+            {!isSupportChat && <div className="flex justify-center"><span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700">الشات داخل التطبيق · الأرقام مخفية للطرفين</span></div>}
+            {messages.map(msg => {
             const isMe = user && (msg.senderId === user.uid || (liveChatInfo?.actingAsAdmin && msg.senderId === 'admin_support'));
             if (msg.isSystem) return (<div key={msg.id} className="flex justify-center my-3"><span className="text-xs font-bold px-4 py-2 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800/50 text-center">{msg.text || ''}</span></div>);
             return (
@@ -634,7 +615,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 </div>
               </div>
             )
-          })}
+          })}</>)}
           <div ref={messagesEndRef} />
         </div>
         

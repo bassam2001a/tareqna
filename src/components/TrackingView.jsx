@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { X, Share2, Car, Loader2, MapPinOff, Clock } from 'lucide-react';
+import { X, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone } from 'lucide-react';
 import { db, APP_COLLECTION_NAME } from '../firebase';
 
 const useLeaflet = () => {
@@ -50,6 +50,8 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const marker = useRef(null);
   const [loc, setLoc] = useState(null);
   const [, tick] = useState(0);
+  const [sos, setSos] = useState(false);
+  const ecs = (() => { try { return JSON.parse(localStorage.getItem(`tareqna_ec_${data?.myUid || ''}`) || '[]'); } catch { return []; } })();
 
   useEffect(() => {
     if (!data?.tripId || data.tripId === 'system') return undefined;
@@ -62,7 +64,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
     if (!ready || !mapEl.current || map.current) return undefined;
     const L = window.L;
     map.current = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView([30.0444, 31.2357], 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map.current);
+    const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }); tl.addTo(map.current); if (tl.getContainer()) tl.getContainer().style.filter = 'grayscale(.9) brightness(1.1) contrast(.85)';
     return () => { map.current && map.current.remove(); map.current = null; marker.current = null; };
   }, [ready]);
 
@@ -108,12 +110,23 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
           </div>
           {loc && <span className={`text-xs font-black px-2.5 py-1 rounded-full ${fresh ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{fresh ? 'مباشر' : 'آخر موقع'} {ageText}</span>}
         </div>
-        <div className="grid grid-cols-2 gap-2 mt-4">
-          <button onClick={onShare} className="h-11 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center gap-1.5"><Share2 size={16} /> شارك الرحلة</button>
+        <div className="grid grid-cols-3 gap-2 mt-4">
+          <button onClick={onShare} className="h-14 rounded-xl bg-emerald-50 text-emerald-700 font-black text-xs flex flex-col items-center justify-center gap-1"><Share2 size={17} /> شارك الرحلة</button>
+          <button onClick={() => setSos(true)} className="h-14 rounded-xl bg-rose-50 text-rose-600 font-black text-xs flex flex-col items-center justify-center gap-1"><Siren size={17} /> طوارئ</button>
           {canCancel
-            ? <button onClick={onCancel} className="h-11 rounded-xl border border-rose-300 text-rose-600 font-black">إلغاء الرحلة</button>
-            : <button onClick={onClose} className="h-11 rounded-xl border border-slate-300 font-black text-slate-700">رجوع</button>}
+            ? <button onClick={onCancel} className="h-14 rounded-xl bg-slate-100 text-slate-700 font-black text-xs flex flex-col items-center justify-center gap-1"><X size={17} /> إلغاء الرحلة</button>
+            : <button onClick={onClose} className="h-14 rounded-xl bg-slate-100 text-slate-700 font-black text-xs flex flex-col items-center justify-center gap-1"><X size={17} /> رجوع</button>}
         </div>
+        {sos && (
+          <div className="fixed inset-0 z-[700] bg-slate-950/60 flex items-end" onClick={() => setSos(false)}>
+            <div onClick={e => e.stopPropagation()} className="bg-white w-full rounded-t-3xl p-5 space-y-3">
+              <h3 className="font-black text-lg">طوارئ</h3>
+              <a href="tel:122" className="h-12 rounded-xl bg-rose-600 text-white font-black flex items-center justify-center gap-2"><Phone size={16} /> اتصل بالنجدة 122</a>
+              <button onClick={() => { setSos(false); onShare && onShare(); }} className="w-full h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center gap-2"><ShieldCheck size={16} /> ابعت تفاصيل الرحلة لشخص بتثق فيه{ecs.length ? ` (${ecs[0].name})` : ''}</button>
+              <button onClick={() => setSos(false)} className="w-full h-11 rounded-xl bg-slate-100 font-black text-slate-700">إغلاق</button>
+            </div>
+          </div>
+        )}
         <p className="text-[11px] font-bold text-slate-400 text-center mt-3">الموقع بيتشارك أثناء الرحلة بس · الأرقام مخفية للطرفين</p>
       </div>
     </div>

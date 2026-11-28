@@ -3,11 +3,12 @@ import { doc, updateDoc, collection, query, where, getDocs, writeBatch, addDoc, 
 import { 
   User, ShieldCheck, Star, Car, Package, Settings, Award, Info, LogOut, 
   Moon, Sun, Camera, CheckCircle2, Clock, Gift, ChevronLeft, Eye, Crown, 
-  Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
+  Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { resizeAndConvertToBase64 } from '../utils/helpers';
 import TripCard from '../components/TripCard';
+import { SUPPORTED_AREAS } from '../utils/gisConstants';
 
 const BONUS_MILESTONES = [
   { id: 'كابتن مبادر ', title: 'كابتن مبادر ', target: 3, desc: 'أكمل 3 رحلات ناجحة عبر التطبيق للحصول على شارة المبادرة وزيادة ثقة الأعضاء بك.', color: 'bg-emerald-700' },
@@ -65,6 +66,24 @@ const ProfileScreen = ({
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [claimingBadgeId, setClaimingBadgeId] = useState(null);
+  const [ecForm, setEcForm] = useState({ name: '', phone: '' });
+  const [placesForm, setPlacesForm] = useState({ home: '', work: '', university: '' });
+  useEffect(() => { setPlacesForm({ home: userData?.savedPlaces?.home || '', work: userData?.savedPlaces?.work || '', university: userData?.savedPlaces?.university || '' }); }, [userData?.savedPlaces]);
+  const ecKey = `tareqna_ec_${user?.uid}`;
+  const [emergencyContacts, setEmergencyContacts] = useState(() => { try { return JSON.parse(localStorage.getItem(`tareqna_ec_${user?.uid}`) || '[]'); } catch { return []; } });
+  const persistEc = (list) => { setEmergencyContacts(list); try { localStorage.setItem(ecKey, JSON.stringify(list)); } catch {} };
+  const saveField = async (patch, okMsg) => {
+    try { await updateDoc(doc(db, USERS_COLLECTION, user.uid), patch); setUserData && setUserData(p => ({ ...(p || {}), ...patch })); okMsg && triggerToast(okMsg); }
+    catch (e) { triggerToast('تعذر الحفظ'); }
+  };
+  const addEmergency = async () => {
+    const phone = ecForm.phone.replace(/\D/g, '');
+    if (ecForm.name.trim().length < 2 || phone.length < 10) return triggerToast('اكتب الاسم ورقم صحيح');
+    if (emergencyContacts.length >= 3) return triggerToast('أقصى حد 3 جهات اتصال');
+    persistEc([...emergencyContacts, { name: ecForm.name.trim(), phone }]); triggerToast('تمت الإضافة');
+    setEcForm({ name: '', phone: '' });
+  };
+  const maskPhone = (p) => String(p).length > 6 ? `${String(p).slice(0, 3)}•••••${String(p).slice(-2)}` : '•••';
 
   const [settingsForm, setSettingsForm] = useState({
     name: '',
@@ -226,7 +245,7 @@ const ProfileScreen = ({
     { label: 'توثيق الهوية والرخصة', sub: verifyState === 'verified' ? 'تم التوثيق' : verifyState === 'pending' ? 'قيد المراجعة' : 'ارفع بطاقتك ورخصتك للمراجعة', done: verifyState === 'verified', pending: verifyState === 'pending', onClick: verifyState === 'none' ? () => setShowVerifyModal(true) : undefined },
   ];
   const switchMode = async (mode) => {
-    if (mode === 'driver' && !(hasCar && verifyState === 'verified')) {
+    if (mode === 'driver' && !isAdmin && !(hasCar && verifyState === 'verified')) {
       triggerToast(!hasCar ? 'ضيف بيانات عربيتك الأول' : 'لازم التوثيق يتراجع الأول عشان تفتح وضع السواق');
       return;
     }
@@ -278,44 +297,34 @@ const ProfileScreen = ({
             )}
           </div>
           <div className={`p-5 sm:p-6 rounded-3xl border shadow-sm relative overflow-hidden ${bgCard}`}>
-            <div className="absolute top-0 left-0 right-0 h-24 bg-emerald-600 opacity-90"></div>
-            
-            <div className="relative z-10 flex flex-col items-center text-center mt-6">
-              <div className="relative group">
+            <div className="relative z-10 flex items-center gap-4 text-right">
+              <div className="relative shrink-0">
                 {userData?.photoURL ? (
-                  <img src={userData.photoURL} className="w-24 h-24 rounded-3xl object-cover border-4 border-white dark:border-slate-900 shadow-lg" alt="Profile" />
+                  <img src={userData.photoURL} className="w-[72px] h-[72px] rounded-2xl object-cover" alt="Profile" />
                 ) : (
-                  <div className="w-24 h-24 rounded-3xl bg-emerald-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-3xl border-4 border-white dark:border-slate-900 shadow-lg">
-                    {(userData?.name || 'م').charAt(0)}
+                  <div className="w-[72px] h-[72px] rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-2xl">
+                    {(userData?.name || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ')}
                   </div>
                 )}
-                <label aria-label="تغيير الصورة الشخصية" className="absolute -bottom-1 -right-1 w-10 h-10 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md cursor-pointer transition-transform active:scale-90">
-                  {isUploadingPhoto ? <Clock size={16} className="animate-spin" /> : <Camera size={16} />}
+                <label aria-label="تغيير الصورة الشخصية" className="absolute -bottom-1.5 -left-1.5 w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-slate-600 rounded-full cursor-pointer shadow-sm">
+                  {isUploadingPhoto ? <Clock size={14} className="animate-spin" /> : <Camera size={14} />}
                   <input type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} disabled={isUploadingPhoto} />
                 </label>
               </div>
-
-              <div className="mt-3 flex items-center justify-center gap-1.5 flex-wrap">
-                <h2 className={`text-lg font-black ${textPrimary}`}>{userData?.name || 'مستخدم طريقنا'}</h2>
-                {userData?.isVerified && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                    <ShieldCheck size={13} /> موثق
-                  </span>
-                )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h2 className={`text-xl font-black truncate ${textPrimary}`}>{userData?.name || 'مستخدم طريقنا'}</h2>
+                  {userData?.isVerified && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full"><ShieldCheck size={12} /> موثق</span>
+                  )}
+                </div>
+                <p className={`text-xs font-bold mt-1 ${textSecondary}`}>
+                  <Star size={11} className="inline fill-amber-400 text-amber-400 -mt-0.5" /> {Number(userData?.rating || 0).toFixed(1)} · {userData?.accountRole === 'driver' ? 'سواق' : 'راكب'}
+                </p>
+                {userData?.customBadge && <span className="inline-block mt-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">{userData.customBadge}</span>}
               </div>
-
-              {userData?.customBadge && (
-                <span className="mt-1.5 text-xs font-black px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-500 border border-amber-400/40">
-                  {userData.customBadge}
-                </span>
-              )}
-
-              {userData?.accountRole && ROLE_LABELS[userData.accountRole] && (
-                <span className={`mt-2 text-xs font-bold px-3 py-1 rounded-full ${isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
-                  {ROLE_LABELS[userData.accountRole]}
-                </span>
-              )}
-
+            </div>
+            <div className="relative z-10 mt-4">
               {/* إحصائيات سريعة */}
               <div className="grid grid-cols-3 gap-2 w-full mt-5 pt-4 border-t dark:border-slate-800">
                 <div className="text-center">
@@ -429,6 +438,16 @@ const ProfileScreen = ({
             />
           </MenuSection>
 
+          <MenuSection title="الأمان والمكان" bgCard={bgCard} isDarkMode={isDarkMode}>
+            <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
+              subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك'} onClick={() => setActiveModal('settings')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
+              subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
+              subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
+          </MenuSection>
+
           <MenuSection title="التطبيق" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow
               isDarkMode={isDarkMode} icon={isDarkMode ? Moon : Sun}
@@ -460,6 +479,57 @@ const ProfileScreen = ({
 
       {/* ================= النوافذ المنبثقة (Modals) ================= */}
 
+
+      {['emergency', 'places', 'privacy'].includes(activeModal) && (
+        <div className="fixed inset-0 bg-slate-950/70 z-[1100] flex justify-center items-end" onClick={() => setActiveModal(null)}>
+          <div dir="rtl" onClick={e => e.stopPropagation()} className={`${bgCard} w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl p-5 space-y-4 border`}>
+            <div className="flex items-center justify-between">
+              <h3 className={`font-black text-lg ${textPrimary}`}>{activeModal === 'emergency' ? 'جهات اتصال الطوارئ' : activeModal === 'places' ? 'الأماكن المحفوظة' : 'الخصوصية والأمان'}</h3>
+              <button aria-label="إغلاق" onClick={() => setActiveModal(null)} className="p-2 rounded-full bg-slate-100"><X size={16} /></button>
+            </div>
+            {activeModal === 'emergency' && (
+              <>
+                <p className={`text-xs font-bold ${textSecondary}`}>الأرقام دي محفوظة على جهازك بس ومخفية عن الكل، وبتستخدم بس لما تدوس "طوارئ" أثناء رحلة علشان تبعت تفاصيل الرحلة لشخص بتثق فيه.</p>
+                {emergencyContacts.map((c, i) => (
+                  <div key={i} className={`flex items-center justify-between p-3 rounded-xl border ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <span className={`font-black text-sm ${textPrimary}`}>{c.name} <span className={`font-bold ${textSecondary}`}>{maskPhone(c.phone)}</span></span>
+                    <button onClick={() => persistEc(emergencyContacts.filter((_, j) => j !== i))} className="text-xs font-black text-rose-600">حذف</button>
+                  </div>
+                ))}
+                {emergencyContacts.length < 3 && (
+                  <div className="space-y-2">
+                    <input value={ecForm.name} onChange={e => setEcForm({ ...ecForm, name: e.target.value })} placeholder="الاسم (مثال: أخويا)" className={`w-full p-3.5 rounded-xl border text-sm font-bold outline-none ${bgInput}`} />
+                    <input value={ecForm.phone} inputMode="tel" onChange={e => setEcForm({ ...ecForm, phone: e.target.value })} placeholder="رقم الموبايل" className={`w-full p-3.5 rounded-xl border text-sm font-bold outline-none ${bgInput}`} />
+                    <button onClick={addEmergency} className="w-full h-12 rounded-xl bg-emerald-600 text-white font-black">إضافة</button>
+                  </div>
+                )}
+              </>
+            )}
+            {activeModal === 'places' && (
+              <>
+                {[['home', 'البيت'], ['work', 'الشغل'], ['university', 'الجامعة']].map(([k, l]) => (
+                  <label key={k} className="block">
+                    <span className={`text-xs font-black ${textSecondary}`}>{l}</span>
+                    <select value={placesForm[k]} onChange={e => setPlacesForm({ ...placesForm, [k]: e.target.value })} className={`w-full mt-1 p-3.5 rounded-xl border text-sm font-bold outline-none ${bgInput}`}>
+                      <option value="">غير محدد</option>
+                      {SUPPORTED_AREAS.map(a => <option key={a} value={a}>{a}</option>)}
+                    </select>
+                  </label>
+                ))}
+                <button onClick={async () => { await saveField({ savedPlaces: placesForm }, 'تم الحفظ'); setActiveModal(null); }} className="w-full h-12 rounded-xl bg-emerald-600 text-white font-black">حفظ</button>
+              </>
+            )}
+            {activeModal === 'privacy' && (
+              <ul className={`space-y-3 text-sm font-bold leading-relaxed ${textSecondary}`}>
+                <li>رقمك واسمك الكامل مش بيظهروا لأي حد. الشات جوه التطبيق بس.</li>
+                <li>موقعك بيتشارك مع الراكب أثناء الرحلة النشطة بس، ولما التطبيق يكون مفتوح.</li>
+                <li>رحلات المجموعات بتظهر لأعضاء المجموعة بس في التطبيق.</li>
+                <li>مستندات التوثيق بتتراجع من الإدارة ومش بتظهر للركاب.</li>
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
       {/* 1. نافذة إعدادات الحساب الموحدة */}
       {activeModal === 'settings' && (
         <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1100] flex justify-center items-end sm:items-center p-0 sm:p-4" onClick={() => setActiveModal(null)}>

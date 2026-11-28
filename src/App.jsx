@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndP
 import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
+import DriverDashboard from './components/DriverDashboard';
 import { Loader2, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
@@ -1222,10 +1223,11 @@ export default function App() {
         </div>
       )}
 
-      {activeTab === 'home' && !isGuest && (
+      {activeTab === 'home' && !isGuest && !(userData?.accountRole === 'driver' && homeCategory === 'travel') && (
         <button 
           onClick={() => {
             if (checkUserRestriction('trip')) return;
+            setNewTrip(n => ({ ...n, type: 'request' }));
             setShowAddModal(true);
           }} 
           className={`fixed bottom-[90px] right-4 sm:right-8 bg-emerald-600 text-white h-12 px-5 gap-1.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center z-50 hover:bg-emerald-700 transition-all duration-300 ${
@@ -1478,7 +1480,15 @@ export default function App() {
         </div>
       )}
 
-      {activeTab === 'home' && (
+      {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
+        <DriverDashboard user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} myInbox={myInbox} isAdmin={isAdmin}
+          handleTripAction={handleTripAction} openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
+          onPost={() => { if (checkUserRestriction('trip')) return; setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' })); setShowAddModal(true); }}
+          onSwitchToRider={async () => { try { await updateDoc(doc(db, USERS_COLLECTION, user.uid), { accountRole: 'passenger' }); setUserData(p => ({ ...(p || {}), accountRole: 'passenger' })); triggerToast('رجعت لوضع الراكب'); } catch (e) { triggerToast('حصل خطأ'); } }}
+          onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} />
+      )}
+
+      {activeTab === 'home' && !(userData?.accountRole === 'driver' && homeCategory === 'travel' && !isGuest) && (
         <HomeScreen 
           user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips.filter(t => !t.groupId)} onOpenGroups={() => setShowGroups(true)} stations={stations} links={links} transit={transit} areas={allAreas} isGuest={isGuest}
           homeCategory={homeCategory} setHomeCategory={setHomeCategory} viewMode={viewMode} setViewMode={setViewMode} filterType={filterType} setFilterType={setFilterType}
@@ -1542,7 +1552,7 @@ export default function App() {
       )}
 
       {activeTab === 'inbox' && (
-        <RequestsScreen onOpenGroups={() => setShowGroups(true)} trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
+        <RequestsScreen onBack={() => setActiveTab('home')} onOpenGroups={() => setShowGroups(true)} trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
       )}
 
       {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (
