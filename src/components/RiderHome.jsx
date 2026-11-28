@@ -305,7 +305,7 @@ const RiderHome = ({
 
       <div className="flex items-center justify-between mt-5 mb-2">
         <button onClick={() => { setFrom(''); setTo(''); go(); }} className="text-xs font-black text-emerald-800">كل الرحلات</button>
-        <h3 className="font-black text-slate-900">رحلات قريبة منك</h3>
+        <h3 id="rider-nearby" className="font-black text-slate-900">رحلات قريبة منك</h3>
       </div>
       {nearby.length > 0 ? (
         <div className="rounded-3xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-100">

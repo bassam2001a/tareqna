@@ -173,6 +173,7 @@ export default function App() {
   });
   
   const [mapPick, setMapPick] = useState(null);
+  const [showRiderSheet, setShowRiderSheet] = useState(false);
   const [newTrip, setNewTrip] = useState({ 
     type: 'offer', category: 'travel', from: '', fromDetails: '', to: '', toDetails: '', 
     routeAreas: [], date: '', time: '', seats: 1, cost: '', notes: '', 
@@ -992,6 +993,7 @@ export default function App() {
 
   if (loading) return <div className="h-screen w-full flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-emerald-500" size={40}/></div>;
 
+  const showTracker = !isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id));
   const riderHomeActive = activeTab === 'home' && homeCategory === 'travel' && viewMode === 'list' && !(userData?.accountRole === 'driver' && !isGuest);
   return (
     <div dir="rtl" style={{ fontFamily: "'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif" }} className={`app-root min-h-screen flex flex-col relative transition-colors duration-300 ${bgMain} overflow-x-hidden pb-0`}>
@@ -1106,7 +1108,6 @@ export default function App() {
         </div>
       )}
 
-      {!isGuest && activeTab === 'home' && activeTrackers.length > 0 && <div className="h-14 shrink-0" aria-hidden="true" />}
       <header className={`${(riderHomeActive || activeTab === 'inbox' || activeTab === 'profile') ? 'hidden ' : ''}sticky top-0 z-40 border-b ${isDarkMode ? 'bg-slate-950/90 border-slate-800/80' : 'bg-white/90 border-slate-200/70'} backdrop-blur-xl pointer-events-auto`}>
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-3 w-full">
 
@@ -1246,20 +1247,39 @@ export default function App() {
       )}
 
       {activeTab === 'home' && !isGuest && (
-        <div className={`fixed bottom-[88px] inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all duration-300 ${isScrolling ? 'translate-y-28 opacity-0' : 'translate-y-0 opacity-100'}`}>
+        <div className={`fixed bottom-[88px] inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none transition-all duration-300 ${isScrolling ? 'translate-y-28 opacity-0' : 'translate-y-0 opacity-100'}`}>
+        {showTracker && <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} onHome handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>}
           <button
             onClick={() => {
+              if (riderHomeActive) { setShowRiderSheet(true); return; }
               if (checkUserRestriction('trip')) return;
               setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
               setShowAddModal(true);
             }}
-            aria-label="انشر رحلتك في نص دقيقة"
+            aria-label={riderHomeActive ? 'دوّر على كرسي فاضي' : 'انشر رحلتك في نص دقيقة'}
             className="pointer-events-auto w-full max-w-md rounded-3xl bg-[#0b2a22] text-white p-3.5 flex items-center gap-3 shadow-2xl shadow-slate-900/30 active:scale-[0.98] transition-transform"
           >
-            <span className="px-5 h-11 rounded-xl bg-white text-slate-900 font-black text-sm shrink-0 flex items-center">انشر</span>
-            <span className="flex-1 text-right"><span className="block font-black">عندك كراسي فاضية؟</span><span className="block text-xs text-slate-300 font-bold">انشر رحلتك في نص دقيقة</span></span>
-            <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Car size={19} /></span>
+            <span className="px-5 h-11 rounded-xl bg-white text-slate-900 font-black text-sm shrink-0 flex items-center">{riderHomeActive ? 'دوّر' : 'انشر'}</span>
+            <span className="flex-1 text-right"><span className="block font-black">{riderHomeActive ? 'دوّر على كرسي فاضي' : 'عندك كراسي فاضية؟'}</span><span className="block text-xs text-slate-300 font-bold">{riderHomeActive ? 'شوف الرحلات المتاحة دلوقتي' : 'انشر رحلتك في نص دقيقة'}</span></span>
+            <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">{riderHomeActive ? <Search size={19} /> : <Car size={19} />}</span>
           </button>
+        </div>
+      )}
+
+      {showRiderSheet && riderHomeActive && (
+        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-900/50" onClick={() => setShowRiderSheet(false)}>
+          <div className="w-full max-w-md bg-white rounded-t-3xl p-5 pb-8 space-y-3" dir="rtl" onClick={e => e.stopPropagation()}>
+            <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1" />
+            <h3 className="font-black text-lg text-slate-900 text-right">عايز تعمل إيه؟</h3>
+            <button onClick={() => { setShowRiderSheet(false); setTimeout(() => { const el = document.getElementById('rider-nearby'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }} className="w-full rounded-2xl border border-slate-200 p-4 flex items-center gap-3 text-right active:scale-[0.98]">
+              <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Search size={20} /></span>
+              <span className="flex-1"><span className="block font-black text-slate-900">دوّر على رحلة</span><span className="block text-xs font-bold text-slate-500">شوف الرحلات المتاحة دلوقتي</span></span>
+            </button>
+            <button onClick={() => { setShowRiderSheet(false); if (checkUserRestriction('trip')) return; const d = new Date(Date.now() + 30 * 60000); const pad = n => String(n).padStart(2, '0'); setNewTrip(n => ({ ...n, category: 'travel', type: 'request', date: n.date || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: n.time || `${pad(d.getHours())}:${pad(d.getMinutes())}` })); setShowAddModal(true); }} className="w-full rounded-2xl bg-[#0b2a22] text-white p-4 flex items-center gap-3 text-right active:scale-[0.98]">
+              <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><MapPin size={20} /></span>
+              <span className="flex-1"><span className="block font-black">اطلب رحلة</span><span className="block text-xs font-bold text-slate-300">قول رايح فين والسواقين يوصلولك</span></span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -1634,8 +1654,8 @@ export default function App() {
           return <RatingScreen chat={c} user={user} userData={userData} isDriver={isDrv} triggerToast={triggerToast}
             onDone={(ok) => { if (!ok) { const k = [...rateSkip, ratingKey(c)]; setRateSkip(k); try { localStorage.setItem('tq_rate_skip', JSON.stringify(k)); } catch (e) {} } }} />;
         })()}
-      {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (
-        <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} onHome={activeTab === 'home'} handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>
+      {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && activeTab !== 'home' && (
+        <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>
       )}
 
       <nav className={`fixed bottom-0 w-full z-[100] border-t ${isDarkMode ? 'bg-slate-950/95 border-slate-800' : 'bg-white/95 border-slate-100'} backdrop-blur-lg pointer-events-auto transition-all duration-300 ${

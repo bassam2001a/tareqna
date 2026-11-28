@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { MapPin, Loader2, MessageCircle, ChevronDown, Check, X, Navigation, Car, Share2, Phone, ChevronRight, ChevronLeft, Clock, User, Handshake } from 'lucide-react';
@@ -122,15 +123,13 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     const label = activeTrackers.length > 1 ? `${activeTrackers.length} رحلات نشطة` : `${otherPersonDisplayName.split(' ')[0]} • ${data.tripInfo || 'تتبع'}`;
     return (
       <>
-        {showMap && <TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} onAction={(t) => handleTripAction(data, t)} onChat={() => { setShowMap(false); setActiveChat && setActiveChat(data); }} />}
-        <div className="fixed top-2 inset-x-0 z-[150] px-3 pointer-events-none">
-          <button onClick={open} className="pointer-events-auto max-w-md mx-auto w-full h-11 rounded-2xl bg-emerald-600 text-white shadow-lg px-3 flex items-center gap-2 border border-white/20 active:scale-[0.99]">
-            {pulseIcon}
-            <span className="flex-1 min-w-0 text-right text-xs font-black truncate">{label}</span>
-            {pendingCount > 0 && <span className="bg-rose-500 text-white text-xs font-black px-1.5 py-0.5 rounded-full">{pendingCount}</span>}
-            <span className="text-[11px] font-black bg-white/20 rounded-lg px-2 py-1 shrink-0">تتبع</span>
-          </button>
-        </div>
+        {showMap && createPortal(<TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} onAction={(t) => handleTripAction(data, t)} onChat={() => { setShowMap(false); setActiveChat && setActiveChat(data); }} canCancel={!isActualDriver && reqStatus === 'accepted'} onCancel={() => { setShowMap(false); setShowCancelConfirm(true); }} />, document.body)}
+        <button onClick={open} className="pointer-events-auto w-full max-w-md h-12 rounded-2xl bg-[#123d31] text-white shadow-xl shadow-slate-900/25 px-3 flex items-center gap-2.5 border border-emerald-400/25 active:scale-[0.98] transition-transform">
+          <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">{pulseIcon}</span>
+          <span className="flex-1 min-w-0 text-right text-xs font-black truncate">{label}</span>
+          {pendingCount > 0 && <span className="bg-rose-500 text-white text-xs font-black px-1.5 py-0.5 rounded-full">{pendingCount}</span>}
+          <span className="text-xs font-black bg-white text-slate-900 rounded-lg px-3 h-8 flex items-center shrink-0">تتبع</span>
+        </button>
       </>
     );
   }
