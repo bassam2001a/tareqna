@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import MapPicker from './MapPicker';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ALL_PLACES_COORDS } from '../utils/helpers';
 import {
   Bell, MapPin, MapPinned, Search, ArrowUpDown, Home, Briefcase, GraduationCap, Plus, Car, ChevronRight, ChevronLeft,
   SlidersHorizontal, CalendarDays, BusFront, Package, Users, X, Lock, Share2,
@@ -26,9 +28,40 @@ const fmtTime = (hhmm) => {
 };
 const initials = (n) => (n || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ');
 
-const AreaPicker = ({ title, value, onPick, onClose }) => {
+const nearestArea = (lat, lng) => {
+  let best = null, bd = 25;
+  SUPPORTED_AREAS.forEach(a => { const c = ALL_PLACES_COORDS[a]; if (!c) return; const dy = (c[0] - lat) * 111, dx = (c[1] - lng) * 96; const d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = a; } });
+  return best;
+};
+
+const AreaPicker = ({ title, value, onPick, onClose, onNoArea }) => {
   const [q, setQ] = useState('');
+  const [sugg, setSugg] = useState([]);
+  const [mapOn, setMapOn] = useState(false);
+  const [locating, setLocating] = useState(false);
   const list = SUPPORTED_AREAS.filter(a => !q || normalizeArabic(a).includes(normalizeArabic(q)));
+  const pickLL = (lat, lng, label) => {
+    const a = nearestArea(lat, lng);
+    if (a) onPick(a); else { onNoArea && onNoArea(label); onClose(); }
+  };
+  useEffect(() => {
+    if (q.trim().length < 3) { setSugg([]); return; }
+    let dead = false;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + ' مصر')}&limit=5&bbox=24.5,21.5,37,32.2`);
+        const j = await r.json();
+        if (dead) return;
+        setSugg((j.features || []).map(f => { const p = f.properties || {}; return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: [p.name, p.street, p.district || p.locality, p.city, p.state].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 3).join('، ') }; }).filter(x => x.label));
+      } catch { if (!dead) setSugg([]); }
+    }, 450);
+    return () => { dead = true; clearTimeout(t); };
+  }, [q]);
+  const myLoc = () => {
+    if (!navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(p => { setLocating(false); pickLL(p.coords.latitude, p.coords.longitude, 'موقعي'); }, () => setLocating(false), { enableHighAccuracy: true, timeout: 10000 });
+  };
   return (
     <div className="fixed inset-0 z-[300] bg-slate-950/60 flex items-end" onClick={onClose}>
       <div dir="rtl" onClick={e => e.stopPropagation()} className="bg-white w-full max-h-[80dvh] rounded-t-3xl flex flex-col">
@@ -36,14 +69,23 @@ const AreaPicker = ({ title, value, onPick, onClose }) => {
           <h3 className="font-black text-lg">{title}</h3>
           <button aria-label="إغلاق" onClick={onClose} className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center"><X size={16} /></button>
         </div>
-        <div className="px-4 pb-2"><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن منطقة" className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-bold outline-none" /></div>
+        <div className="px-4 pb-2"><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="اكتب منطقة أو عنوان" className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-bold outline-none" /></div>
+        <div className="px-4 pb-2 flex gap-2">
+          <button onClick={() => setMapOn(true)} className="flex-1 h-11 rounded-xl bg-emerald-50 text-emerald-800 font-black text-sm flex items-center justify-center gap-1.5"><MapPinned size={15} /> اختار من الخريطة</button>
+          <button onClick={myLoc} disabled={locating} className="flex-1 h-11 rounded-xl bg-slate-100 text-slate-800 font-black text-sm flex items-center justify-center gap-1.5 disabled:opacity-60"><MapPin size={15} /> {locating ? 'بحدد...' : 'موقعي الحالي'}</button>
+        </div>
         <div className="overflow-y-auto px-2 pb-6">
           {value && <button onClick={() => onPick('')} className="w-full text-right px-4 py-3 font-bold text-rose-600">مسح الاختيار</button>}
           {list.map(a => (
             <button key={a} onClick={() => onPick(a)} className={`w-full text-right px-4 py-3 font-bold rounded-xl ${a === value ? 'bg-emerald-50 text-emerald-700' : 'text-slate-800'}`}>{a}</button>
           ))}
+          {sugg.length > 0 && <p className="px-4 pt-3 pb-1 text-xs font-black text-slate-400">عناوين من الخريطة</p>}
+          {sugg.map((x, i) => (
+            <button key={i} onClick={() => pickLL(x.lat, x.lng, x.label)} className="w-full text-right px-4 py-3 font-bold rounded-xl text-slate-800 flex items-center gap-2"><MapPin size={14} className="text-emerald-600 shrink-0" /><span className="truncate">{x.label}</span></button>
+          ))}
         </div>
       </div>
+      {mapOn && <div onClick={e => e.stopPropagation()}><MapPicker title={title} onClose={() => setMapOn(false)} onConfirm={(pin) => { setMapOn(false); pickLL(pin.lat, pin.lng, pin.label); }} /></div>}
     </div>
   );
 };
@@ -299,7 +341,7 @@ const RiderHome = ({
         <span className="flex-1"><span className="block font-black">ادعُ أصحابك على واتساب</span><span className="block text-xs text-slate-300 font-bold">كل ما الناس تزيد، الرحلات تكتر</span></span>
       </button>
 
-      {picker && <AreaPicker title={picker === 'from' ? 'من فين؟' : 'رايح فين؟'} value={picker === 'from' ? from : to} onPick={(a) => { picker === 'from' ? setFrom(a) : setTo(a); setPicker(null); }} onClose={() => setPicker(null)} />}
+      {picker && <AreaPicker title={picker === 'from' ? 'من فين؟' : 'رايح فين؟'} value={picker === 'from' ? from : to} onPick={(a) => { picker === 'from' ? setFrom(a) : setTo(a); setPicker(null); }} onNoArea={(l) => triggerToast && triggerToast('مفيش منطقة مدعومة قريبة من ' + (l || 'المكان ده'))} onClose={() => setPicker(null)} />}
       {beso && <BesoAssistantModal stations={stations} links={links} transit={transit} isDarkMode={isDarkMode} onClose={() => setBeso(false)} userAreas={userAreas} user={user} isAdmin={isAdmin} />}
     </div>
   );

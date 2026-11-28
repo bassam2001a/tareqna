@@ -5,7 +5,7 @@ import { db, USERS_COLLECTION } from '../firebase';
 import { safeMillis } from '../utils/helpers';
 import TrackingView, { useLivePublisher } from './TrackingView';
 
-export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveChat, handleTripAction, user }) {
+export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveChat, handleTripAction, user, onHome = false }) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [liveTimer, setLiveTimer] = useState('00:00:00');
@@ -116,6 +116,24 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   };
 
   const pendingCount = activeTrackers.filter(t => t.data?.requestStatus === 'pending').length;
+
+  if (onHome) {
+    const open = () => (['accepted','moving','arrived','in_progress_trip'].includes(reqStatus) ? setShowMap(true) : setActiveChat(data));
+    const label = activeTrackers.length > 1 ? `${activeTrackers.length} رحلات نشطة` : `${otherPersonDisplayName.split(' ')[0]} • ${data.tripInfo || 'تتبع'}`;
+    return (
+      <>
+        {showMap && <TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} onAction={(t) => handleTripAction(data, t)} onChat={() => { setShowMap(false); setActiveChat && setActiveChat(data); }} />}
+        <div className="fixed top-2 inset-x-0 z-[150] px-3 pointer-events-none">
+          <button onClick={open} className="pointer-events-auto max-w-md mx-auto w-full h-11 rounded-2xl bg-emerald-600 text-white shadow-lg px-3 flex items-center gap-2 border border-white/20 active:scale-[0.99]">
+            {pulseIcon}
+            <span className="flex-1 min-w-0 text-right text-xs font-black truncate">{label}</span>
+            {pendingCount > 0 && <span className="bg-rose-500 text-white text-xs font-black px-1.5 py-0.5 rounded-full">{pendingCount}</span>}
+            <span className="text-[11px] font-black bg-white/20 rounded-lg px-2 py-1 shrink-0">تتبع</span>
+          </button>
+        </div>
+      </>
+    );
+  }
 
   if (isMinimized) {
     return (

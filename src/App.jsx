@@ -1106,6 +1106,7 @@ export default function App() {
         </div>
       )}
 
+      {!isGuest && activeTab === 'home' && activeTrackers.length > 0 && <div className="h-14 shrink-0" aria-hidden="true" />}
       <header className={`${(riderHomeActive || activeTab === 'inbox' || activeTab === 'profile') ? 'hidden ' : ''}sticky top-0 z-40 border-b ${isDarkMode ? 'bg-slate-950/90 border-slate-800/80' : 'bg-white/90 border-slate-200/70'} backdrop-blur-xl pointer-events-auto`}>
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-3 w-full">
 
@@ -1634,7 +1635,7 @@ export default function App() {
             onDone={(ok) => { if (!ok) { const k = [...rateSkip, ratingKey(c)]; setRateSkip(k); try { localStorage.setItem('tq_rate_skip', JSON.stringify(k)); } catch (e) {} } }} />;
         })()}
       {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (
-        <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>
+        <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} onHome={activeTab === 'home'} handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>
       )}
 
       <nav className={`fixed bottom-0 w-full z-[100] border-t ${isDarkMode ? 'bg-slate-950/95 border-slate-800' : 'bg-white/95 border-slate-100'} backdrop-blur-lg pointer-events-auto transition-all duration-300 ${
