@@ -1,6 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '../index.css';
 import RequestsScreen from './components/RequestsScreen';
 const inbox=[
  {chatId:'a',requestStatus:'pending',requestSenderId:'u2',requestSenderName:'سارة محمود',otherPersonName:'سارة محمود',otherPersonId:'u2',tripInfo:'حدائق أكتوبر ← الشيخ زايد',lastMessage:'طلب انضمام: مقعد واحد، بنزل عند مدخل الحي',requestSentAt:Date.now()-120000},
