@@ -28,6 +28,7 @@ const HomeScreen = ({
   const [isScrolling, setIsScrolling] = useState(false);
   const [quickFilter, setQuickFilter] = useState('all'); 
 
+  const [dayFilter, setDayFilter] = useState('all');
   const [locationPickerType, setLocationPickerType] = useState(null);
   const [locationPickerSearch, setLocationPickerSearch] = useState('');
 
@@ -95,6 +96,12 @@ const HomeScreen = ({
       if (t.category !== 'parcel' && t.type !== 'delivery') return false;
     } else {
       return false;
+    }
+    if (dayFilter !== 'all') {
+      const dd = new Date(); if (dayFilter === 'tomorrow') dd.setDate(dd.getDate() + 1);
+      const ds = `${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`;
+      if (dayFilter === 'now') { if (!isLeavingSoon(t.date, t.time)) return false; }
+      else if (t.date !== ds) return false;
     }
     if (quickFilter === 'urgent' && !isLeavingSoon(t.date, t.time)) return false;
     if (quickFilter === 'verified' && !t.verified) return false;
@@ -720,10 +727,35 @@ const HomeScreen = ({
       {viewMode === 'list' && (
         <div className="animate-fade-in-up">
           {/* 3. صندوق البحث والفلترة المدمج في سطر واحد (من ⇄ إلى) */}
+          {homeCategory === 'travel' && filterType === 'offer' && (
+            <section aria-label="طلب رحلة" className="mb-3 space-y-2.5">
+              <h2 className="text-2xl font-black text-slate-900 dark:text-white px-1 pt-1">تروح فين النهاردة؟</h2>
+              <div className={`rounded-2xl border shadow-sm overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                <button type="button" onClick={() => setLocationPickerType('from')} className="w-full flex items-center gap-3 p-3.5 text-right">
+                  <span className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><MapPin size={17}/></span>
+                  <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-400">من</span><span className="block text-base font-black truncate">{filterFrom || (activeUserAreas.length === 1 ? activeUserAreas[0] : 'اختار نقطة الانطلاق')}</span></span>
+                </button>
+                <div className="relative"><div className="border-t border-slate-100 dark:border-slate-800 mx-4"/><button type="button" onClick={handleSwapLocations} aria-label="عكس الاتجاه" className="absolute -top-4 left-4 w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-emerald-600 flex items-center justify-center"><ArrowLeftRight size={14} className="rotate-90"/></button></div>
+                <button type="button" onClick={() => setLocationPickerType('to')} className="w-full flex items-center gap-3 p-3.5 text-right">
+                  <span className="w-9 h-9 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"><MapPin size={17}/></span>
+                  <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-400">إلى</span><span className="block text-base font-black truncate">{filterTo || 'اختار وجهتك'}</span></span>
+                </button>
+              </div>
+              <div className="flex gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+                {[['now','دلوقتي'],['today','النهاردة'],['tomorrow','بكرة'],['all','أي وقت']].map(([k,l]) => (
+                  <button key={k} type="button" onClick={() => setDayFilter(k)} className={`px-4 py-2 rounded-full text-sm font-black border shrink-0 transition-all ${dayFilter === k ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>{l}</button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between px-1 text-xs font-bold text-slate-500">
+                <span>{availableTripsList.length} رحلة متاحة{dayFilter !== 'all' ? ' في الوقت ده' : ''}</span>
+                <span className="text-emerald-600">الأقرب أولاً</span>
+              </div>
+            </section>
+          )}
           {(homeCategory === 'travel' || homeCategory === 'parcel') && (
             <section aria-label="بحث وفلترة الرحلات" className={`mb-3 p-2.5 rounded-2xl border shadow-sm space-y-2 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
 
-              <div className="flex items-center gap-1.5">
+              <div className={`items-center gap-1.5 ${homeCategory === 'travel' && filterType === 'offer' ? 'hidden' : 'flex'}`}>
                 <button
                   type="button"
                   onClick={() => setLocationPickerType('from')}
