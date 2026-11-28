@@ -1542,7 +1542,7 @@ export default function App() {
       )}
 
       {activeTab === 'inbox' && (
-        <RequestsScreen trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
+        <RequestsScreen onOpenGroups={() => setShowGroups(true)} trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
       )}
 
       {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (

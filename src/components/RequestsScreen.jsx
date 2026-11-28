@@ -11,7 +11,7 @@ const Avatar = ({ chat, size = 'w-12 h-12', isSupport }) => (
       </span>
 );
 
-const RequestsScreen = ({ trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
+const RequestsScreen = ({ onOpenGroups, trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
   const [busy, setBusy] = useState('');
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
@@ -66,6 +66,13 @@ const RequestsScreen = ({ trips = [], myInbox, user, isDarkMode, isGuest, handle
         </div>
         {incoming.length > 0 && <span className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 text-sm font-black">{incoming.length} جديد</span>}
       </div>
+
+      {onOpenGroups && (
+        <button type="button" onClick={onOpenGroups} className={`w-full rounded-2xl border p-3 mb-4 flex items-center gap-3 text-right ${card}`}>
+          <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Users size={18} /></span>
+          <span className="flex-1"><span className="block font-black text-sm">المجموعات</span><span className={`block text-xs font-bold ${sub}`}>رحلات الشغل والجامعة والكمبوند</span></span>
+        </button>
+      )}
 
       {myOpen && (
         <div className="rounded-2xl bg-slate-900 text-white p-4 mb-4">

@@ -670,7 +670,7 @@ const HomeScreen = ({
       )}
 
       {/* 2. شريط الأقسام المدمج */}
-      <div className={`grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 mb-2.5 pointer-events-auto relative z-10`}>
+      <div className={`grid ${isAdmin ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5 mb-2.5 pointer-events-auto relative z-10`}>
         <button
           onClick={() => { setViewMode('list'); setHomeCategory('travel'); setFilterTo(''); setShowCompletedTrips(false); }}
           className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${
@@ -710,13 +710,6 @@ const HomeScreen = ({
           <BusFront size={17} className="shrink-0" />
           <span className="text-xs font-black tracking-tight">مواقف مصر</span>
         </button>
-
-        {onOpenGroups && !isGuest && (
-          <button onClick={onOpenGroups} className={`relative flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border transition-all duration-200 ${bgCard} text-slate-600 dark:text-slate-300`}>
-            <Users size={17} className="shrink-0" />
-            <span className="text-xs font-black tracking-tight">المجموعات</span>
-          </button>
-        )}
 
         {isAdmin && (
           <button
