@@ -14,11 +14,11 @@ const loadLeaflet = () => new Promise((resolve, reject) => {
   setTimeout(() => { clearInterval(t); if (!window.L) reject(new Error('leaflet')); }, 15000);
 });
 
-const cacheGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+export const cacheGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+export const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
 
 // إحداثيات حقيقية للمكان: لو الاسم معروف في جدول المناطق بالظبط، وإلا بحث Photon (OSM). مفيش تخمين.
-const resolvePlace = async (name, details) => {
+export const resolvePlace = async (name, details) => {
   const n = String(name || '').trim();
   if (!n) return null;
   if (!details && ALL_PLACES_COORDS[n]) return ALL_PLACES_COORDS[n];

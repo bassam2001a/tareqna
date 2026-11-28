@@ -28,7 +28,7 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
 
   return (
     <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-40">
-      {track && <TrackingView data={track} isActualDriver onClose={() => setTrack(null)}
+      {track && <TrackingView data={myInbox.find(c => c.chatId === track.chatId) || track} isActualDriver onClose={() => setTrack(null)} onAction={(t) => handleTripAction(myInbox.find(c => c.chatId === track.chatId) || track, t)} onChat={() => { const c = myInbox.find(x => x.chatId === track.chatId) || track; setTrack(null); onOpenChat && onOpenChat(c); }}
         onShare={() => { const t = `رحلتي: ${track.tripInfo || ''}`; navigator.share ? navigator.share({ text: t }).catch(() => {}) : triggerToast('المشاركة مش متاحة على المتصفح ده'); }} canCancel={false} />}
 
       <div className="flex items-center justify-between mb-4">

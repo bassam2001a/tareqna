@@ -106,7 +106,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   }
 
   const handleShareSafety = (e) => {
-    e.stopPropagation();
+    e && e.stopPropagation && e.stopPropagation();
     const text = `أنا الآن في رحلة عبر (طريقنا).\nمسار الرحلة: ${data.tripInfo}\nمع: ${otherPersonDisplayName}\nللاطمئنان عليّ، يرجى المتابعة.`;
     if (navigator.share) {
       navigator.share({ title: 'مشاركة الرحلة للأمان', text: text }).catch(() => {});
@@ -142,7 +142,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
 
   return (
     <>
-    {showMap && <TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} canCancel={!isActualDriver && reqStatus === 'accepted'} onCancel={() => { setShowMap(false); setShowCancelConfirm(true); }} />}
+    {showMap && <TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} onAction={(t) => handleTripAction(data, t)} onChat={() => { setShowMap(false); setActiveChat && setActiveChat(data); }} canCancel={!isActualDriver && reqStatus === 'accepted'} onCancel={() => { setShowMap(false); setShowCancelConfirm(true); }} />}
     <div className="fixed bottom-[76px] left-0 right-0 z-[150] px-3 pointer-events-none animate-fade-in-up">
       <div className="max-w-md mx-auto w-full pointer-events-auto">
         <div className={`p-2.5 rounded-2xl shadow-2xl flex flex-col border relative overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/95 border-emerald-500/50' : 'bg-emerald-600 border-emerald-500'}`}>
@@ -185,7 +185,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
           )}
 
           {/* الصف الرئيسي المدمج */}
-          <div className="flex items-center justify-between gap-2 cursor-pointer relative z-10" onClick={() => setActiveChat(data)}>
+          <div className="flex items-center justify-between gap-2 cursor-pointer relative z-10" onClick={() => (['accepted','moving','arrived','in_progress_trip'].includes(reqStatus) ? setShowMap(true) : setActiveChat(data))}>
             <div className="flex items-center gap-2 overflow-hidden min-w-0">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isDarkMode ? 'bg-emerald-500/20' : 'bg-white/20'}`}>
                 {pulseIcon}

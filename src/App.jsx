@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndP
 import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
+import RatingScreen, { ratingKey } from './components/RatingScreen';
 import DriverDashboard from './components/DriverDashboard';
 import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
@@ -149,6 +150,7 @@ export default function App() {
     return [...set];
   }, [stations]);
   const [myInbox, setMyInbox] = useState([]);
+  const [rateSkip, setRateSkip] = useState(() => { try { return JSON.parse(localStorage.getItem('tq_rate_skip') || '[]'); } catch (e) { return []; } });
   const [appSettings, setAppSettings] = useState({ logo: null, banners: [], bannerText: '' });
   
   const [notifications, setNotifications] = useState([]);
@@ -1594,6 +1596,16 @@ export default function App() {
         <RequestsScreen onBack={() => setActiveTab('home')} onOpenGroups={() => setShowGroups(true)} trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
       )}
 
+        {(() => {
+          if (!user || isGuest) return null;
+          const c = (myInbox || []).find(x => x && x.requestStatus === 'completed' && !x.isGroup && x.otherPersonId && x.otherPersonId !== 'system'
+            && (Date.now() - Number(x.completedCycleId || 0)) < 3 * 86400000
+            && !(Array.isArray(x.ratedTripKeys) && x.ratedTripKeys.includes(ratingKey(x))) && !rateSkip.includes(ratingKey(x)));
+          if (!c) return null;
+          const isDrv = (c.tripType === 'offer' || c.tripType === 'delivery') ? c.tripOwnerId === user.uid : c.tripOwnerId !== user.uid;
+          return <RatingScreen chat={c} user={user} userData={userData} isDriver={isDrv} triggerToast={triggerToast}
+            onDone={(ok) => { if (!ok) { const k = [...rateSkip, ratingKey(c)]; setRateSkip(k); try { localStorage.setItem('tq_rate_skip', JSON.stringify(k)); } catch (e) {} } }} />;
+        })()}
       {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (
         <LiveTrackerBar activeTrackers={activeTrackers} isDarkMode={isDarkMode} user={user} setActiveChat={setActiveChat} setActiveTab={setActiveTab} setViewMode={setViewMode} handleTripAction={(chatInfo, actionType, payload) => handleTripAction(chatInfo, actionType, payload)}/>
       )}

@@ -4,6 +4,8 @@ import { ChevronLeft, Users, User, Loader2, Send, ShieldAlert, CheckCircle2, Mes
 
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { safeMillis } from '../utils/helpers';
+import TrackingView from './TrackingView';
+import RatingScreen from './RatingScreen';
 
 const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerToast, handleTripAction, onOpenPublicProfile }) => {
   const [messages, setMessages] = useState([]);
@@ -17,6 +19,9 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
   const [hasRatedCurrentTrip, setHasRatedCurrentTrip] = useState(false);
 
   const [otherUserPhone, setOtherUserPhone] = useState('');
+  const [otherStats, setOtherStats] = useState(null);
+  const [showTrack, setShowTrack] = useState(false);
+  const [showRate, setShowRate] = useState(false);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
 
   // حالات التفاوض السريع على السعر والمقاعد (تفتح تلقائياً إذا ضغط على زر تفاوض من الكارت)
@@ -134,8 +139,10 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
       if (!liveChatInfo?.otherPersonId || liveChatInfo.otherPersonId === 'system' || liveChatInfo?.isSupportChat || liveChatInfo?.isGroup) return;
       try {
         const userDoc = await getDoc(doc(db, USERS_COLLECTION, liveChatInfo.otherPersonId));
-        if (userDoc.exists() && userDoc.data().phone) {
-          setOtherUserPhone(userDoc.data().phone);
+        if (userDoc.exists()) {
+          const ud = userDoc.data();
+          setOtherStats({ rating: Number(ud.ratingsCount) > 0 ? Number(ud.rating) : null, verified: !!ud.isVerified });
+          if (ud.phone) setOtherUserPhone(ud.phone);
         }
       } catch (e) {
         console.error("Error fetching phone:", e);
@@ -291,23 +298,22 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
         {/* الهيدر */}
         <div className={`p-4 flex items-center justify-between border-b z-20 ${isSupportChat ? 'bg-slate-800 text-white border-slate-700' : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-slate-200 dark:border-slate-800'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <button onClick={onClose} className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors shrink-0"><ChevronLeft size={22} className="rotate-180" /></button>
-            
-            <div 
+            <button onClick={onClose} aria-label="رجوع" className="w-10 h-10 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0"><ChevronLeft size={20} className="rotate-180" /></button>
+            <div
               onClick={() => !isSupportChat && liveChatInfo?.otherPersonId && onOpenPublicProfile && onOpenPublicProfile(liveChatInfo.otherPersonId)}
-              className={`flex items-center gap-3 overflow-hidden ${!isSupportChat ? 'cursor-pointer hover:opacity-90' : ''}`}
-              title={!isSupportChat ? 'اضغط لعرض صفحة البروفايل والتقييمات' : ''}
+              className={`flex items-center gap-3 overflow-hidden ${!isSupportChat ? 'cursor-pointer' : ''}`}
             >
-              <div className="w-11 h-11 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0 font-black overflow-hidden">
-                {liveChatInfo?.isGroup ? <Users size={20}/> : liveChatInfo?.otherPersonPhoto ? <img src={liveChatInfo.otherPersonPhoto} alt="U" className="w-full h-full object-cover"/> : (liveChatInfo?.otherPersonName || 'م').charAt(0)}
+              <div className="w-11 h-11 bg-[#dcebe5] text-[#0b4f3c] rounded-2xl flex items-center justify-center shrink-0 font-black overflow-hidden">
+                {liveChatInfo?.isGroup ? <Users size={20}/> : liveChatInfo?.otherPersonPhoto ? <img src={liveChatInfo.otherPersonPhoto} alt="U" className="w-full h-full object-cover"/> : (liveChatInfo?.otherPersonName || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ')}
               </div>
               <div className="flex flex-col overflow-hidden">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <h3 className="font-black text-sm truncate">{liveChatInfo?.otherPersonName || 'مستخدم'}</h3>
-                  {liveChatInfo?.otherPersonVerified && <ShieldCheck size={14} className="text-emerald-600 shrink-0" title="موثق"/>}
+                  {(otherStats?.verified || liveChatInfo?.otherPersonVerified) && <ShieldCheck size={14} className="text-emerald-600 shrink-0" title="موثق"/>}
+                  {otherStats?.rating != null && <span className="text-[11px] font-black text-amber-600 shrink-0">★ {otherStats.rating.toFixed(1)}</span>}
                 </div>
-                <span className="text-xs text-slate-500 font-bold truncate">
-                  {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق ' : `${liveChatInfo?.tripInfo || 'محادثة'} • اضغط لعرض البروفايل`}
+                <span className="text-[11px] text-slate-500 font-bold truncate">
+                  {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق ' : (liveChatInfo?.tripInfo || 'محادثة')}
                 </span>
               </div>
             </div>
@@ -355,7 +361,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
             <div className={`p-3 border-b text-center shadow-sm z-10 space-y-2.5 ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
               
               {/* شريط عرض اسم المرسل ووقت إرسال الطلب وتفاصيل المقاعد/السعر */}
-              {reqStatus !== 'none' && (
+              {['pending', 'rejected', 'cancelled'].includes(reqStatus) && (
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-emerald-600 dark:text-emerald-300">
@@ -519,63 +525,24 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 </div>
               )}
               
-              {reqStatus === 'accepted' && isActualDriver && ( <button onClick={() => onActionClick('start_moving')} className="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">أنا في الطريق نحو العميل </button> )}
-              {reqStatus === 'moving' && isActualDriver && ( <button onClick={() => onActionClick('arrive')} className="w-full bg-amber-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إبلاغ بالوصول لنقطة الالتقاء </button> )}
-              {reqStatus === 'arrived' && isActualDriver && ( <button onClick={() => onActionClick('start_trip')} className="w-full bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">بدء الرحلة رسمياً </button> )}
-              {reqStatus === 'in_progress_trip' && isActualDriver && ( <button onClick={() => onActionClick('complete')} className="w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إنهاء الرحلة بنجاح </button> )}
-              
-              {!isActualDriver && isApprovedState && (
-                <div className="flex justify-between items-center px-3 py-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800/50">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5"><ShieldAlert size={15}/> الطلب مؤكد، رحلة آمنة!</span>
-                  {reqStatus === 'accepted' && (
-                    <button onClick={() => onActionClick('cancel_request')} className="text-xs font-bold text-rose-500 hover:underline">إلغاء الحجز</button>
-                  )}
+              {isApprovedState && (
+                <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white border border-emerald-200 text-right">
+                  <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><ShieldAlert size={18}/></span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-black text-slate-900 truncate">{({ accepted: 'تم القبول، الرحلة مؤكدة', moving: isActualDriver ? 'إنت في الطريق للراكب' : 'السواق في الطريق إليك', arrived: isActualDriver ? 'إنت وصلت نقطة الالتقاء' : 'السواق وصل نقطة الالتقاء', in_progress_trip: 'الرحلة جارية' })[reqStatus]}</p>
+                    <p className="text-[11px] font-bold text-slate-500 truncate">{liveChatInfo?.agreedPrice ? `${liveChatInfo.agreedPrice} ج للمقعد` : ''}{liveChatInfo?.requestedSeats > 1 ? ` · ${liveChatInfo.requestedSeats} مقاعد` : ''}</p>
+                  </div>
+                  <button onClick={() => setShowTrack(true)} className="h-10 px-3.5 rounded-xl bg-[#0b4f3c] text-white text-xs font-black shrink-0">التتبع والتحكم</button>
                 </div>
               )}
-              
-              {/* صندوق التقييم وكتابة الرأي بعد اكتمال كل رحلة */}
+
               {reqStatus === 'completed' && (
-                <div className="flex flex-col gap-2">
-                  <div className="text-center text-emerald-500 font-bold text-xs p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800">
-                    الحمد لله على السلامة! الرحلة مكتملة 
-                  </div>
-                  
-                  {!hasRatedCurrentTrip && liveChatInfo?.otherPersonId && liveChatInfo.otherPersonId !== 'system' && !liveChatInfo?.isGroup && (
-                    <form onSubmit={submitRatingAndReview} className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-emerald-200 dark:border-slate-700 text-center shadow-md space-y-2.5 animate-fade-in-up">
-                      <p className="text-xs font-black text-slate-800 dark:text-white">
-                        قيّم تجربتك في هذه الرحلة مع {liveChatInfo?.otherPersonName?.split(' ')[0]} واكتب رأيك:
-                      </p>
-                      
-                      <div className="flex justify-center gap-1.5" dir="ltr">
-                        {[1, 2, 3, 4, 5].map(star => (
-                          <button 
-                            key={star} 
-                            type="button"
-                            onClick={() => setSelectedStars(star)} 
-                            className="p-1 rounded-full transition-transform hover:scale-125"
-                          >
-                            <Star size={26} className={star <= selectedStars ? "text-amber-400 fill-amber-400" : "text-slate-300 dark:text-slate-600"} />
-                          </button>
-                        ))}
-                      </div>
-
-                      <input
-                        type="text"
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="اكتب رأيك في العميل (مثال: محترم وملتزم بالمواعيد)..."
-                        className={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${bgInput}`}
-                      />
-
-                      <button
-                        type="submit"
-                        disabled={isSubmittingReview}
-                        className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5"
-                      >
-                        {isSubmittingReview ? <Loader2 size={14} className="animate-spin"/> : 'إرسال التقييم والرأي '}
-                      </button>
-                    </form>
-                  )}
+                <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white border border-emerald-200 text-right">
+                  <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><CheckCircle2 size={18}/></span>
+                  <p className="flex-1 text-sm font-black text-slate-900">الرحلة اكتملت</p>
+                  {!hasRatedCurrentTrip && liveChatInfo?.otherPersonId && liveChatInfo.otherPersonId !== 'system' && !liveChatInfo?.isGroup
+                    ? <button onClick={() => setShowRate(true)} className="h-10 px-3.5 rounded-xl bg-[#0b4f3c] text-white text-xs font-black flex items-center gap-1.5"><Star size={14}/> قيّم الرحلة</button>
+                    : <span className="text-[11px] font-black text-emerald-700">تم التقييم</span>}
                 </div>
               )}
 
@@ -600,7 +567,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
             {!isSupportChat && <div className="flex justify-center"><span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700">الشات داخل التطبيق · الأرقام مخفية للطرفين</span></div>}
             {messages.map(msg => {
             const isMe = user && (msg.senderId === user.uid || (liveChatInfo?.actingAsAdmin && msg.senderId === 'admin_support'));
-            if (msg.isSystem) return (<div key={msg.id} className="flex justify-center my-3"><span className="text-xs font-bold px-4 py-2 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800/50 text-center">{msg.text || ''}</span></div>);
+            if (msg.isSystem) return (<div key={msg.id} className="flex justify-center my-1.5"><span className="text-[11px] font-bold px-3.5 py-1.5 bg-slate-100 text-slate-500 rounded-full text-center max-w-[88%] leading-relaxed">{msg.text || ''}</span></div>);
             return (
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                 {!isMe && liveChatInfo?.isGroup && ( <div className="w-6 h-6 rounded-full bg-slate-300 ml-2 overflow-hidden shrink-0 mt-auto">{msg.senderPhoto ? <img src={msg.senderPhoto} alt="u"/> : <User size={12} className="m-auto mt-1 text-slate-500"/>}</div> )}
@@ -646,6 +613,8 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
           </div>
         )}
       </div>
+      {showTrack && <TrackingView data={liveChatInfo} isActualDriver={isActualDriver} onClose={() => setShowTrack(false)} onAction={(t) => handleTripAction && handleTripAction(liveChatInfo, t)} onShare={() => { const t = `أنا في رحلة عبر طريقنا.\nالمسار: ${liveChatInfo?.tripInfo || ''}\nللاطمئنان عليّ يرجى المتابعة.`; navigator.share ? navigator.share({ title: 'مشاركة الرحلة', text: t }).catch(() => {}) : window.open(`https://wa.me/?text=${encodeURIComponent(t)}`); }} onChat={() => setShowTrack(false)} canCancel={!isActualDriver && reqStatus === 'accepted'} onCancel={() => { setShowTrack(false); onActionClick('cancel_request'); }} />}
+      {showRate && <RatingScreen chat={liveChatInfo} user={user} userData={userData} isDriver={isActualDriver} triggerToast={triggerToast} onDone={(ok) => { setShowRate(false); if (ok) setHasRatedCurrentTrip(true); }} />}
     </div>
   );
 };
