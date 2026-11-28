@@ -633,10 +633,10 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-black flex items-center gap-2">
-                لوحة تحكم الإدارة ونظام الخرائط (GIS)
+                لوحة تحكم الإدارة
               </h2>
               <p className="text-xs text-indigo-200 font-bold">
-                مراقبة المواقف والنقاط التبادلية والمحطات، الرحلات الحية، الأعضاء، والتوثيق
+                الأعضاء والرحلات والمواقف والتوثيق
               </p>
             </div>
           </div>

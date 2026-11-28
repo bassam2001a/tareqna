@@ -541,7 +541,7 @@ const HomeScreen = ({
   const currentSpotlightTrip = exactMatchedTrips[areaSlideIndex] || exactMatchedTrips[0];
 
   return (
-    <main className="flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 pt-2 pb-24 relative z-10">
+    <main className="flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 pt-2 pb-40 relative z-10">
       
       <style>{`
         @keyframes slideCardFromLeft {
@@ -566,7 +566,7 @@ const HomeScreen = ({
           <Bot size={18} />
           <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-indigo-900"></span>
         </div>
-        <span className="text-xs font-black tracking-tight">اسأل بيسو 🤖</span>
+        <span className="text-xs font-black tracking-tight">اسأل بيسو</span>
       </button>
 
       {/* نافذة اختيار المنطقة السريعة */}
