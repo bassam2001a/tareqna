@@ -133,11 +133,11 @@ const TripCard = ({
     : [];
   const routeAreas = Array.isArray(trip?.routeAreas) ? trip.routeAreas : [];
 
-  const accentText = isFemalesOnly ? 'text-pink-500' : 'text-indigo-500';
+  const accentText = isFemalesOnly ? 'text-pink-500' : 'text-emerald-500';
   const accentSolid = isFemalesOnly ? 'bg-pink-600 hover:bg-pink-700' : 'bg-emerald-600 hover:bg-emerald-700';
   const stripe = (isCompleted || isFull)
     ? 'border-r-slate-300 dark:border-r-slate-700'
-    : isFemalesOnly ? 'border-r-pink-500' : 'border-r-indigo-500';
+    : isFemalesOnly ? 'border-r-pink-500' : 'border-r-emerald-500';
 
   const surface = isDarkMode
     ? (isFemalesOnly ? 'bg-pink-950/20 border-slate-800' : 'bg-slate-900 border-slate-800')
@@ -219,7 +219,7 @@ const TripCard = ({
           {trip?.category === 'parcel' ? <Package size={11} /> : <Users size={11} />}
           {isFull ? 'مكتمل' : getSeatsText(trip?.seats, trip?.category)}
         </span>
-        {trip?.recurring && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">متكررة</span>}
+        {trip?.recurring && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">متكررة</span>}
         {countdown && <span className={`inline-flex items-center gap-0.5 text-xs font-black px-2 py-0.5 rounded-full ${countdown.urgent ? 'bg-rose-500/15 text-rose-600' : 'bg-amber-500/15 text-amber-700'}`}>{countdown.urgent && <Flame size={11} />} {countdown.text}</span>}
         {isFemalesOnly && <span className="text-xs font-black px-2 py-0.5 rounded-full bg-pink-600 text-white">بنات فقط</span>}
         {matchBadge && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">{matchBadge}</span>}

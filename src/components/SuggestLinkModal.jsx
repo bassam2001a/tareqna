@@ -68,7 +68,7 @@ const SuggestLinkModal = ({ user, stations = [], links = [], initialFromId = '',
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()}
         className={`${bgCard} w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl border p-5 space-y-3.5 animate-fade-in-up`}>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-black flex items-center gap-2 text-indigo-600 dark:text-indigo-400"><Link2 size={20} /> اقترح رابط تبادل</h2>
+          <h2 className="text-base font-black flex items-center gap-2 text-emerald-600 dark:text-emerald-400"><Link2 size={20} /> اقترح رابط تبادل</h2>
           <button type="button" aria-label="إغلاق" onClick={onClose} className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><X size={18} /></button>
         </div>
         <p className={`text-xs font-bold leading-relaxed ${textSecondary}`}>
@@ -94,7 +94,7 @@ const SuggestLinkModal = ({ user, stations = [], links = [], initialFromId = '',
         <div className="grid grid-cols-3 gap-1.5">
           {LINK_KINDS.map(k => (
             <button key={k.id} type="button" onClick={() => pickKind(k.id)}
-              className={`min-h-11 px-1 rounded-xl text-xs font-black border ${kind === k.id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>{k.short}</button>
+              className={`min-h-11 px-1 rounded-xl text-xs font-black border ${kind === k.id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>{k.short}</button>
           ))}
         </div>
 
@@ -108,7 +108,7 @@ const SuggestLinkModal = ({ user, stations = [], links = [], initialFromId = '',
           onChange={e => setNote(e.target.value)} className={inputCls} />
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl font-black text-sm flex items-center justify-center gap-2">
+          className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl font-black text-sm flex items-center justify-center gap-2">
           {saving ? <Loader2 size={18} className="animate-spin" /> : 'إرسال الاقتراح للمراجعة'}
         </button>
       </form>

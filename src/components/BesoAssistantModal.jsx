@@ -967,18 +967,18 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
         onClick={(e) => e.stopPropagation()}
         className={`fixed bottom-[82px] left-3 right-3 sm:left-6 sm:right-auto sm:w-[410px] h-[66dvh] max-h-[550px] min-h-[350px] z-[200] ${bgCard} backdrop-blur-xl rounded-3xl shadow-[0_12px_45px_rgba(0,0,0,0.45)] flex flex-col overflow-hidden border animate-fade-in-up`}
       >
-        <div className="px-4 py-3 bg-indigo-600 text-white flex items-center justify-between shadow-sm shrink-0">
+        <div className="px-4 py-3 bg-emerald-600 text-white flex items-center justify-between shadow-sm shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 relative shrink-0">
               <Bot size={20} className="text-white" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-indigo-700"></span>
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-emerald-700"></span>
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="font-black text-sm">المساعد الذكي "بيسو"</h3>
                 <span className="text-xs font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full flex items-center gap-0.5"><Sparkles size={9}/> Live GIS</span>
               </div>
-              <p className="text-xs text-indigo-100 font-bold">
+              <p className="text-xs text-emerald-100 font-bold">
                 {locStatus === 'ok' ? ' شايف موقعك — اسألني رايح فين' : locStatus === 'loading' ? '⏳ بحدد موقعك...' : locStatus === 'denied' ? ' الموقع مقفول — اكتب مكانك' : `أسرع وأرخص طريق بين ${approvedStations.length} نقطة `}
               </p>
             </div>
@@ -1011,18 +1011,18 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
               <div key={msg.id} className={`flex ${isBeso ? 'justify-start' : 'justify-end'}`}>
                 <div className={`max-w-[92%] flex flex-col gap-1.5 ${isBeso ? 'items-start' : 'items-end'}`}>
                   <div className={`p-3 rounded-2xl text-[13px] leading-relaxed whitespace-pre-line shadow-sm ${
-                    isBeso ? (isDarkMode ? 'bg-slate-800 text-slate-100 border border-slate-700 rounded-tr-sm' : 'bg-white text-slate-800 border border-slate-200 rounded-tr-sm') : 'bg-indigo-600 text-white font-bold rounded-tl-sm'
+                    isBeso ? (isDarkMode ? 'bg-slate-800 text-slate-100 border border-slate-700 rounded-tr-sm' : 'bg-white text-slate-800 border border-slate-200 rounded-tr-sm') : 'bg-emerald-600 text-white font-bold rounded-tl-sm'
                   }`}>
                     <RichText text={msg.text} />
                   </div>
 
                   {isBeso && msg.matchedStations && msg.matchedStations.length > 0 && (
                     <div className="w-full space-y-1.5 mt-0.5">
-                      <span className="text-xs font-black text-indigo-400 px-1 flex items-center gap-1"><Compass size={11}/> النقاط المرتبطة بالمسار (اضغط لفتح التفاصيل):</span>
+                      <span className="text-xs font-black text-emerald-400 px-1 flex items-center gap-1"><Compass size={11}/> النقاط المرتبطة بالمسار (اضغط لفتح التفاصيل):</span>
                       {msg.matchedStations.map((st) => (
-                        <button key={st.id} onClick={() => { onClose(); onSelectStation && onSelectStation(st); }} className={`w-full p-2 rounded-xl border flex items-center justify-between hover:border-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-indigo-50/70 border-indigo-200 text-slate-900'}`}>
+                        <button key={st.id} onClick={() => { onClose(); onSelectStation && onSelectStation(st); }} className={`w-full p-2 rounded-xl border flex items-center justify-between hover:border-emerald-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-emerald-50/70 border-emerald-200 text-slate-900'}`}>
                           <div className="flex items-center gap-2">
-                            <div className={`p-1.5 rounded-lg text-white ${st.nodeType === 'hub' ? 'bg-amber-600' : 'bg-indigo-600'}`}><BusFront size={13}/></div>
+                            <div className={`p-1.5 rounded-lg text-white ${st.nodeType === 'hub' ? 'bg-amber-600' : 'bg-emerald-600'}`}><BusFront size={13}/></div>
                             <div className="text-right">
                               <h4 className="text-xs font-black">{st.name}</h4>
                               <p className="text-xs text-slate-400 font-bold">
@@ -1030,7 +1030,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
                               </p>
                             </div>
                           </div>
-                          <ChevronLeft size={12} className="text-indigo-500"/>
+                          <ChevronLeft size={12} className="text-emerald-500"/>
                         </button>
                       ))}
                     </div>
@@ -1039,7 +1039,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
                   {isBeso && msg.id === lastBesoId && msg.suggestions && msg.suggestions.length > 0 && !isTyping && (
                     <div className="flex flex-wrap gap-1.5">
                       {msg.suggestions.map((sg, i) => (
-                        <button key={i} onClick={() => handleSend(sg)} className={`text-xs font-black px-2.5 py-1.5 rounded-full border transition-colors ${isDarkMode ? 'bg-indigo-500/15 border-indigo-400/40 text-indigo-200 hover:bg-indigo-600 hover:text-white' : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white'}`}>
+                        <button key={i} onClick={() => handleSend(sg)} className={`text-xs font-black px-2.5 py-1.5 rounded-full border transition-colors ${isDarkMode ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-600 hover:text-white' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white'}`}>
                           {sg}
                         </button>
                       ))}
@@ -1089,9 +1089,9 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
           {isTyping && (
             <div className="flex justify-start">
               <div className={`px-3.5 py-2.5 rounded-2xl rounded-tr-sm border flex gap-1 ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           )}
@@ -1100,15 +1100,15 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
 
         <div className={`px-2.5 py-1.5 border-t shrink-0 flex gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
           {quickQuestions.map((q, idx) => (
-            <button key={idx} onClick={() => handleSend(q)} className={`shrink-0 text-xs font-black px-2.5 py-1 rounded-full border ${isDarkMode ? 'bg-slate-800 border-slate-700 text-indigo-300 hover:bg-indigo-600 hover:text-white' : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white'}`}>
+            <button key={idx} onClick={() => handleSend(q)} className={`shrink-0 text-xs font-black px-2.5 py-1 rounded-full border ${isDarkMode ? 'bg-slate-800 border-slate-700 text-emerald-300 hover:bg-emerald-600 hover:text-white' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white'}`}>
               {q}
             </button>
           ))}
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className={`p-2.5 shrink-0 flex items-center gap-2 border-t ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
-          <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder="مثال: من الصحراوي لأكتوبر..." className={`flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500 ${bgInput}`}/>
-          <button type="submit" disabled={!input.trim() || isTyping} className="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white flex items-center justify-center shadow-md active:scale-95 shrink-0">
+          <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder="مثال: من الصحراوي لأكتوبر..." className={`flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500 ${bgInput}`}/>
+          <button type="submit" disabled={!input.trim() || isTyping} className="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center shadow-md active:scale-95 shrink-0">
             <Send size={16} className="rtl:rotate-180" />
           </button>
         </form>

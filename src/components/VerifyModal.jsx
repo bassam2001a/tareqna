@@ -63,7 +63,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
       <div className={`${bgCard} w-full sm:max-w-md h-[85vh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
         
         <div className="p-4 border-b flex justify-between items-center bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
-          <h2 className="text-lg font-black flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+          <h2 className="text-lg font-black flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
             <ShieldCheck size={24}/> توثيق الحساب
           </h2>
           <button aria-label="إغلاق" onClick={onClose} className="p-2.5 bg-slate-200 dark:bg-slate-700 rounded-full hover:bg-slate-300 transition-colors">
@@ -73,7 +73,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
         
         <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
           <p className={`text-sm mb-6 ${textSecondary} leading-relaxed`}>
-            لضمان أمان مجتمع "طريقنا"، نرجو منك رفع صورة واضحة لبطاقة الرقم القومي (الوجهين). وإذا كنت <span className="font-bold text-indigo-500">كابتن سيارة</span>، يرجى رفع صورة رخصة القيادة. البيانات سرية تماماً.
+            لضمان أمان مجتمع "طريقنا"، نرجو منك رفع صورة واضحة لبطاقة الرقم القومي (الوجهين). وإذا كنت <span className="font-bold text-emerald-500">كابتن سيارة</span>، يرجى رفع صورة رخصة القيادة. البيانات سرية تماماً.
           </p>
 
           <form id="verifyForm" onSubmit={handleSubmit} className="space-y-5">
@@ -92,7 +92,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
                     <div className="absolute top-2 right-2 bg-emerald-500 text-white p-1 rounded-full"><CheckCircle size={16}/></div>
                   </div>
                 ) : (
-                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-indigo-500 bg-slate-800/50' : 'border-slate-300 hover:border-indigo-500 bg-slate-50'}`}>
+                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-emerald-500 bg-slate-800/50' : 'border-slate-300 hover:border-emerald-500 bg-slate-50'}`}>
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Upload className="w-8 h-8 mb-3 text-slate-400" />
                       <p className={`text-sm font-bold ${textSecondary}`}>اضغط هنا لرفع الصورة</p>
@@ -118,7 +118,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
                     <div className="absolute top-2 right-2 bg-emerald-500 text-white p-1 rounded-full"><CheckCircle size={16}/></div>
                   </div>
                 ) : (
-                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-indigo-500 bg-slate-800/50' : 'border-slate-300 hover:border-indigo-500 bg-slate-50'}`}>
+                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-emerald-500 bg-slate-800/50' : 'border-slate-300 hover:border-emerald-500 bg-slate-50'}`}>
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Upload className="w-8 h-8 mb-3 text-slate-400" />
                       <p className={`text-sm font-bold ${textSecondary}`}>اضغط هنا لرفع الصورة</p>
@@ -131,7 +131,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 mt-2">
               <label className={`block text-sm font-bold mb-2 flex items-center gap-2 ${textPrimary}`}>
-                <Car size={16} className="text-indigo-500"/> صورة رخصة القيادة (للكباتن فقط)
+                <Car size={16} className="text-emerald-500"/> صورة رخصة القيادة (للكباتن فقط)
               </label>
               <div className="relative">
                 {licenseImage ? (
@@ -146,7 +146,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
                     <div className="absolute top-2 right-2 bg-emerald-500 text-white p-1 rounded-full"><CheckCircle size={16}/></div>
                   </div>
                 ) : (
-                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-indigo-500 bg-slate-800/50' : 'border-slate-300 hover:border-indigo-500 bg-slate-50'}`}>
+                  <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-colors ${isDarkMode ? 'border-slate-700 hover:border-emerald-500 bg-slate-800/50' : 'border-slate-300 hover:border-emerald-500 bg-slate-50'}`}>
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Upload className="w-8 h-8 mb-3 text-slate-400" />
                       <p className={`text-sm font-bold ${textSecondary}`}>اضغط لرفع الرخصة (اختياري)</p>
@@ -161,7 +161,7 @@ const VerifyModal = ({ user, isDarkMode, onClose, triggerToast, setUserData }) =
         </div>
         
         <div className="p-4 border-t bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
-           <button type="submit" form="verifyForm" disabled={isSubmitting || !frontImage || !backImage} className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2">
+           <button type="submit" form="verifyForm" disabled={isSubmitting || !frontImage || !backImage} className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-lg hover:bg-emerald-700 active:scale-95 transition-transform disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2">
              {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'إرسال طلب التوثيق'}
            </button>
         </div>

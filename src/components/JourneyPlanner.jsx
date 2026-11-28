@@ -211,7 +211,7 @@ const JourneyPlanner = ({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full min-h-11 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-indigo-600 text-white"
+        className="w-full min-h-11 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-emerald-600 text-white"
       >
         <span className="flex items-center gap-2 text-xs sm:text-sm font-black">
           <Compass size={17} className="shrink-0" />
@@ -240,7 +240,7 @@ const JourneyPlanner = ({
                 <button
                   type="button"
                   onClick={() => setShowOriginPicker(!showOriginPicker)}
-                  className={`text-xs sm:text-sm font-black truncate block text-right hover:text-indigo-500 ${textPrimary}`}
+                  className={`text-xs sm:text-sm font-black truncate block text-right hover:text-emerald-500 ${textPrimary}`}
                 >
                   {currentOriginNode ? ` ${currentOriginNode.name} (${currentOriginNode.location})` : 'اختر أقرب موقف لك...'} 
                 </button>
@@ -275,8 +275,8 @@ const JourneyPlanner = ({
 
           {/* 2) مربع البحث الذكي الموحد للوجهة (اكتب المكان أو الموقف مباشرة) */}
           <div className="relative">
-            <div className={`flex items-center gap-2 px-3 h-11 rounded-xl border focus-within:border-indigo-500 ${bgInput}`}>
-              <Search size={16} className="text-indigo-500 shrink-0" />
+            <div className={`flex items-center gap-2 px-3 h-11 rounded-xl border focus-within:border-emerald-500 ${bgInput}`}>
+              <Search size={16} className="text-emerald-500 shrink-0" />
               <input
                 type="text"
                 value={destQuery}
@@ -304,7 +304,7 @@ const JourneyPlanner = ({
                     key={place}
                     type="button"
                     onClick={() => setDestQuery(place)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-black border shrink-0 transition-colors hover:border-indigo-500 ${bgInput}`}
+                    className={`px-2.5 py-1 rounded-full text-xs font-black border shrink-0 transition-colors hover:border-emerald-500 ${bgInput}`}
                   >
                     {place}
                   </button>
@@ -322,7 +322,7 @@ const JourneyPlanner = ({
                     type="button"
                     onClick={() => setToId(st.id)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-black border shrink-0 transition-colors ${
-                      effectiveToId === st.id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput
+                      effectiveToId === st.id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput
                     }`}
                   >
                     {st.name}
@@ -363,7 +363,7 @@ const JourneyPlanner = ({
             <div className="space-y-2 pt-1 animate-fade-in-up">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
                      خط السير المقترح ({pathResult.transfers === 0 ? 'مباشر' : `${pathResult.transfers} تبديل`}):
                   </span>
                   <span className="text-xs font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-lg">
@@ -378,7 +378,7 @@ const JourneyPlanner = ({
                       type="button"
                       onClick={() => setCriterion(id)}
                       className={`px-2 py-1 rounded-lg text-xs font-black border ${
-                        criterion === id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput
+                        criterion === id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput
                       }`}
                     >
                       {label}
@@ -396,10 +396,10 @@ const JourneyPlanner = ({
                     <li key={i} className={`p-2.5 rounded-xl border space-y-1 ${card}`}>
                       <div className="flex items-center justify-between gap-2">
                         <span className={`text-xs font-black ${textPrimary}`}>
-                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-xs me-1">
+                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white text-xs me-1">
                             {i + 1}
                           </span>
-                          <button type="button" onClick={() => openStation(leg.fromId)} className="hover:underline text-indigo-600 dark:text-indigo-400">
+                          <button type="button" onClick={() => openStation(leg.fromId)} className="hover:underline text-emerald-600 dark:text-emerald-400">
                             {fromNode?.name}
                           </button>
                           {' '}

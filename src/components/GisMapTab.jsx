@@ -492,7 +492,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       type="button"
       onClick={() => switchMode(id)}
       className={`min-h-11 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-colors ${
-        mode === id ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+        mode === id ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
           : `${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-600'}`
       }`}
     >
@@ -514,7 +514,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
     <div className="grid grid-cols-3 gap-1.5">
       {LINK_KINDS.map(k => (
         <button key={k.id} type="button" onClick={() => onChange(k.id)}
-          className={`min-h-11 px-1 rounded-xl text-xs font-black border transition-colors ${value === k.id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>
+          className={`min-h-11 px-1 rounded-xl text-xs font-black border transition-colors ${value === k.id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>
           {k.short}
         </button>
       ))}
@@ -529,7 +529,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
     const dirLabel = l.oneWay ? (l.fromId === meId ? '← إلى' : '→ من') : '⇄';
     return (
       <button type="button" onClick={() => { setSelectedLinkId(l.id); setSelectedId(null); }}
-        className={`w-full min-h-11 p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 hover:border-indigo-500 transition-colors ${cardBg}`}>
+        className={`w-full min-h-11 p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 hover:border-emerald-500 transition-colors ${cardBg}`}>
         <span className={`text-xs font-black truncate ${textPrimary}`}>{dirLabel} {other.name}{!isApprovedLink(l) && <span className="text-amber-700"> (اقتراح)</span>}</span>
         <span className="flex items-center gap-1.5 shrink-0">
           <span className={`text-xs font-black px-2 py-0.5 rounded-lg border ${k.badgeClass}`}>{k.short}</span>
@@ -546,14 +546,14 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
     if (mode === 'add') {
       return (
         <form onSubmit={handleCreateStation} className="space-y-3">
-          <h4 className="font-black text-sm text-indigo-600 flex items-center gap-1.5"><MapPin size={16} /> إضافة نقطة مواصلات</h4>
+          <h4 className="font-black text-sm text-emerald-600 flex items-center gap-1.5"><MapPin size={16} /> إضافة نقطة مواصلات</h4>
           <div className={`p-2.5 rounded-xl border text-xs font-bold ${clickedCoords ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600' : 'bg-amber-500/10 border-amber-500/30 text-amber-700'}`}>
             {clickedCoords ? ` ${clickedCoords.lat}, ${clickedCoords.lng}` : ' اضغط على الخريطة لالتقاط الإحداثيات'}
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {NODE_TYPES.map(nt => (
               <button key={nt.id} type="button" onClick={() => setNewStation({ ...newStation, nodeType: nt.id })}
-                className={`min-h-11 px-2 rounded-xl text-xs font-black border flex items-center justify-between ${newStation.nodeType === nt.id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>
+                className={`min-h-11 px-2 rounded-xl text-xs font-black border flex items-center justify-between ${newStation.nodeType === nt.id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>
                 <span className="truncate">{nt.short}</span>{newStation.nodeType === nt.id && <Check size={12} />}
               </button>
             ))}
@@ -582,7 +582,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       const dist = from && to ? distanceBetween(from, to) : null;
       return (
         <div className="space-y-3">
-          <h4 className="font-black text-sm text-indigo-600 flex items-center gap-1.5"><Link2 size={16} /> ربط نقطتين</h4>
+          <h4 className="font-black text-sm text-emerald-600 flex items-center gap-1.5"><Link2 size={16} /> ربط نقطتين</h4>
           <div className="flex items-stretch gap-2">
             <NodeChip st={from} label="من" onClear={() => setDraft(newDraft())} />
             <NodeChip st={to} label="إلى" onClear={() => setDraft(d => ({ ...d, toId: null }))} />
@@ -612,7 +612,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
                 onChange={e => setDraft({ ...draft, note: e.target.value })} className={inputCls} />
               <label className={`min-h-11 flex items-center gap-2 text-xs font-black cursor-pointer ${textPrimary}`}>
                 <input type="checkbox" checked={draft.oneWay} disabled={draft.existing}
-                  onChange={e => setDraft({ ...draft, oneWay: e.target.checked })} className="w-4 h-4 accent-indigo-600" />
+                  onChange={e => setDraft({ ...draft, oneWay: e.target.checked })} className="w-4 h-4 accent-emerald-600" />
                 اتجاه واحد فقط ({from.name} ← {to.name})
               </label>
               <button type="button" onClick={saveLink} disabled={saving}
@@ -632,7 +632,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
               {suggestions.map(s => (
                 <div key={`${s.a.id}-${s.b.id}`} className={`p-2 rounded-xl border flex items-center justify-between gap-2 ${cardBg}`}>
                   <span className={`text-xs font-bold truncate ${textPrimary}`}>{s.a.name} ⇄ {s.b.name} <span className={textSecondary}>({Math.round(s.distanceKm * 1000)} م)</span></span>
-                  <button type="button" onClick={() => quickWalkLink(s)} className="min-h-11 px-3 shrink-0 bg-indigo-600 text-white rounded-xl text-xs font-black">ربط مشي</button>
+                  <button type="button" onClick={() => quickWalkLink(s)} className="min-h-11 px-3 shrink-0 bg-emerald-600 text-white rounded-xl text-xs font-black">ربط مشي</button>
                 </div>
               ))}
             </div>
@@ -653,13 +653,13 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       );
       return (
         <div className="space-y-3">
-          <h4 className="font-black text-sm text-indigo-600 flex items-center gap-1.5"><Route size={16} /> تخطيط مسار بالروابط</h4>
+          <h4 className="font-black text-sm text-emerald-600 flex items-center gap-1.5"><Route size={16} /> تخطيط مسار بالروابط</h4>
           {nodeSelect(plan.fromId, (v) => setPlan(p => ({ ...p, fromId: v })), 'من (أو اضغط على الخريطة)')}
           {nodeSelect(plan.toId, (v) => setPlan(p => ({ ...p, toId: v })), 'إلى (أو اضغط على الخريطة)')}
           <div className="grid grid-cols-2 gap-1.5">
             {[['fast', 'الأسرع ⏱'], ['cheap', 'الأرخص ']].map(([id, label]) => (
               <button key={id} type="button" onClick={() => setPlan(p => ({ ...p, criterion: id }))}
-                className={`min-h-11 rounded-xl text-xs font-black border ${plan.criterion === id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>{label}</button>
+                className={`min-h-11 rounded-xl text-xs font-black border ${plan.criterion === id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>{label}</button>
             ))}
           </div>
 
@@ -728,7 +728,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
           </div>
           <input type="text" placeholder="ملاحظة" value={editLink.note} onChange={e => setEditLink({ ...editLink, note: e.target.value })} className={inputCls} />
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={saveLinkEdit} className="h-11 bg-indigo-600 text-white rounded-xl text-xs font-black">حفظ التعديل</button>
+            <button type="button" onClick={saveLinkEdit} className="h-11 bg-emerald-600 text-white rounded-xl text-xs font-black">حفظ التعديل</button>
             <button type="button" onClick={() => deleteLink(selectedLink)} className="h-11 bg-rose-600 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1"><Trash2 size={13} /> حذف</button>
           </div>
         </div>
@@ -745,14 +745,14 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             <div className="min-w-0">
               <span className={`inline-block text-xs font-black px-2 py-0.5 rounded-lg border mb-1 ${t.badgeClass}`}>{t.label}</span>
               <h4 className={`font-black text-sm ${textPrimary}`}>{selected.name}</h4>
-              <p className="text-xs font-bold text-indigo-500"> {selected.location}{hasExactCoords(selected) ? '' : ' • إحداثيات تقريبية'}</p>
+              <p className="text-xs font-bold text-emerald-500"> {selected.location}{hasExactCoords(selected) ? '' : ' • إحداثيات تقريبية'}</p>
             </div>
             <button type="button" aria-label="إغلاق" onClick={() => setSelectedId(null)} className="w-11 h-11 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center"><X size={14} /></button>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
             <button type="button" onClick={() => { setMode('link'); setDraft(newDraft(selected.id)); }}
-              className="min-h-11 bg-indigo-600 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1"><Link2 size={13} /> ربط بنقطة</button>
+              className="min-h-11 bg-emerald-600 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1"><Link2 size={13} /> ربط بنقطة</button>
             <button type="button" onClick={() => { setMode('move'); triggerToast(`اضغط على المكان الصحيح لنقل (${selected.name})`); }}
               className={`min-h-11 rounded-xl text-xs font-black border flex items-center justify-center gap-1 ${bgInput}`}><MapPin size={13} /> نقل بالدبوس</button>
           </div>
@@ -762,7 +762,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             <div className="grid grid-cols-2 gap-1">
               {NODE_TYPES.map(nt => (
                 <button key={nt.id} type="button" onClick={() => handleChangeNodeType(selected.id, nt.id)}
-                  className={`min-h-11 rounded-xl text-xs font-black border ${(selected.nodeType || 'station') === nt.id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>{nt.short}</button>
+                  className={`min-h-11 rounded-xl text-xs font-black border ${(selected.nodeType || 'station') === nt.id ? 'bg-emerald-600 text-white border-emerald-600' : bgInput}`}>{nt.short}</button>
               ))}
             </div>
           </div>
@@ -858,7 +858,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             const t = typeOf(st);
             return (
               <button key={st.id} type="button" onClick={() => { setSelectedId(st.id); setSelectedLinkId(null); flyTo(st); }}
-                className={`w-full min-h-11 p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 hover:border-indigo-500 transition-colors ${cardBg}`}>
+                className={`w-full min-h-11 p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 hover:border-emerald-500 transition-colors ${cardBg}`}>
                 <div className="min-w-0">
                   <p className={`text-xs font-black truncate ${textPrimary}`}>{st.name}</p>
                   <p className={`text-xs font-bold ${textSecondary}`}>{st.location} • {(st.routes || []).length} خطوط • {analysis.degree[st.id] || 0} روابط</p>
@@ -902,7 +902,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
           {[['links', showLinks, () => setShowLinks(!showLinks), `الروابط (${approvedCount})`],
             ['dest', showDestLines, () => setShowDestLines(!showDestLines), 'خطوط الوجهات']].map(([id, on, fn, label]) => (
             <button key={id} type="button" onClick={fn}
-              className={`min-h-11 px-3 shrink-0 rounded-xl text-xs font-black border ${on ? 'bg-indigo-600/10 border-indigo-600/40 text-indigo-600' : `${bgInput} opacity-70`}`}>{label}</button>
+              className={`min-h-11 px-3 shrink-0 rounded-xl text-xs font-black border ${on ? 'bg-emerald-600/10 border-emerald-600/40 text-emerald-600' : `${bgInput} opacity-70`}`}>{label}</button>
           ))}
           <span className="w-px h-6 bg-slate-300 dark:bg-slate-700 shrink-0" />
           {[{ id: 'all', short: `الكل (${stationsList.length})` }, ...NODE_TYPES].map(nt => (
@@ -919,10 +919,10 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border-2 border-indigo-500/30 h-[420px] lg:h-[580px] bg-slate-900">
+        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border-2 border-emerald-500/30 h-[420px] lg:h-[580px] bg-slate-900">
           {!ready && !failed && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white z-20 bg-slate-900/80">
-              <Loader2 size={30} className="animate-spin text-indigo-400" />
+              <Loader2 size={30} className="animate-spin text-emerald-400" />
               <span className="text-xs font-bold">جاري تحميل محرك الخرائط...</span>
             </div>
           )}
@@ -934,9 +934,9 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
           <div ref={containerRef} className="absolute inset-0 z-10" dir="ltr" />
 
           {bannerText && (
-            <div className="absolute top-3 right-3 left-14 z-[500] bg-slate-900/90 text-white ps-3.5 pe-1.5 py-1.5 rounded-xl border border-indigo-500/60 text-xs font-black flex items-center justify-between gap-2 shadow-lg">
+            <div className="absolute top-3 right-3 left-14 z-[500] bg-slate-900/90 text-white ps-3.5 pe-1.5 py-1.5 rounded-xl border border-emerald-500/60 text-xs font-black flex items-center justify-between gap-2 shadow-lg">
               <span className="truncate">{bannerText}</span>
-              <button type="button" onClick={() => switchMode('view')} className="min-h-11 px-3 shrink-0 text-indigo-300 hover:text-white text-xs font-black">إنهاء</button>
+              <button type="button" onClick={() => switchMode('view')} className="min-h-11 px-3 shrink-0 text-emerald-300 hover:text-white text-xs font-black">إنهاء</button>
             </div>
           )}
 

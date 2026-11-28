@@ -62,7 +62,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
         className={`${bgCard} w-full sm:max-w-lg max-h-[90vh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border dark:border-slate-800 animate-fade-in-up`}
       >
         {/* الهيدر */}
-        <div className="relative bg-indigo-600 p-5 text-white shrink-0">
+        <div className="relative bg-emerald-600 p-5 text-white shrink-0">
           <button aria-label="إغلاق" 
             onClick={onClose} 
             className="absolute top-4 left-4 p-2.5 bg-white/15 hover:bg-rose-500 rounded-full transition-colors"
@@ -163,7 +163,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
               </div>
 
               <div className={`p-3 rounded-2xl border text-center ${isDarkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="flex items-center justify-center gap-1 text-indigo-500 font-black text-base">
+                <div className="flex items-center justify-center gap-1 text-emerald-500 font-black text-base">
                   <MessageSquareQuote size={16} />
                   <span>{reviewsList.length}</span>
                 </div>
@@ -173,10 +173,10 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
 
             {/* بيانات السيارة أو المنطقة إن وجدت */}
             {(profileData.carModel || profileData.preferredArea) && (
-              <div className={`p-3.5 rounded-2xl border space-y-2 ${isDarkMode ? 'bg-slate-800/40 border-slate-700' : 'bg-indigo-50/50 border-indigo-100'}`}>
+              <div className={`p-3.5 rounded-2xl border space-y-2 ${isDarkMode ? 'bg-slate-800/40 border-slate-700' : 'bg-emerald-50/50 border-emerald-100'}`}>
                 {profileData.carModel && (
                   <div className="flex items-center gap-2 text-xs font-bold">
-                    <Car size={15} className="text-indigo-500 shrink-0" />
+                    <Car size={15} className="text-emerald-500 shrink-0" />
                     <span>السيارة: <strong className="font-black">{profileData.carModel} {profileData.carColor ? `(${profileData.carColor})` : ''}</strong></span>
                   </div>
                 )}
@@ -191,7 +191,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
 
             {/* قسم آراء وكلام الناس عن المستخدم */}
             <div className="space-y-2.5">
-              <h3 className="text-xs sm:text-sm font-black flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
+              <h3 className="text-xs sm:text-sm font-black flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <MessageSquareQuote size={16} />
                 <span>آراء وتجارب الأعضاء مع {profileData.name?.split(' ')[0]} ({reviewsList.length})</span>
               </h3>
@@ -210,7 +210,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center font-black text-xs">
+                          <div className="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-black text-xs">
                             {(rev.reviewerName || 'ع').charAt(0)}
                           </div>
                           <div>
@@ -255,7 +255,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                         onClose();
                         if (openChatFromTrip) openChatFromTrip(t);
                       }}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer hover:border-indigo-500 transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}
+                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer hover:border-emerald-500 transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}
                     >
                       <div>
                         <p className="text-xs font-black">{t.from} {t.to}</p>

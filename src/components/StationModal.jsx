@@ -63,7 +63,7 @@ const StationModal = ({
   const bgCard = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const textPrimary = isDarkMode ? 'text-white' : 'text-slate-900';
   const textSecondary = isDarkMode ? 'text-slate-400' : 'text-slate-500';
-  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white focus:border-indigo-500' : 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500';
+  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white focus:border-emerald-500' : 'bg-white border-slate-200 text-slate-900 focus:border-emerald-500';
 
   const [showSuggestLink, setShowSuggestLink] = useState(false);
 
@@ -255,17 +255,17 @@ const StationModal = ({
     <div className="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[400] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto" onClick={onClose}>
       <div onClick={e => e.stopPropagation()} className={`${bgCard} w-full sm:max-w-md h-[90vh] sm:h-[650px] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
         
-        <div className="p-4 border-b flex flex-col bg-indigo-50/70 dark:bg-slate-800 dark:border-slate-700 shrink-0 relative">
+        <div className="p-4 border-b flex flex-col bg-emerald-50/70 dark:bg-slate-800 dark:border-slate-700 shrink-0 relative">
           <div className="flex justify-between items-start w-full">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-sm"><BusFront size={20}/></div>
+              <div className="p-2.5 bg-emerald-600 text-white rounded-xl shadow-sm"><BusFront size={20}/></div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className={`text-xs font-black px-2 py-0.5 rounded-md border ${currentTypeObj.badgeClass}`}>
                     {currentTypeObj.label}
                   </span>
                   {isAdmin && (
-                    <button onClick={() => setIsEditingStation(!isEditingStation)} className="text-slate-400 hover:text-indigo-500 bg-white dark:bg-slate-700 rounded-full p-1 shadow-sm" title="تعديل بيانات وتصنيف النقطة">
+                    <button onClick={() => setIsEditingStation(!isEditingStation)} className="text-slate-400 hover:text-emerald-500 bg-white dark:bg-slate-700 rounded-full p-1 shadow-sm" title="تعديل بيانات وتصنيف النقطة">
                       <Settings size={12}/>
                     </button>
                   )}
@@ -293,8 +293,8 @@ const StationModal = ({
           </div>
 
           {station.transferHint && (
-            <div className="mt-2.5 p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-start gap-1.5">
-              <Compass size={14} className="shrink-0 mt-0.5 text-indigo-500" />
+            <div className="mt-2.5 p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-start gap-1.5">
+              <Compass size={14} className="shrink-0 mt-0.5 text-emerald-500" />
               <span><strong>إرشاد التبديل والركوب:</strong> {station.transferHint}</span>
             </div>
           )}
@@ -324,7 +324,7 @@ const StationModal = ({
                     type="button"
                     onClick={() => setEditStationType(nt.id)}
                     className={`p-2 rounded-xl text-xs font-black border text-right flex items-center justify-between ${
-                      editStationType === nt.id ? 'bg-indigo-600 text-white border-indigo-600' : `${bgInput}`
+                      editStationType === nt.id ? 'bg-emerald-600 text-white border-emerald-600' : `${bgInput}`
                     }`}
                   >
                     <span className="truncate">{nt.short}</span>
@@ -368,14 +368,14 @@ const StationModal = ({
           {(stationLinks.length > 0 || engineConnections.length > 0) && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                   <Link2 size={14} /> مواصلات مربوطة مباشرة على الخريطة ({Math.max(stationLinks.length, engineConnections.length)})
                 </span>
                 {user && !isGuest && (
                   <button
                     type="button"
                     onClick={() => setShowSuggestLink(true)}
-                    className="text-xs font-black text-indigo-500 hover:underline"
+                    className="text-xs font-black text-emerald-500 hover:underline"
                   >
                     + اقترح ربط جديد
                   </button>
@@ -389,7 +389,7 @@ const StationModal = ({
                     <div
                       key={link.id}
                       onClick={() => onSelectStation && onSelectStation(other)}
-                      className={`p-2.5 rounded-xl border flex flex-col gap-1 transition-colors ${onSelectStation ? 'cursor-pointer hover:border-indigo-500' : ''} ${bgCard}`}
+                      className={`p-2.5 rounded-xl border flex flex-col gap-1 transition-colors ${onSelectStation ? 'cursor-pointer hover:border-emerald-500' : ''} ${bgCard}`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className={`text-xs sm:text-sm font-black truncate ${textPrimary}`}>
@@ -414,7 +414,7 @@ const StationModal = ({
                   <div
                     key={conn.station.id || idx}
                     onClick={() => onSelectStation && onSelectStation(conn.station)}
-                    className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${onSelectStation ? 'cursor-pointer hover:border-indigo-500' : ''} ${bgCard}`}
+                    className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${onSelectStation ? 'cursor-pointer hover:border-emerald-500' : ''} ${bgCard}`}
                   >
                     <div className="min-w-0">
                       <p className={`text-xs sm:text-sm font-black truncate ${textPrimary}`}>
@@ -447,13 +447,13 @@ const StationModal = ({
                   <button
                     type="button"
                     onClick={() => setShowSuggestLink(true)}
-                    className="text-xs font-black px-2.5 py-1.5 rounded-xl border border-indigo-500/40 text-indigo-600 dark:text-indigo-400 flex items-center gap-1"
+                    className="text-xs font-black px-2.5 py-1.5 rounded-xl border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 flex items-center gap-1"
                   >
                     <Link2 size={12} /> ربط بنقطة
                   </button>
                 )}
                 {!isAddingRoute && (
-                  <button onClick={() => setIsAddingRoute(true)} className="text-xs font-black bg-indigo-600 text-white px-3 py-1.5 rounded-xl flex items-center gap-1 hover:bg-indigo-700 transition-colors shadow-sm">
+                  <button onClick={() => setIsAddingRoute(true)} className="text-xs font-black bg-emerald-600 text-white px-3 py-1.5 rounded-xl flex items-center gap-1 hover:bg-emerald-700 transition-colors shadow-sm">
                     <Plus size={13}/> أضف خط
                   </button>
                 )}
@@ -475,9 +475,9 @@ const StationModal = ({
             )}
 
             {isAddingRoute && (
-              <form onSubmit={handleAddRoute} className="mb-4 p-3.5 bg-indigo-50/50 dark:bg-slate-800/80 rounded-2xl border border-indigo-200 dark:border-slate-700 animate-fade-in-up space-y-2.5">
+              <form onSubmit={handleAddRoute} className="mb-4 p-3.5 bg-emerald-50/50 dark:bg-slate-800/80 rounded-2xl border border-emerald-200 dark:border-slate-700 animate-fade-in-up space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <Route size={14}/> إضافة خط يمر بـ {station.name}
                   </span>
                   <button type="button" onClick={() => setIsAddingRoute(false)} className="text-slate-400 hover:text-rose-500"><X size={16}/></button>
@@ -520,7 +520,7 @@ const StationModal = ({
                   />
 
                   <div className="flex gap-2 pt-1">
-                    <button type="submit" disabled={isSubmitting} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-black flex justify-center items-center gap-2 shadow-sm">
+                    <button type="submit" disabled={isSubmitting} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-black flex justify-center items-center gap-2 shadow-sm">
                       {isSubmitting ? <Loader2 size={14} className="animate-spin"/> : (isAdmin ? 'حفظ وتغذية بيسو ' : 'إرسال للاعتماد ')}
                     </button>
                     <button type="button" onClick={() => setIsAddingRoute(false)} className="px-4 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">إلغاء</button>
@@ -534,7 +534,7 @@ const StationModal = ({
                 <div className="text-center py-8 opacity-60 border-2 border-dashed rounded-2xl border-slate-200 dark:border-slate-800">
                   <Route size={28} className="mx-auto mb-2 text-slate-400"/>
                   <p className="font-bold text-xs">لا توجد خطوط مسجلة في هذه النقطة بعد.</p>
-                  <button onClick={() => setIsAddingRoute(true)} className="mt-2 text-xs font-black text-indigo-500 hover:underline">
+                  <button onClick={() => setIsAddingRoute(true)} className="mt-2 text-xs font-black text-emerald-500 hover:underline">
                     + أضف أول خط سير الآن
                   </button>
                 </div>
@@ -555,7 +555,7 @@ const StationModal = ({
                   return (
                     <div key={originalIndex} className={`flex items-center justify-between p-3 rounded-2xl border shadow-sm transition-colors ${bgCard} ${route.status === 'pending' ? 'border-amber-300 bg-amber-50/20 dark:border-amber-800/60' : ''}`}>
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
                           <Route size={16}/>
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -569,7 +569,7 @@ const StationModal = ({
                           </div>
 
                           {route.boardingHint && (
-                            <p className="text-xs font-bold text-indigo-500 dark:text-indigo-400 mt-0.5">
+                            <p className="text-xs font-bold text-emerald-500 dark:text-emerald-400 mt-0.5">
                                يركب من: {route.boardingHint}
                             </p>
                           )}
@@ -602,7 +602,7 @@ const StationModal = ({
                               {route.fare} ج
                             </span>
                             {!isGuest && (
-                              <button onClick={() => {setEditingIndex(originalIndex); setEditFareValue(route.fare);}} className="text-slate-400 hover:text-indigo-500 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg transition-colors" title="تعديل الأجرة"><Edit3 size={12}/></button>
+                              <button onClick={() => {setEditingIndex(originalIndex); setEditFareValue(route.fare);}} className="text-slate-400 hover:text-emerald-500 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg transition-colors" title="تعديل الأجرة"><Edit3 size={12}/></button>
                             )}
                             {isAdmin && (
                               <button onClick={() => handleDeleteRoute(originalIndex)} className="text-rose-400 hover:text-rose-600 p-1 bg-rose-50 dark:bg-rose-900/20 rounded-lg transition-colors" title="حذف الخط"><Trash2 size={12}/></button>

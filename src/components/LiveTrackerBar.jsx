@@ -88,7 +88,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   const sentTimeStr = formatShortSentTime(data.requestSentAt || data.lastMessageTime);
 
   let statusText = 'جاري التتبع...';
-  let statusColor = 'text-indigo-100';
+  let statusColor = 'text-emerald-100';
   let pulseIcon = <Loader2 size={16} className="animate-spin text-white" />;
 
   if (reqStatus === 'pending') {
@@ -106,7 +106,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     pulseIcon = <Check size={16} className="text-white" />;
   } else if (reqStatus === 'moving') {
     statusText = 'الكابتن في الطريق ';
-    statusColor = 'text-indigo-200';
+    statusColor = 'text-emerald-200';
     pulseIcon = <Car size={16} className="animate-pulse text-white" />;
   } else if (reqStatus === 'arrived') {
     statusText = 'الكابتن وصل ';
@@ -135,7 +135,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
       <div className="fixed bottom-[76px] left-1/2 -translate-x-1/2 z-[150] animate-fade-in-up">
         <button
           onClick={() => setIsMinimized(false)}
-          className="bg-indigo-600 text-white px-3.5 py-2 rounded-full shadow-xl flex items-center gap-1.5 hover:scale-105 transition-transform border border-white/25"
+          className="bg-emerald-600 text-white px-3.5 py-2 rounded-full shadow-xl flex items-center gap-1.5 hover:scale-105 transition-transform border border-white/25"
         >
           {pulseIcon}
           <span className="text-xs font-black whitespace-nowrap">
@@ -156,7 +156,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   return (
     <div className="fixed bottom-[76px] left-0 right-0 z-[150] px-3 pointer-events-none animate-fade-in-up">
       <div className="max-w-md mx-auto w-full pointer-events-auto">
-        <div className={`p-2.5 rounded-2xl shadow-2xl flex flex-col border relative overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/95 border-indigo-500/50' : 'bg-indigo-600 border-indigo-500'}`}>
+        <div className={`p-2.5 rounded-2xl shadow-2xl flex flex-col border relative overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/95 border-emerald-500/50' : 'bg-emerald-600 border-emerald-500'}`}>
 
           {/* شريط علوي مضغوط للتنقل بين الطلبات المتعددة بدون تكبير حجم الشريط */}
           {activeTrackers.length > 1 && (
@@ -174,7 +174,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                       onClick={(e) => { e.stopPropagation(); setSelectedIndex(idx); }}
                       className={`px-2 py-0.5 rounded-lg text-xs font-black flex items-center gap-1 shrink-0 transition-all ${
                         isSelected
-                          ? 'bg-white text-indigo-700 shadow-sm'
+                          ? 'bg-white text-emerald-700 shadow-sm'
                           : 'bg-white/15 text-white/80 hover:bg-white/25'
                       }`}
                     >
@@ -198,7 +198,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
           {/* الصف الرئيسي المدمج */}
           <div className="flex items-center justify-between gap-2 cursor-pointer relative z-10" onClick={() => setActiveChat(data)}>
             <div className="flex items-center gap-2 overflow-hidden min-w-0">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isDarkMode ? 'bg-indigo-500/20' : 'bg-white/20'}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isDarkMode ? 'bg-emerald-500/20' : 'bg-white/20'}`}>
                 {pulseIcon}
               </div>
               <div className="flex flex-col min-w-0">
@@ -214,14 +214,14 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-bold mt-0.5 truncate">
-                  <span className={`truncate ${isDarkMode ? 'text-indigo-300' : statusColor}`}>{statusText}</span>
+                  <span className={`truncate ${isDarkMode ? 'text-emerald-300' : statusColor}`}>{statusText}</span>
                   {sentTimeStr && (
                     <span className="text-xs text-amber-300 flex items-center gap-0.5 shrink-0">
                       • <Clock size={9} /> {sentTimeStr}
                     </span>
                   )}
                   {['in_progress_trip', 'moving'].includes(reqStatus) && (
-                    <span className="text-xs font-mono text-indigo-200 shrink-0">({liveTimer})</span>
+                    <span className="text-xs font-mono text-emerald-200 shrink-0">({liveTimer})</span>
                   )}
                 </div>
               </div>
@@ -238,7 +238,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                   <Phone size={14} />
                 </a>
               )}
-              <button className={`p-2 rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-indigo-400' : 'bg-white/20 text-white'}`} title="فتح المحادثة">
+              <button className={`p-2 rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-emerald-400' : 'bg-white/20 text-white'}`} title="فتح المحادثة">
                 <MessageCircle size={14} />
               </button>
               <button
@@ -284,7 +284,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                 )}
 
                 {reqStatus === 'accepted' && isActualDriver && (
-                  <button onClick={() => handleTripAction(data, 'start_moving')} className={`w-full py-1.5 rounded-xl text-xs font-black shadow-sm ${isDarkMode ? 'bg-indigo-500 text-white' : 'bg-white text-indigo-600'}`}>
+                  <button onClick={() => handleTripAction(data, 'start_moving')} className={`w-full py-1.5 rounded-xl text-xs font-black shadow-sm ${isDarkMode ? 'bg-emerald-500 text-white' : 'bg-white text-emerald-600'}`}>
                     أنا في الطريق نحو ({otherPersonDisplayName.split(' ')[0]}) 
                   </button>
                 )}
@@ -309,7 +309,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                 )}
 
                 {!isActualDriver && ['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(reqStatus) && (
-                  <button onClick={handleShareSafety} className={`flex-1 py-1.5 rounded-xl text-xs font-black flex justify-center items-center gap-1.5 ${isDarkMode ? 'bg-slate-800 text-white border border-slate-700' : 'bg-indigo-700 text-white'}`}>
+                  <button onClick={handleShareSafety} className={`flex-1 py-1.5 rounded-xl text-xs font-black flex justify-center items-center gap-1.5 ${isDarkMode ? 'bg-slate-800 text-white border border-slate-700' : 'bg-emerald-700 text-white'}`}>
                     <Share2 size={12} /> مشاركة للأمان
                   </button>
                 )}

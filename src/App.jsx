@@ -961,13 +961,13 @@ export default function App() {
 
   const bgMain = isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800';
   const bgCard = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
-  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-indigo-500' : 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500';
+  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-emerald-500' : 'bg-white border-slate-200 text-slate-900 focus:border-emerald-500';
   const textPrimary = isDarkMode ? 'text-white' : 'text-slate-900';
   const textSecondary = isDarkMode ? 'text-slate-400' : 'text-slate-500';
 
   const selectedPrefsCount = Object.keys(newTrip.preferences || {}).filter(k => newTrip.preferences[k]).length + (newTrip.notes?.trim() ? 1 : 0);
 
-  if (loading) return <div className="h-screen w-full flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-indigo-500" size={40}/></div>;
+  if (loading) return <div className="h-screen w-full flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-emerald-500" size={40}/></div>;
 
   return (
     <div dir="rtl" style={{ fontFamily: "'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif" }} className={`app-root min-h-screen flex flex-col relative transition-colors duration-300 ${bgMain} overflow-x-hidden pb-0`}>
@@ -993,14 +993,14 @@ export default function App() {
           <div className={`${bgCard} w-full max-w-md rounded-3xl p-6 shadow-2xl flex flex-col border animate-fade-in-up dark:border-slate-700`}>
             
             <div className="flex justify-between items-center mb-3">
-              <h2 className={`text-xl font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-2`}>
+              <h2 className={`text-xl font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-2`}>
                 <MapPin size={24} /> حدد منطقتك الحالية
               </h2>
               <button aria-label="إغلاق" onClick={() => setShowAreaModal(false)} className="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-rose-100 hover:text-rose-500 transition-colors"><X size={18}/></button>
             </div>
             
             <p className={`${textSecondary} text-xs font-bold mb-3 leading-relaxed`}>
-              يمكنك اختيار <span className="text-indigo-500 font-black">منطقة واحدة أو أكثر</span> لعرض الرحلات المتاحة والمارة بها، ثم اضغط تأكيد:
+              يمكنك اختيار <span className="text-emerald-500 font-black">منطقة واحدة أو أكثر</span> لعرض الرحلات المتاحة والمارة بها، ثم اضغط تأكيد:
             </p>
             
             <div className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border mb-3 ${bgInput}`}>
@@ -1021,7 +1021,7 @@ export default function App() {
 
             {tempSelectedAreas.length > 0 && (
               <div className="flex items-center justify-between px-2 mb-2">
-                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   تم تحديد ({tempSelectedAreas.length}): {tempSelectedAreas.slice(0, 2).join('، ')}{tempSelectedAreas.length > 2 ? '...' : ''}
                 </span>
                 <button 
@@ -1044,8 +1044,8 @@ export default function App() {
                     onClick={() => toggleTempArea(area)}
                     className={`p-3 rounded-xl text-xs font-black border transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
                       isSelected 
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-indigo-900/50'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' 
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-emerald-900/50'
                     }`}
                   >
                     {isSelected && <Check size={14} className="shrink-0" />}
@@ -1061,7 +1061,7 @@ export default function App() {
                <button 
                  type="button"
                  onClick={handleConfirmAreas}
-                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-black text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2"
+                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-black text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2"
                >
                  <CheckCircle2 size={18}/>
                  <span>{tempSelectedAreas.length > 0 ? `تأكيد الاختيار (${tempSelectedAreas.length})` : 'عرض جميع المناطق '}</span>
@@ -1073,7 +1073,7 @@ export default function App() {
                    id="hideModal" 
                    checked={hideAreaModalFuture} 
                    onChange={(e) => setHideAreaModalFuture(e.target.checked)}
-                   className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                   className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
                  />
                  <label htmlFor="hideModal" className={`text-xs font-bold cursor-pointer ${textSecondary}`}>لا تظهر هذه الرسالة مرة أخرى عند فتح التطبيق</label>
                </div>
@@ -1094,12 +1094,12 @@ export default function App() {
             {appSettings?.logo ? (
               <img src={appSettings.logo} className="w-10 h-10 object-contain rounded-xl bg-white p-0.5 border border-slate-200/60 dark:border-slate-800 shrink-0" alt="" />
             ) : (
-              <span className="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <span className="bg-emerald-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm shrink-0">
                 <Car size={20} />
               </span>
             )}
-            <span className="hidden sm:inline font-black text-lg text-indigo-600 dark:text-indigo-400 tracking-tight">طريقنا</span>
-            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300" dir="ltr" title={`النسخة ${__APP_VERSION__} · ${__APP_BUILD__}`}>{__APP_VERSION__}</span>
+            <span className="hidden sm:inline font-black text-lg text-emerald-600 dark:text-emerald-400 tracking-tight">طريقنا</span>
+            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300" dir="ltr" title={`النسخة ${__APP_VERSION__} · ${__APP_BUILD__}`}>{__APP_VERSION__}</span>
           </button>
 
           <button
@@ -1108,11 +1108,11 @@ export default function App() {
             aria-label="تعديل منطقتك الحالية"
             className={`flex-1 min-w-0 h-11 px-3 rounded-xl border flex items-center gap-2 text-right transition-colors active:scale-[0.99] ${
               isDarkMode
-                ? 'bg-slate-900 border-slate-800 hover:border-indigo-500/60'
-                : 'bg-slate-50 border-slate-200 hover:border-indigo-300'
+                ? 'bg-slate-900 border-slate-800 hover:border-emerald-500/60'
+                : 'bg-slate-50 border-slate-200 hover:border-emerald-300'
             }`}
           >
-            <MapPin size={17} className="text-indigo-500 shrink-0" />
+            <MapPin size={17} className="text-emerald-500 shrink-0" />
             <span className="flex-1 min-w-0 leading-tight">
               <span className={`block text-xs font-medium ${textSecondary}`}>منطقتك</span>
               <span className={`block text-sm font-black truncate ${textPrimary}`}>
@@ -1148,14 +1148,14 @@ export default function App() {
             <button
               type="button"
               onClick={forceLoginScreen}
-              className="h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black shrink-0 active:scale-95 transition-transform"
+              className="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shrink-0 active:scale-95 transition-transform"
             >
               دخول
             </button>
           ) : (
             <button type="button" aria-label="حسابي" onClick={() => setActiveTab('profile')} className="shrink-0">
               {userData?.photoURL ? (
-                <img src={userData.photoURL} className="w-11 h-11 rounded-full object-cover border-2 border-indigo-500/30" alt="" />
+                <img src={userData.photoURL} className="w-11 h-11 rounded-full object-cover border-2 border-emerald-500/30" alt="" />
               ) : (
                 <span className={`w-11 h-11 rounded-full flex items-center justify-center border ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100 border-slate-200'}`}>
                   <User size={20} className={textSecondary} />
@@ -1171,7 +1171,7 @@ export default function App() {
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[999] flex justify-center items-start p-4 pointer-events-auto" onClick={() => setShowNotificationsModal(false)}>
           <div className={`${bgCard} w-full max-w-md mt-20 rounded-3xl shadow-2xl flex flex-col max-h-[60vh] border dark:border-slate-700 animate-fade-in-up`} onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b flex justify-between items-center bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0 rounded-t-[2rem]">
-              <h2 className="text-lg font-black flex items-center gap-2"><Bell className="text-indigo-500"/> التنبيهات الذكية</h2>
+              <h2 className="text-lg font-black flex items-center gap-2"><Bell className="text-emerald-500"/> التنبيهات الذكية</h2>
               <button aria-label="إغلاق" onClick={() => setShowNotificationsModal(false)} className="p-2.5 bg-slate-200 dark:bg-slate-700 rounded-full hover:bg-rose-100 hover:text-rose-500 transition-colors"><X size={20}/></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
@@ -1189,13 +1189,13 @@ export default function App() {
                      }
                      setShowNotificationsModal(false);
                      setActiveTab('home');
-                  }} className={`p-4 rounded-xl mb-3 cursor-pointer border transition-colors ${!notif.read ? 'bg-indigo-50/50 border-indigo-200 dark:bg-indigo-900/20 dark:border-indigo-800' : 'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'}`}>
+                  }} className={`p-4 rounded-xl mb-3 cursor-pointer border transition-colors ${!notif.read ? 'bg-emerald-50/50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800' : 'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'}`}>
                     <div className="flex items-start gap-3">
-                       <div className={`p-2 rounded-full shrink-0 ${!notif.read ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-800 dark:text-indigo-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-700'}`}>
+                       <div className={`p-2 rounded-full shrink-0 ${!notif.read ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-800 dark:text-emerald-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-700'}`}>
                           <Car size={18}/>
                        </div>
                        <div>
-                          <h4 className={`font-bold text-sm ${!notif.read ? 'text-indigo-700 dark:text-indigo-400' : textPrimary}`}>{notif.title}</h4>
+                          <h4 className={`font-bold text-sm ${!notif.read ? 'text-emerald-700 dark:text-emerald-400' : textPrimary}`}>{notif.title}</h4>
                           <p className={`text-xs mt-1 ${textSecondary} leading-relaxed`}>{notif.body}</p>
                        </div>
                     </div>
@@ -1246,15 +1246,15 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'travel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'travel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> سفر</button>
-                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'parcel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'parcel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> أمانات</button>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'travel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'travel' ? 'bg-white text-emerald-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> سفر</button>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'parcel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'parcel' ? 'bg-white text-emerald-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> أمانات</button>
                 </div>
 
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                  <button type="button" onClick={() => setNewTrip({...newTrip, type: 'offer'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.type === 'offer' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'}`}>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, type: 'offer'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.type === 'offer' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}`}>
                     {newTrip.category === 'parcel' ? 'مسافر ناقل' : 'سائق'}
                   </button>
-                  <button type="button" onClick={() => setNewTrip({...newTrip, type: 'request'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.type === 'request' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'}`}>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, type: 'request'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.type === 'request' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}`}>
                     {newTrip.category === 'parcel' ? 'مرسل طرد' : 'راكب'}
                   </button>
                 </div>
@@ -1271,7 +1271,7 @@ export default function App() {
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center px-1">
                     <label className="text-xs font-black text-slate-500"> نقطة الانطلاق</label>
-                    <button type="button" onClick={() => getMyCity((locationData) => setNewTrip({...newTrip, from: locationData.city, fromDetails: locationData.details}))} disabled={isLocating} className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded-lg">
+                    <button type="button" onClick={() => getMyCity((locationData) => setNewTrip({...newTrip, from: locationData.city, fromDetails: locationData.details}))} disabled={isLocating} className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 hover:underline bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-lg">
                       {isLocating ? <Loader2 size={11} className="animate-spin"/> : <MapPin size={11}/>} تحديد تلقائي
                     </button>
                   </div>
@@ -1302,14 +1302,14 @@ export default function App() {
                     type="button"
                     onClick={() => setShowRouteSelector(!showRouteSelector)}
                     className={`w-full p-2.5 flex items-center justify-between text-xs font-black transition-colors ${
-                      isDarkMode ? 'bg-slate-800/70 text-indigo-400 hover:bg-slate-800' : 'bg-indigo-50/60 text-indigo-700 hover:bg-indigo-50'
+                      isDarkMode ? 'bg-slate-800/70 text-emerald-400 hover:bg-slate-800' : 'bg-emerald-50/60 text-emerald-700 hover:bg-emerald-50'
                     }`}
                   >
                     <span className="flex items-center gap-1.5">
                       <Route size={14} />
                       <span>خط السير: المناطق التي ستمر عليها (اختياري)</span>
                       {newTrip.routeAreas?.length > 0 && (
-                        <span className="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full">
+                        <span className="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full">
                           {newTrip.routeAreas.length} منطقة
                         </span>
                       )}
@@ -1344,8 +1344,8 @@ export default function App() {
                               }}
                               className={`px-2.5 py-1.5 text-xs font-bold rounded-lg border transition-all flex items-center gap-1 ${
                                 isSelected 
-                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
-                                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
+                                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
                               }`}
                             >
                               {isSelected && <Check size={11} />}
@@ -1446,7 +1446,7 @@ export default function App() {
                         {Object.keys(newTrip.preferences).filter(k => k !== 'femalesOnly').map(key => {
                           const labels = { ac: 'تكييف ', noSmoking: 'ممنوع التدخين ', luggage: 'شنط سفر ', families: 'عائلات ' };
                           return (
-                            <label key={key} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer text-xs font-bold transition-colors ${newTrip.preferences[key] ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'}`}>
+                            <label key={key} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer text-xs font-bold transition-colors ${newTrip.preferences[key] ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'}`}>
                               <input type="checkbox" className="hidden" checked={newTrip.preferences[key]} onChange={(e) => setNewTrip({...newTrip, preferences: {...newTrip.preferences, [key]: e.target.checked}})} />
                               {labels[key]}
                             </label>
@@ -1462,7 +1462,7 @@ export default function App() {
               </form>
             </div>
             <div className="p-3.5 border-t bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
-               <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-sm shadow-lg hover:bg-indigo-700 active:scale-95 flex justify-center items-center gap-2">
+               <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-black text-sm shadow-lg hover:bg-emerald-700 active:scale-95 flex justify-center items-center gap-2">
                  {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'انشر الرحلة '}
                </button>
             </div>
@@ -1560,15 +1560,15 @@ export default function App() {
             <button aria-label="إغلاق"
               type="button"
               onClick={handleGuestLogin}
-              className="absolute top-4 left-4 p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-indigo-500 transition-colors"
+              className="absolute top-4 left-4 p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-500 transition-colors"
               title="تصفح كزائر"
             >
               <X size={18} />
             </button>
 
             <div className="mb-6 text-center">
-              <div className="bg-indigo-600 text-white w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 transform -rotate-3 shadow-lg"><Car size={28} /></div>
-              <h1 className="text-2xl font-black mb-1 text-indigo-600 dark:text-indigo-400">طريقنا</h1>
+              <div className="bg-emerald-600 text-white w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 transform -rotate-3 shadow-lg"><Car size={28} /></div>
+              <h1 className="text-2xl font-black mb-1 text-emerald-600 dark:text-emerald-400">طريقنا</h1>
               <span className="inline-block text-[10px] font-black text-slate-400 mb-1" dir="ltr">{__APP_VERSION__} · {__APP_BUILD__}</span>
               <p className={`${textSecondary} text-xs font-bold mt-1`}>{isLoginMode ? 'سجل دخولك للمتابعة' : 'انضم إلينا الآن وحدد هويتك'}</p>
             </div>
@@ -1591,7 +1591,7 @@ export default function App() {
                           onClick={() => setAuthForm({ ...authForm, gender: g.id })}
                           className={`py-2.5 rounded-xl text-xs font-black border transition-all ${
                             authForm.gender === g.id 
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
                               : `${bgInput}`
                           }`}
                         >
@@ -1628,11 +1628,11 @@ export default function App() {
               )}
               <input type="text" required placeholder="رقم الموبايل أو الإيميل" value={authForm.identifier || ''} onChange={e => setAuthForm({...authForm, identifier: e.target.value})} className={`w-full border rounded-xl py-3 px-4 outline-none font-bold text-sm text-left ${bgInput}`} dir="ltr" />
               <input type="password" required placeholder="كلمة المرور" value={authForm.password} onChange={e => setAuthForm({...authForm, password: e.target.value})} className={`w-full border rounded-xl py-3 px-4 outline-none font-bold text-sm text-left ${bgInput}`} dir="ltr" />
-              <button type="submit" disabled={authLoading} className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-indigo-700 active:scale-95 flex justify-center mt-2 shadow-md">{authLoading ? <Loader2 className="animate-spin m-auto"/> : (isLoginMode ? 'تسجيل الدخول' : 'إنشاء الحساب والبدء')}</button>
+              <button type="submit" disabled={authLoading} className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-emerald-700 active:scale-95 flex justify-center mt-2 shadow-md">{authLoading ? <Loader2 className="animate-spin m-auto"/> : (isLoginMode ? 'تسجيل الدخول' : 'إنشاء الحساب والبدء')}</button>
             </form>
             <button type="button" onClick={handleGoogleLogin} disabled={authLoading} className={`w-full mt-3 py-3 rounded-xl text-sm font-black border flex items-center justify-center gap-2 transition-all active:scale-95 ${isDarkMode ? 'border-slate-700 text-slate-100 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50 bg-white'}`}><span className="font-black text-base" style={{color:'#4285F4'}}>G</span> المتابعة بحساب جوجل</button>
             <div className="mt-5 text-center space-y-3">
-              <button onClick={() => setIsLoginMode(!isLoginMode)} className="font-bold text-xs text-indigo-600 hover:underline">{isLoginMode ? 'ليس لديك حساب؟ أنشئ حساباً جديداً' : 'لديك حساب بالفعل؟ سجل دخولك'}</button>
+              <button onClick={() => setIsLoginMode(!isLoginMode)} className="font-bold text-xs text-emerald-600 hover:underline">{isLoginMode ? 'ليس لديك حساب؟ أنشئ حساباً جديداً' : 'لديك حساب بالفعل؟ سجل دخولك'}</button>
               <div className={`flex items-center justify-center gap-2 text-xs ${textSecondary}`}><div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div> أو <div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div></div>
               <button onClick={handleGuestLogin} className={`w-full py-2.5 rounded-xl text-xs font-bold border transition-all ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>تصفح التطبيق كزائر </button>
             </div>

@@ -36,7 +36,7 @@ const SquadTripCard = ({ trip, user, isAdmin, isDarkMode, setSelectedWeekendTrip
       )}
       
       {/* غلاف الكارت */}
-      <div className="h-32 bg-indigo-600 relative p-4 flex flex-col justify-between">
+      <div className="h-32 bg-emerald-600 relative p-4 flex flex-col justify-between">
          <div className="flex justify-between items-start z-10">
            <span className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1 border border-white/30">
              <Tent size={12}/> {trip?.squadTags || 'شلة شباب'}
@@ -86,8 +86,8 @@ const SquadTripCard = ({ trip, user, isAdmin, isDarkMode, setSelectedWeekendTrip
               ) : (
                 members.slice(0, 6).map((m, i) => (
                   <div key={i} className="flex flex-col items-center w-10">
-                    <div className="w-8 h-8 rounded-full border border-white dark:border-slate-800 bg-indigo-100 overflow-hidden shrink-0 shadow-sm">
-                      {m?.photo ? <img src={m.photo} className="w-full h-full object-cover" alt="عضو"/> : <User size={14} className="m-auto mt-1.5 text-indigo-400"/>}
+                    <div className="w-8 h-8 rounded-full border border-white dark:border-slate-800 bg-emerald-100 overflow-hidden shrink-0 shadow-sm">
+                      {m?.photo ? <img src={m.photo} className="w-full h-full object-cover" alt="عضو"/> : <User size={14} className="m-auto mt-1.5 text-emerald-400"/>}
                     </div>
                     <span className={`text-xs mt-1 font-bold truncate w-full text-center ${textSecondary}`}>{m?.name?.split(' ')[0]}</span>
                   </div>
@@ -102,7 +102,7 @@ const SquadTripCard = ({ trip, user, isAdmin, isDarkMode, setSelectedWeekendTrip
               )}
             </div>
          </div>
-         <button className="w-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 py-2.5 rounded-xl text-xs font-bold hover:bg-indigo-600 hover:text-white transition-colors border border-slate-200 dark:border-slate-700">
+         <button className="w-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-600 hover:text-white transition-colors border border-slate-200 dark:border-slate-700">
            عرض التفاصيل والبرنامج
          </button>
       </div>

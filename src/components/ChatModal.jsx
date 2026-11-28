@@ -28,7 +28,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
   const [liveChatInfo, setLiveChatInfo] = useState(baseChatData); 
   const messagesEndRef = useRef(null);
   
-  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-indigo-500' : 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500';
+  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-emerald-500' : 'bg-white border-slate-200 text-slate-900 focus:border-emerald-500';
 
   const quickReplies = [
     "أنا في الطريق ",
@@ -289,7 +289,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
       <div className={`bg-white dark:bg-slate-900 w-full h-[92vh] sm:h-[680px] sm:max-w-md md:max-w-2xl rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up relative border dark:border-slate-700`}>
         
         {/* الهيدر */}
-        <div className={`text-white p-4 flex items-center justify-between shadow-md z-20 ${isSupportChat ? 'bg-slate-800' : liveChatInfo?.isGroup ? 'bg-indigo-800' : 'bg-indigo-600'}`}>
+        <div className={`text-white p-4 flex items-center justify-between shadow-md z-20 ${isSupportChat ? 'bg-slate-800' : liveChatInfo?.isGroup ? 'bg-slate-800' : 'bg-emerald-600'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
             <button onClick={onClose} className="p-2 rounded-full hover:bg-black/20 transition-colors shrink-0"><ChevronLeft size={24} /></button>
             
@@ -306,7 +306,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                   <h3 className="font-black text-sm truncate">{liveChatInfo?.otherPersonName || 'مستخدم'}</h3>
                   {liveChatInfo?.otherPersonVerified && <ShieldCheck size={14} className="text-emerald-300 shrink-0" title="موثق"/>}
                 </div>
-                <span className="text-xs text-indigo-100 font-bold truncate opacity-90">
+                <span className="text-xs text-emerald-100 font-bold truncate opacity-90">
                   {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق ' : `${liveChatInfo?.tripInfo || 'محادثة'} • اضغط لعرض البروفايل`}
                 </span>
               </div>
@@ -377,13 +377,13 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
               
               {/* شريط عرض اسم المرسل ووقت إرسال الطلب وتفاصيل المقاعد/السعر */}
               {reqStatus !== 'none' && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-indigo-600 dark:text-indigo-300">
+                    <span className="text-emerald-600 dark:text-emerald-300">
                        المرسل: <strong className="font-black">{senderFullName}</strong>
                     </span>
                     {liveChatInfo?.requestedSeats > 1 && (
-                      <span className="bg-indigo-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
+                      <span className="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
                         {liveChatInfo.requestedSeats} مقاعد
                       </span>
                     )}
@@ -399,7 +399,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                   </div>
                   {sentTimeFormatted && (
                     <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0 text-xs">
-                      <Clock size={11} className="text-indigo-500" /> {sentTimeFormatted}
+                      <Clock size={11} className="text-emerald-500" /> {sentTimeFormatted}
                     </span>
                   )}
                 </div>
@@ -412,7 +412,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                     <div className="flex gap-2">
                       <button 
                         onClick={() => onActionClick('request', { requestedSeats: 1, proposedPrice: originalTripPrice || null })} 
-                        className="flex-1 bg-indigo-600 text-white font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-md hover:bg-indigo-700 active:scale-95 transition-transform"
+                        className="flex-1 bg-emerald-600 text-white font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-md hover:bg-emerald-700 active:scale-95 transition-transform"
                       >
                         طلب انضمام {originalTripPrice ? `(${originalTripPrice} ج)` : ''} 
                       </button>
@@ -432,9 +432,9 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                       </button>
                     </div>
                   ) : (
-                    <div className={`p-3 rounded-2xl border text-right space-y-2.5 animate-fade-in-up ${isDarkMode ? 'bg-slate-900 border-indigo-500/40' : 'bg-white border-indigo-200'}`}>
+                    <div className={`p-3 rounded-2xl border text-right space-y-2.5 animate-fade-in-up ${isDarkMode ? 'bg-slate-900 border-emerald-500/40' : 'bg-white border-emerald-200'}`}>
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-indigo-500 flex items-center gap-1">
+                        <span className="text-xs font-black text-emerald-500 flex items-center gap-1">
                           <Handshake size={14} /> تخصيص الطلب أو اقتراح سعر:
                         </span>
                         <button type="button" onClick={() => setShowNegotiationBox(false)} className="text-slate-400 hover:text-rose-500">
@@ -453,7 +453,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                                 onClick={() => setNegotiatedSeats(num)}
                                 className={`flex-1 py-1.5 rounded-lg text-xs font-black border transition-all ${
                                   negotiatedSeats === num
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    ? 'bg-emerald-600 text-white border-emerald-600'
                                     : `${bgInput}`
                                 }`}
                               >
@@ -502,7 +502,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                           requestedSeats: negotiatedSeats,
                           proposedPrice: negotiatedPrice ? Number(negotiatedPrice) : (originalTripPrice || null)
                         })}
-                        className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md active:scale-95 transition-transform"
+                        className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md active:scale-95 transition-transform"
                       >
                         إرسال العرض وطلب الانضمام ({negotiatedSeats} مقعد • {negotiatedPrice || originalTripPrice} ج) 
                       </button>
@@ -529,7 +529,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                       {hasCustomPriceProposal ? `قبول بسعر (${liveChatInfo.proposedPrice} ج) ` : `قبول طلب (${senderFullName.split(' ')[0]}) `}
                     </button>
                     {hasCustomPriceProposal && originalTripPrice > 0 && (
-                      <button onClick={() => onActionClick('accept_original_price')} className="flex-1 bg-indigo-600 text-white font-black py-2.5 px-2 rounded-xl text-xs active:scale-95 transition-transform hover:bg-indigo-700 shadow-sm">
+                      <button onClick={() => onActionClick('accept_original_price')} className="flex-1 bg-emerald-600 text-white font-black py-2.5 px-2 rounded-xl text-xs active:scale-95 transition-transform hover:bg-emerald-700 shadow-sm">
                         قبول بالسعر الأصلي ({originalTripPrice} ج) 
                       </button>
                     )}
@@ -540,7 +540,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 </div>
               )}
               
-              {reqStatus === 'accepted' && isActualDriver && ( <button onClick={() => onActionClick('start_moving')} className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">أنا في الطريق نحو العميل </button> )}
+              {reqStatus === 'accepted' && isActualDriver && ( <button onClick={() => onActionClick('start_moving')} className="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">أنا في الطريق نحو العميل </button> )}
               {reqStatus === 'moving' && isActualDriver && ( <button onClick={() => onActionClick('arrive')} className="w-full bg-amber-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إبلاغ بالوصول لنقطة الالتقاء </button> )}
               {reqStatus === 'arrived' && isActualDriver && ( <button onClick={() => onActionClick('start_trip')} className="w-full bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">بدء الرحلة رسمياً </button> )}
               {reqStatus === 'in_progress_trip' && isActualDriver && ( <button onClick={() => onActionClick('complete')} className="w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إنهاء الرحلة بنجاح </button> )}
@@ -562,7 +562,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                   </div>
                   
                   {!hasRatedCurrentTrip && liveChatInfo?.otherPersonId && liveChatInfo.otherPersonId !== 'system' && !liveChatInfo?.isGroup && (
-                    <form onSubmit={submitRatingAndReview} className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-indigo-200 dark:border-slate-700 text-center shadow-md space-y-2.5 animate-fade-in-up">
+                    <form onSubmit={submitRatingAndReview} className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-emerald-200 dark:border-slate-700 text-center shadow-md space-y-2.5 animate-fade-in-up">
                       <p className="text-xs font-black text-slate-800 dark:text-white">
                         قيّم تجربتك في هذه الرحلة مع {liveChatInfo?.otherPersonName?.split(' ')[0]} واكتب رأيك:
                       </p>
@@ -591,7 +591,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                       <button
                         type="submit"
                         disabled={isSubmittingReview}
-                        className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5"
                       >
                         {isSubmittingReview ? <Loader2 size={14} className="animate-spin"/> : 'إرسال التقييم والرأي '}
                       </button>
@@ -604,7 +604,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
               {reqStatus === 'rejected' && (
                 <div className="flex items-center gap-2">
                   <div className="flex-1 text-rose-500 font-bold text-xs p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200 dark:border-rose-800">عذراً، تم رفض الطلب </div>
-                  <button onClick={() => setShowNegotiationBox(true)} className="px-4 py-3 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700">تقديم عرض جديد </button>
+                  <button onClick={() => setShowNegotiationBox(true)} className="px-4 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-emerald-700">تقديم عرض جديد </button>
                 </div>
               )}
             </div>
@@ -614,20 +614,20 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
         {/* الرسائل */}
         <div className={`flex-1 overflow-y-auto p-4 space-y-4 ${isDarkMode ? 'bg-slate-900/80' : 'bg-slate-100/50'}`}>
           {isChatLoading ? ( 
-            <div className="flex justify-center items-center h-full"><Loader2 className="animate-spin text-indigo-500" size={30}/></div> 
+            <div className="flex justify-center items-center h-full"><Loader2 className="animate-spin text-emerald-500" size={30}/></div> 
           ) : messages.length === 0 ? ( 
             <div className="flex flex-col items-center justify-center h-full text-slate-400"><MessageCircle size={40} className="mb-3 opacity-50"/><p className="text-sm font-bold">ابدأ المحادثة لتنسيق تفاصيل المشوار!</p></div> 
           ) : messages.map(msg => {
             const isMe = user && (msg.senderId === user.uid || (liveChatInfo?.actingAsAdmin && msg.senderId === 'admin_support'));
-            if (msg.isSystem) return (<div key={msg.id} className="flex justify-center my-3"><span className="text-xs font-bold px-4 py-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-full border border-indigo-200 dark:border-indigo-800/50 text-center">{msg.text || ''}</span></div>);
+            if (msg.isSystem) return (<div key={msg.id} className="flex justify-center my-3"><span className="text-xs font-bold px-4 py-2 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800/50 text-center">{msg.text || ''}</span></div>);
             return (
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                 {!isMe && liveChatInfo?.isGroup && ( <div className="w-6 h-6 rounded-full bg-slate-300 ml-2 overflow-hidden shrink-0 mt-auto">{msg.senderPhoto ? <img src={msg.senderPhoto} alt="u"/> : <User size={12} className="m-auto mt-1 text-slate-500"/>}</div> )}
                 <div className="flex flex-col max-w-[80%]">
-                  {!isMe && (liveChatInfo?.isGroup || isSupportChat) && <span className="text-xs font-bold text-indigo-500 mr-2 mb-0.5">{msg.senderName || 'مستخدم'}</span>}
-                  <div className={`p-3.5 rounded-2xl text-sm shadow-sm leading-relaxed ${isMe ? 'bg-indigo-600 text-white rounded-tl-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-tr-sm border dark:border-slate-700'}`}>
+                  {!isMe && (liveChatInfo?.isGroup || isSupportChat) && <span className="text-xs font-bold text-emerald-500 mr-2 mb-0.5">{msg.senderName || 'مستخدم'}</span>}
+                  <div className={`p-3.5 rounded-2xl text-sm shadow-sm leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-tl-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-tr-sm border dark:border-slate-700'}`}>
                     {msg.text || ''}
-                    <div className={`text-xs mt-1.5 text-left w-full font-medium ${isMe ? 'text-indigo-200' : 'text-slate-400'}`}>
+                    <div className={`text-xs mt-1.5 text-left w-full font-medium ${isMe ? 'text-emerald-200' : 'text-slate-400'}`}>
                       {msg.createdAt ? (() => { try { const d = new Date(safeMillis(msg.createdAt)); return isNaN(d.getTime()) ? 'الآن' : d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}); } catch(e) { return 'الآن'; } })() : ''}
                     </div>
                   </div>
@@ -648,7 +648,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                     key={i}
                     type="button"
                     onClick={() => sendTextMessage(reply)}
-                    className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all active:scale-95 ${isDarkMode ? 'bg-slate-700/60 border-slate-600 text-slate-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-500' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200'}`}
+                    className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all active:scale-95 ${isDarkMode ? 'bg-slate-700/60 border-slate-600 text-slate-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-500' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200'}`}
                   >
                     {reply}
                   </button>
@@ -657,8 +657,8 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
             )}
 
             <form onSubmit={handleSendMessage} className="p-3 flex gap-2 items-center">
-              <input type="text" value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="اكتب رسالتك..." className={`flex-1 rounded-2xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 ${bgInput}`} />
-              <button type="submit" disabled={!newMessage.trim()} className="bg-indigo-600 text-white w-12 h-12 flex items-center justify-center rounded-2xl hover:bg-indigo-700 shadow-md transition-transform active:scale-95 disabled:opacity-50 shrink-0">
+              <input type="text" value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="اكتب رسالتك..." className={`flex-1 rounded-2xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 ${bgInput}`} />
+              <button type="submit" disabled={!newMessage.trim()} className="bg-emerald-600 text-white w-12 h-12 flex items-center justify-center rounded-2xl hover:bg-emerald-700 shadow-md transition-transform active:scale-95 disabled:opacity-50 shrink-0">
                 <Send size={18} className="rtl:rotate-180" />
               </button>
             </form>
