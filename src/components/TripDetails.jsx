@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import TripRouteMap, { fmtDuration } from './TripRouteMap';
-import { X, ShieldCheck, Star, Car, Users, Lock, MapPin, Clock, Share2, Package } from 'lucide-react';
+import { X, ChevronRight, ShieldCheck, Star, Car, Users, Lock, MapPin, Clock, Share2, Package } from 'lucide-react';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
 
+const fmtT = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); if (Number.isNaN(h)) return hhmm; return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
 const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, liveCarModel, liveCarColor, onClose, onRequest, onOpenProfile, onShare }) => {
   const [info, setInfo] = useState(null);
   if (!trip) return null;
@@ -15,50 +16,33 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
   const routeAreas = Array.isArray(trip.routeAreas) ? trip.routeAreas : [];
   return (
     <div dir="rtl" className={`fixed inset-0 z-[300] flex flex-col ${isDarkMode ? 'bg-slate-950 text-white' : 'bg-slate-50 text-slate-900'}`} onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-center justify-between px-4 pt-4 pb-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-black">تفاصيل الرحلة</h2>
+      <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+        <button type="button" onClick={onClose} aria-label="رجوع" className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${card}`}><ChevronRight size={20} /></button>
+        <div className="min-w-0 flex-1 text-right">
+          <h2 className="text-2xl font-black">تفاصيل الرحلة</h2>
           <p className={`text-xs font-bold truncate ${sub}`}>{trip.userName?.split(' ').slice(0, 2).join(' ')} · {formatTripDateTime(trip.date, trip.time)}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onShare} aria-label="مشاركة" className={`w-10 h-10 rounded-xl border flex items-center justify-center ${card}`}><Share2 size={17} /></button>
-          <button type="button" onClick={onClose} aria-label="رجوع" className={`w-10 h-10 rounded-xl border flex items-center justify-center ${card}`}><X size={18} /></button>
-        </div>
+        <button type="button" onClick={onShare} aria-label="مشاركة" className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${card}`}><Share2 size={17} /></button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-32 space-y-3 [&::-webkit-scrollbar]:hidden">
         <TripRouteMap trip={trip} isDarkMode={isDarkMode} onInfo={setInfo} />
-        <div className={`rounded-2xl border p-4 ${card}`}>
-          <div className="flex gap-3">
-            <div className="flex flex-col items-center pt-1">
-              <span className="w-3.5 h-3.5 rounded-full border-[3px] border-emerald-600" />
-              <span className="flex-1 w-0.5 bg-emerald-200 my-1 min-h-[34px]" />
-              <span className="w-3.5 h-3.5 rounded-full bg-orange-500" />
-            </div>
-            <div className="flex-1 min-w-0 space-y-4">
-              <div>
-                <p className={`text-[11px] font-bold ${sub}`}>الانطلاق</p>
-                <p className="text-lg font-black truncate">{trip.from}{trip.time ? ` · ${trip.time}` : ''}</p>
-                {trip.fromDetails && <p className={`text-xs ${sub}`}>{trip.fromDetails}</p>}
-              </div>
-              <div>
-                <p className={`text-[11px] font-bold ${sub}`}>الوصول</p>
-                <p className="text-lg font-black truncate">{trip.to}</p>
-                {trip.toDetails && <p className={`text-xs ${sub}`}>{trip.toDetails}</p>}
-              </div>
-            </div>
+        <div className={`rounded-3xl border p-4 ${card}`}>
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><MapPin size={17} /></span>
+            <div className="flex-1 min-w-0"><p className={`text-[11px] font-bold ${sub}`}>الانطلاق</p><p className="text-lg font-black truncate">{trip.from}{trip.time ? ` · ${fmtT(trip.time)}` : ''}</p>{trip.fromDetails && <p className={`text-xs ${sub}`}>{trip.fromDetails}</p>}</div>
           </div>
-          {info && (
-            <div className={`mt-3 pt-3 border-t flex items-center justify-between text-sm font-black ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
-              <span>المدة المتوقعة: {fmtDuration(info.durationMin)} · {Math.round(info.distanceKm)} كم</span>
-              {info.eta && <span className="text-emerald-700">وصول تقريبي {info.eta}</span>}
-            </div>
-          )}
+          <div className={`border-t my-3 mr-[52px] ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`} />
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0"><MapPin size={17} /></span>
+            <div className="flex-1 min-w-0"><p className={`text-[11px] font-bold ${sub}`}>الوصول</p><p className="text-lg font-black truncate">{trip.to}{info?.eta ? ` · ${info.eta}` : ''}</p>{trip.toDetails && <p className={`text-xs ${sub}`}>{trip.toDetails}</p>}</div>
+            {info && <span className={`text-xs font-black shrink-0 ${sub}`}>{fmtDuration(info.durationMin)} · {Math.round(info.distanceKm)} كم</span>}
+          </div>
           {routeAreas.length > 0 && <p className={`text-xs font-bold mt-3 pt-3 border-t border-dashed ${isDarkMode ? 'border-slate-700' : 'border-slate-200'} ${sub}`}>يمر بـ: {routeAreas.join(' • ')}</p>}
         </div>
 
-        <button type="button" onClick={onOpenProfile} className={`w-full rounded-2xl border p-4 flex items-center gap-3 text-right ${card}`}>
-          {trip.userPhoto ? <img src={trip.userPhoto} alt="" className="w-14 h-14 rounded-2xl object-cover" /> : <span className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-lg">{initials}</span>}
+        <button type="button" onClick={onOpenProfile} className={`w-full rounded-3xl border p-4 flex items-center gap-3 text-right ${card}`}>
+          {trip.userPhoto ? <img src={trip.userPhoto} alt="" className="w-14 h-14 rounded-2xl object-cover" /> : <span className="w-16 h-16 rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center font-black text-xl">{initials}</span>}
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-black">{trip.userName?.split(' ').slice(0, 2).join(' ')}</span>
@@ -101,7 +85,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
         ) : closed ? (
           <div className="flex-1 h-12 rounded-2xl bg-slate-100 text-slate-500 font-black flex items-center justify-center">{trip.status === 'full' ? 'اكتمل العدد' : 'رحلة مكتملة'}</div>
         ) : (
-          <button type="button" onClick={onRequest} className="flex-1 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base active:scale-[0.98] transition-transform">{isParcel ? 'اطلب توصيل' : 'اطلب مقعد'}</button>
+          <button type="button" onClick={onRequest} className="flex-1 h-12 rounded-2xl bg-[#0b6b52] text-white font-black text-lg shadow-md active:scale-[0.98] transition-transform">{isParcel ? 'اطلب توصيل' : 'اطلب مقعد'}</button>
         )}
       </div>
     </div>

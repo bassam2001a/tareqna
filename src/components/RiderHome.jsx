@@ -1,0 +1,305 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Bell, MapPin, MapPinned, Search, ArrowUpDown, Home, Briefcase, GraduationCap, Plus, Car, ChevronRight, ChevronLeft,
+  SlidersHorizontal, CalendarDays, BusFront, Package, Users, X, Lock, Share2,
+} from 'lucide-react';
+import TripCard from './TripCard';
+import BesoAssistantModal from './BesoAssistantModal';
+import { SUPPORTED_AREAS, normalizeArabic } from '../App';
+
+const toTs = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const areaMatch = (a, b) => {
+  if (!b) return true;
+  if (!a) return false;
+  const x = normalizeArabic(a), y = normalizeArabic(b);
+  return x === y || x.includes(y) || y.includes(x);
+};
+const fmtTime = (hhmm) => {
+  if (!hhmm) return '';
+  const [h, m] = String(hhmm).split(':').map(Number);
+  if (Number.isNaN(h)) return hhmm;
+  return `${h % 12 === 0 ? 12 : h % 12}:${pad(m || 0)} ${h < 12 ? 'ص' : 'م'}`;
+};
+const initials = (n) => (n || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ');
+
+const AreaPicker = ({ title, value, onPick, onClose }) => {
+  const [q, setQ] = useState('');
+  const list = SUPPORTED_AREAS.filter(a => !q || normalizeArabic(a).includes(normalizeArabic(q)));
+  return (
+    <div className="fixed inset-0 z-[300] bg-slate-950/60 flex items-end" onClick={onClose}>
+      <div dir="rtl" onClick={e => e.stopPropagation()} className="bg-white w-full max-h-[80dvh] rounded-t-3xl flex flex-col">
+        <div className="p-4 flex items-center justify-between">
+          <h3 className="font-black text-lg">{title}</h3>
+          <button aria-label="إغلاق" onClick={onClose} className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center"><X size={16} /></button>
+        </div>
+        <div className="px-4 pb-2"><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن منطقة" className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-bold outline-none" /></div>
+        <div className="overflow-y-auto px-2 pb-6">
+          {value && <button onClick={() => onPick('')} className="w-full text-right px-4 py-3 font-bold text-rose-600">مسح الاختيار</button>}
+          {list.map(a => (
+            <button key={a} onClick={() => onPick(a)} className={`w-full text-right px-4 py-3 font-bold rounded-xl ${a === value ? 'bg-emerald-50 text-emerald-700' : 'text-slate-800'}`}>{a}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const RiderHome = ({
+  user, userData, isGuest, isAdmin, isDarkMode, realTrips = [], stations = [], links = [], transit = null,
+  openChatFromTrip, onOpenPublicProfile, triggerToast, setHomeCategory, setViewMode, onPost, onOpenNotifications,
+  unread = 0, onOpenProfile, onOpenArea, onOpenGroups, onLogin, userAreas = [], version = '', logo = null,
+}) => {
+  const [screen, setScreen] = useState('home'); // home | results
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [picker, setPicker] = useState(null); // 'from' | 'to'
+  const [timeSel, setTimeSel] = useState('now'); // 'now' | 'HH:MM' | 'date'
+  const [pickDate, setPickDate] = useState('');
+  const [showDate, setShowDate] = useState(false);
+  const [sort, setSort] = useState('near'); // near | cheap
+  const [under30, setUnder30] = useState(false);
+  const [type, setType] = useState('offer');
+  const [filters, setFilters] = useState({ verified: false, females: false, ac: false });
+  const [showFilters, setShowFilters] = useState(false);
+  const [beso, setBeso] = useState(false);
+
+  const places = userData?.savedPlaces || {};
+  const savedList = [
+    { k: 'home', label: 'البيت', icon: Home, v: places.home },
+    { k: 'work', label: 'الشغل', icon: Briefcase, v: places.work },
+    { k: 'university', label: 'الجامعة', icon: GraduationCap, v: places.university },
+  ].filter(p => p.v);
+
+  const now = Date.now();
+  const upcoming = useMemo(() => (realTrips || []).filter(t => t && t.category === 'travel' && t.status !== 'cancelled' && t.status !== 'completed' && toTs(t) >= now - 30 * 60000), [realTrips, now]);
+  const offers = upcoming.filter(t => t.type === 'offer' && Number(t.seats) > 0);
+
+  const route = (list) => list.filter(t => areaMatch(t.from, from) && areaMatch(t.to, to));
+  const routed = route(type === 'offer' ? offers : upcoming.filter(t => t.type === 'request'));
+
+  const nextTimes = useMemo(() => {
+    const seen = []; routed.slice().sort((a, b) => toTs(a) - toTs(b)).forEach(t => { if (t.time && !seen.includes(t.time)) seen.push(t.time); });
+    return seen.slice(0, 2);
+  }, [routed]);
+
+  const results = useMemo(() => {
+    let r = routed;
+    if (timeSel === 'date' && pickDate) r = r.filter(t => t.date === pickDate);
+    else if (timeSel !== 'now' && timeSel !== 'date') r = r.filter(t => t.time === timeSel);
+    if (under30) r = r.filter(t => Number(t.cost || t.price) > 0 && Number(t.cost || t.price) < 30);
+    if (filters.verified) r = r.filter(t => t.verified);
+    if (filters.females) r = r.filter(t => t.preferences?.femalesOnly);
+    if (filters.ac) r = r.filter(t => t.preferences?.ac);
+    return r.slice().sort((a, b) => sort === 'cheap' ? (Number(a.cost || a.price) || 9e9) - (Number(b.cost || b.price) || 9e9) : toTs(a) - toTs(b));
+  }, [routed, timeSel, pickDate, under30, filters, sort]);
+
+  const nearby = useMemo(() => {
+    let r = offers;
+    if (userAreas.length) { const m = r.filter(t => userAreas.some(a => areaMatch(t.from, a) || areaMatch(t.to, a))); if (m.length) r = m; }
+    return r.slice().sort((a, b) => toTs(a) - toTs(b)).slice(0, 2);
+  }, [offers, userAreas]);
+
+  const today = new Date();
+  const dateLine = today.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  const areaLine = userAreas.length ? userAreas[0] : 'كل المناطق';
+
+  const tapPlace = (v) => { if (!from) setFrom(v); else if (!to && v !== from) setTo(v); else { setFrom(v); setTo(''); } };
+  const go = () => { setScreen('results'); };
+  const swap = () => { setFrom(to); setTo(from); };
+
+  const Header = (
+    <div className="flex items-center justify-between mb-3">
+      {isGuest
+        ? <button onClick={onLogin} className="h-11 px-4 rounded-2xl bg-emerald-700 text-white text-sm font-black">دخول</button>
+        : <button aria-label="الإشعارات" onClick={onOpenNotifications} className="relative w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center">
+            <Bell size={19} className="text-slate-700" />
+            {unread > 0 && <span className="absolute top-2 right-2.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
+          </button>}
+      <div className="flex items-center gap-2.5">
+        <div className="text-right">
+          <h1 className="text-xl font-black text-slate-900 leading-tight">طريقنا</h1>
+          <button onClick={onOpenArea} className="text-[11px] font-bold text-slate-500 block">{dateLine} · {areaLine} · <span dir="ltr">{version}</span></button>
+        </div>
+        {logo ? <img src={logo} alt="" className="w-11 h-11 rounded-2xl object-contain bg-white border border-slate-200" />
+          : <span className="w-11 h-11 rounded-2xl bg-[#0b6b52] text-white flex items-center justify-center font-black text-lg shadow-sm">ط</span>}
+      </div>
+    </div>
+  );
+
+  const cardProps = { user, isAdmin, isDarkMode, openChatFromTrip, triggerToast, onOpenPublicProfile };
+
+  if (screen === 'results') {
+    const dateText = timeSel === 'date' && pickDate ? new Date(pickDate + 'T12:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }) : 'كل المواعيد القادمة';
+    return (
+      <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-48 bg-[#f6f8f7] min-h-full">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <button aria-label="فلاتر" onClick={() => setShowFilters(s => !s)} className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0"><SlidersHorizontal size={18} /></button>
+          <div className="flex-1 min-w-0 text-right">
+            <h2 className="text-2xl font-black text-slate-900">{type === 'offer' ? 'رحلات متاحة' : 'طلبات الركاب'}</h2>
+            <p className="text-xs font-bold text-slate-500 truncate">{from || 'أي مكان'} ← {to || 'أي مكان'}</p>
+          </div>
+          <button aria-label="رجوع" onClick={() => setScreen('home')} className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0"><ChevronRight size={20} /></button>
+        </div>
+
+        {showFilters && (
+          <div className="rounded-2xl bg-white border border-slate-200 p-3 mb-3 flex flex-wrap gap-2">
+            {[['verified', 'موثقين فقط'], ['females', 'بنات فقط'], ['ac', 'تكييف']].map(([k, l]) => (
+              <button key={k} onClick={() => setFilters(f => ({ ...f, [k]: !f[k] }))} className={`px-3.5 h-9 rounded-full text-xs font-black border ${filters[k] ? 'bg-[#0b6b52] text-white border-[#0b6b52]' : 'bg-white text-slate-700 border-slate-200'}`}>{l}</button>
+            ))}
+            <button onClick={() => setType(t => t === 'offer' ? 'request' : 'offer')} className="px-3.5 h-9 rounded-full text-xs font-black border bg-white text-slate-700 border-slate-200">{type === 'offer' ? 'اعرض طلبات الركاب' : 'اعرض رحلات السواقين'}</button>
+          </div>
+        )}
+
+        <div className="rounded-2xl bg-[#eef4f1] border border-emerald-900/10 p-3 flex items-center gap-3 mb-3">
+          <span className="w-10 h-10 rounded-xl bg-white text-emerald-800 flex items-center justify-center shrink-0"><CalendarDays size={18} /></span>
+          <span className="flex-1 min-w-0 text-right">
+            <span className="block font-black text-sm truncate">{dateText}</span>
+            <span className="block text-[11px] font-bold text-slate-500">{results.length} رحلة متاحة</span>
+          </span>
+          <button onClick={() => setShowDate(s => !s)} className="text-xs font-black text-emerald-800">تعديل</button>
+        </div>
+        {showDate && (
+          <div className="flex items-center gap-2 mb-3">
+            <input type="date" min={ymd(today)} value={pickDate} onChange={e => { setPickDate(e.target.value); setTimeSel(e.target.value ? 'date' : 'now'); }} className="flex-1 h-11 rounded-xl border border-slate-200 bg-white px-3 font-bold" />
+            <button onClick={() => { setPickDate(''); setTimeSel('now'); setShowDate(false); }} className="h-11 px-3 rounded-xl bg-white border border-slate-200 text-xs font-black">كل المواعيد</button>
+          </div>
+        )}
+
+        <div className="flex gap-2 mb-4 overflow-x-auto [&::-webkit-scrollbar]:hidden flex-row-reverse justify-end">
+          <button onClick={() => setSort('near')} className={`shrink-0 px-5 h-10 rounded-full text-sm font-black ${sort === 'near' ? 'bg-[#0b6b52] text-white' : 'bg-white border border-slate-200 text-slate-700'}`}>الأقرب</button>
+          <button onClick={() => setSort('cheap')} className={`shrink-0 px-5 h-10 rounded-full text-sm font-black ${sort === 'cheap' ? 'bg-[#0b6b52] text-white' : 'bg-white border border-slate-200 text-slate-700'}`}>الأرخص</button>
+          <button onClick={() => setUnder30(u => !u)} className={`shrink-0 px-5 h-10 rounded-full text-sm font-black ${under30 ? 'bg-[#0b6b52] text-white' : 'bg-white border border-slate-200 text-slate-700'}`}>أقل من 30 ج.م</button>
+        </div>
+
+        <div className="space-y-3">
+          {results.map(t => <TripCard key={t.id} trip={t} showRoute={false} {...cardProps} />)}
+          {results.length === 0 && (
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
+              <Car size={36} className="mx-auto text-slate-300 mb-2" />
+              <p className="font-black">مفيش رحلات مطابقة دلوقتي</p>
+              <p className="text-xs font-bold text-slate-500 mt-1">جرب تغيّر المكان أو الوقت، أو اسأل بيسو عن خط مواصلات بديل.</p>
+              <div className="flex gap-2 justify-center mt-4">
+                <button onClick={() => setBeso(true)} className="px-4 h-10 rounded-xl bg-[#0b6b52] text-white text-sm font-black">اسأل بيسو</button>
+                {!isGuest && <button onClick={() => onPost && onPost('request', from, to)} className="px-4 h-10 rounded-xl bg-white border border-slate-300 text-sm font-black">اطلب رحلة</button>}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <button onClick={() => setBeso(true)} className="w-full mt-5 rounded-2xl bg-[#eef4f1] border border-emerald-900/10 p-3.5 flex items-center gap-3 text-right">
+          <span className="w-10 h-10 rounded-xl bg-white text-emerald-800 flex items-center justify-center shrink-0"><BusFront size={18} /></span>
+          <span className="flex-1"><span className="block font-black text-sm">مفيش رحلة في وقتك؟</span><span className="block text-xs font-bold text-slate-500">شوف خطوط المواصلات لنفس المشوار</span></span>
+          <ChevronLeft size={16} className="text-slate-400" />
+        </button>
+        {beso && <BesoAssistantModal stations={stations} links={links} transit={transit} isDarkMode={isDarkMode} onClose={() => setBeso(false)} userAreas={userAreas} user={user} isAdmin={isAdmin} />}
+      </div>
+    );
+  }
+
+  const timeChips = [{ id: 'now', label: 'دلوقتي' }, ...nextTimes.map(t => ({ id: t, label: fmtTime(t) })), { id: 'date', label: 'وقت تاني' }];
+
+  return (
+    <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-48 bg-[#f6f8f7] min-h-full">
+      {Header}
+      <h2 className="text-2xl font-black text-slate-900 mb-3">تروح فين النهاردة؟</h2>
+
+      <div className="rounded-3xl bg-white border border-slate-200 p-4 flex items-center gap-3 shadow-sm">
+        <button aria-label="اعكس الاتجاه" onClick={swap} className="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><ArrowUpDown size={17} /></button>
+        <div className="flex-1 min-w-0">
+          <button onClick={() => setPicker('from')} className="w-full flex items-center gap-3 text-right">
+            <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-500">من</span><span className={`block font-black text-lg truncate ${from ? 'text-slate-900' : 'text-slate-400'}`}>{from || 'اختار مكانك'}</span></span>
+            <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><MapPin size={17} /></span>
+          </button>
+          <div className="border-t border-slate-200 my-2.5" />
+          <button onClick={() => setPicker('to')} className="w-full flex items-center gap-3 text-right">
+            <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-500">إلى</span><span className={`block font-black text-lg truncate ${to ? 'text-slate-900' : 'text-slate-400'}`}>{to || 'اختار وجهتك'}</span></span>
+            <span className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0"><MapPin size={17} /></span>
+          </button>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mt-3 flex-wrap justify-start">
+        {timeChips.map(c => (
+          <button key={c.id} onClick={() => { setTimeSel(c.id); if (c.id === 'date') { setScreen('results'); setShowDate(true); } }} className={`px-5 h-11 rounded-full text-sm font-black border ${timeSel === c.id ? 'bg-[#0b6b52] text-white border-[#0b6b52]' : 'bg-white text-slate-800 border-slate-200'}`}>{c.label}</button>
+        ))}
+      </div>
+
+      <button onClick={go} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg mt-3 flex items-center justify-center gap-2 shadow-sm"><Search size={18} /> ابحث عن رحلة</button>
+
+      {!isGuest && (
+        <>
+          <div className="flex items-center justify-between mt-5 mb-2">
+            <button onClick={onOpenProfile} className="text-xs font-black text-emerald-800">تعديل</button>
+            <h3 className="font-black text-slate-900">أماكنك المحفوظة</h3>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            {savedList.length === 0 && <button onClick={onOpenProfile} className="px-4 h-11 rounded-full bg-[#e9f1ee] text-emerald-900 text-sm font-black">ضيف بيتك وشغلك بضغطة واحدة</button>}
+            {savedList.map(p => (
+              <button key={p.k} onClick={() => tapPlace(p.v)} className="px-4 h-11 rounded-full bg-[#e9f1ee] text-emerald-900 text-sm font-black flex items-center gap-1.5"><p.icon size={14} /> {p.label} · {p.v}</button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="flex items-center justify-between mt-5 mb-2">
+        <button onClick={() => { setFrom(''); setTo(''); go(); }} className="text-xs font-black text-emerald-800">كل الرحلات</button>
+        <h3 className="font-black text-slate-900">رحلات قريبة منك</h3>
+      </div>
+      {nearby.length > 0 ? (
+        <div className="rounded-3xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-100">
+          {nearby.map(t => {
+            const price = t.cost || t.price;
+            return (
+              <button key={t.id} onClick={() => { setFrom(t.from); setTo(t.to); go(); }} className="w-full p-3.5 flex items-center gap-3 text-right">
+                <span className="w-11 h-11 rounded-xl bg-[#dcebe5] text-[#0b4f3c] font-black flex items-center justify-center shrink-0 text-sm">{initials(t.userName)}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-black text-slate-900 truncate">{t.from} ← {t.to}</span>
+                  <span className="block text-xs font-bold text-slate-500 truncate">{(t.userName || '').split(' ').slice(0, 2).join(' ')} · {fmtTime(t.time)} · {Number(t.seats) === 1 ? 'كرسي واحد' : `${t.seats} كراسي`}</span>
+                </span>
+                {price ? <span className="font-black text-xl text-slate-900 shrink-0">{price}<span className="text-[11px] font-bold text-slate-500 mr-0.5"> ج.م</span></span> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-white border border-dashed border-slate-300 p-6 text-center">
+          <p className="font-black">مفيش رحلات قريبة دلوقتي</p>
+          <button onClick={() => setBeso(true)} className="mt-2 text-sm font-black text-emerald-800">اسأل بيسو عن خط مواصلات</button>
+        </div>
+      )}
+
+      {!isGuest && (
+        <div className="rounded-3xl bg-[#0b2a22] text-white p-4 mt-4 flex items-center gap-3">
+          <button onClick={() => onPost && onPost('offer')} className="px-5 h-11 rounded-xl bg-white text-slate-900 font-black text-sm shrink-0">انشر</button>
+          <span className="flex-1 text-right"><span className="block font-black">عندك كراسي فاضية؟</span><span className="block text-xs text-slate-300 font-bold">انشر رحلتك في نص دقيقة</span></span>
+          <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Car size={19} /></span>
+        </div>
+      )}
+
+      <div className="flex gap-2 mt-4 flex-wrap">
+        <button onClick={() => { setViewMode('list'); setHomeCategory('parcel'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Package size={13} /> توصيل</button>
+        <button onClick={() => { setViewMode('list'); setHomeCategory('stations'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><BusFront size={13} /> مواقف مصر</button>
+        <button onClick={() => setViewMode('map')} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><MapPinned size={13} /> الخريطة</button>
+        {onOpenGroups && !isGuest && <button onClick={onOpenGroups} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Users size={13} /> المجموعات</button>}
+      </div>
+
+      <button
+        onClick={() => {
+          const text = 'جرب تطبيق طريقنا: رحلات مشتركة بين ناس موثقين وشات بأرقام مخفية. ' + (typeof window !== 'undefined' ? window.location.origin : '');
+          if (navigator.share) navigator.share({ title: 'طريقنا', text }).catch(() => {}); else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+        }}
+        className="w-full mt-4 rounded-2xl bg-[#0b2a22] text-white p-4 flex items-center gap-3 text-right"
+      >
+        <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Share2 size={18} /></span>
+        <span className="flex-1"><span className="block font-black">ادعُ أصحابك على واتساب</span><span className="block text-xs text-slate-300 font-bold">كل ما الناس تزيد، الرحلات تكتر</span></span>
+      </button>
+
+      {picker && <AreaPicker title={picker === 'from' ? 'من فين؟' : 'رايح فين؟'} value={picker === 'from' ? from : to} onPick={(a) => { picker === 'from' ? setFrom(a) : setTo(a); setPicker(null); }} onClose={() => setPicker(null)} />}
+      {beso && <BesoAssistantModal stations={stations} links={links} transit={transit} isDarkMode={isDarkMode} onClose={() => setBeso(false)} userAreas={userAreas} user={user} isAdmin={isAdmin} />}
+    </div>
+  );
+};
+
+export default RiderHome;

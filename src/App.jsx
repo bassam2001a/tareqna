@@ -4,13 +4,14 @@ import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverT
 import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
 import DriverDashboard from './components/DriverDashboard';
-import { Loader2, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
+import RiderHome from './components/RiderHome';
 import ProfileScreen from './screens/ProfileScreen';
 import ChatModal from './components/ChatModal';
 import LiveTrackerBar from './components/LiveTrackerBar';
@@ -351,7 +352,7 @@ export default function App() {
       notifs.sort((a, b) => safeMillis(b.createdAt) - safeMillis(a.createdAt));
       setNotifications(notifs);
       if (notifReady) {
-        snapshot.docChanges().forEach(ch => { if (ch.type === 'added' && !ch.doc.data().read) alertUser(ch.doc.data().title || 'إشعار جديد', ch.doc.data().body || ''); });
+        snapshot.docChanges().forEach(ch => { if (ch.type === 'added' && !ch.doc.data().read && localStorage.getItem('tareqna_alerts_off') !== '1') alertUser(ch.doc.data().title || 'إشعار جديد', ch.doc.data().body || ''); });
       }
       notifReady = true;
     });
@@ -986,6 +987,7 @@ export default function App() {
 
   if (loading) return <div className="h-screen w-full flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-emerald-500" size={40}/></div>;
 
+  const riderHomeActive = activeTab === 'home' && homeCategory === 'travel' && viewMode === 'list' && !(userData?.accountRole === 'driver' && !isGuest);
   return (
     <div dir="rtl" style={{ fontFamily: "'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif" }} className={`app-root min-h-screen flex flex-col relative transition-colors duration-300 ${bgMain} overflow-x-hidden pb-0`}>
       <style>{`
@@ -1099,7 +1101,7 @@ export default function App() {
         </div>
       )}
 
-      <header className={`sticky top-0 z-40 border-b ${isDarkMode ? 'bg-slate-950/90 border-slate-800/80' : 'bg-white/90 border-slate-200/70'} backdrop-blur-xl pointer-events-auto`}>
+      <header className={`${riderHomeActive ? 'hidden ' : ''}sticky top-0 z-40 border-b ${isDarkMode ? 'bg-slate-950/90 border-slate-800/80' : 'bg-white/90 border-slate-200/70'} backdrop-blur-xl pointer-events-auto`}>
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-3 w-full">
 
           <button
@@ -1261,12 +1263,12 @@ export default function App() {
 
       {showAddModal && !isGuest && (
         <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[200] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto">
-          <div className={`${bgCard} w-full sm:max-w-md max-h-[90vh] sm:max-h-[85vh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
-            <div className="p-3.5 sm:p-4 border-b flex justify-between items-center bg-white dark:bg-slate-800 dark:border-slate-700 shrink-0">
-              <div><h2 className="text-xl font-black">رحلة جديدة</h2><p className="text-xs font-bold text-slate-500">انشر رحلتك في نص دقيقة</p></div>
-              <button aria-label="إغلاق" onClick={() => setShowAddModal(false)} className="p-2.5 bg-slate-200 dark:bg-slate-700 rounded-full"><X size={18}/></button>
+          <div className={`${isDarkMode ? bgCard : 'bg-[#f6f8f7]'} w-full h-[100dvh] sm:h-auto sm:max-w-md sm:max-h-[90vh] rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
+            <div className="px-4 pt-4 pb-3 flex items-center gap-3 shrink-0">
+              <button aria-label="إغلاق" onClick={() => setShowAddModal(false)} className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0"><ChevronRight size={20}/></button>
+              <div className="text-right"><h2 className="text-2xl font-black text-slate-900">{newTrip.type === 'request' ? 'طلب رحلة' : 'رحلة جديدة'}</h2><p className="text-xs font-bold text-slate-500">{newTrip.type === 'request' ? 'اكتب مشوارك وسواقين الخط هيشوفوه' : 'السواق · انشر في نص دقيقة'}</p></div>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto p-4 space-y-3.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
@@ -1291,7 +1293,7 @@ export default function App() {
                 </div>
               )}
 
-              <form id="addTripForm" onSubmit={handleAddTrip} className="space-y-3">
+              <form id="addTripForm" onSubmit={handleAddTrip} className="space-y-3 [&_select]:!rounded-2xl [&_select]:!bg-white [&_select]:!font-black [&_input:not([type=checkbox])]:!rounded-2xl [&_input:not([type=checkbox])]:!bg-white [&_textarea]:!rounded-2xl [&_textarea]:!bg-white">
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center px-1">
                     <label className="text-xs font-black text-slate-500"> نقطة الانطلاق</label>
@@ -1500,8 +1502,8 @@ export default function App() {
               </form>
             </div>
             <div className="p-3.5 border-t bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
-               <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-black text-sm shadow-lg hover:bg-emerald-700 active:scale-95 flex justify-center items-center gap-2">
-                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'انشر الرحلة '}
+               <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-[#0b6b52] text-white h-14 rounded-2xl font-black text-lg shadow-lg active:scale-95 flex justify-center items-center gap-2">
+                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : <>{newTrip.type === 'request' ? 'ابعت الطلب' : 'انشر الرحلة'} <Plus size={18}/></>}
                </button>
             </div>
           </div>
@@ -1516,7 +1518,16 @@ export default function App() {
           onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} />
       )}
 
-      {activeTab === 'home' && !(userData?.accountRole === 'driver' && homeCategory === 'travel' && !isGuest) && (
+      {riderHomeActive && (
+        <RiderHome user={user} userData={userData} isGuest={isGuest} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips.filter(t => !t.groupId)}
+          stations={stations} links={links} transit={transit} openChatFromTrip={openChatFromTrip} onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
+          triggerToast={triggerToast} setHomeCategory={setHomeCategory} setViewMode={setViewMode}
+          onPost={(type, f, t) => { setNewTrip(n => ({ ...n, category: 'travel', type: type || n.type, from: f || n.from, to: t || n.to })); setShowAddModal(true); }}
+          onOpenNotifications={() => setShowNotificationsModal(true)} unread={notifications.filter(n => !n.read).length}
+          onOpenProfile={() => setActiveTab('profile')} onOpenArea={openAreaModalWithSync} onOpenGroups={() => setShowGroups(true)} onLogin={forceLoginScreen}
+          userAreas={userAreas} version={String(__APP_VERSION__)} logo={appSettings?.logo || null} />
+      )}
+      {activeTab === 'home' && !riderHomeActive && !(userData?.accountRole === 'driver' && homeCategory === 'travel' && !isGuest) && (
         <HomeScreen 
           user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips.filter(t => !t.groupId)} onOpenGroups={() => setShowGroups(true)} stations={stations} links={links} transit={transit} areas={allAreas} isGuest={isGuest}
           homeCategory={homeCategory} setHomeCategory={setHomeCategory} viewMode={viewMode} setViewMode={setViewMode} filterType={filterType} setFilterType={setFilterType}

@@ -5,9 +5,9 @@ import { db } from '../firebase';
 
 export const GROUPS_COLLECTION = 'tareqna_groups';
 const KINDS = [
-  { id: 'work', label: 'شغل', icon: Briefcase },
-  { id: 'university', label: 'جامعة', icon: GraduationCap },
-  { id: 'compound', label: 'كومباوند', icon: Building2 },
+  { id: 'work', label: 'شغل', icon: Briefcase, tint: 'bg-emerald-50 text-emerald-700' },
+  { id: 'university', label: 'جامعة', icon: GraduationCap, tint: 'bg-amber-50 text-amber-700' },
+  { id: 'compound', label: 'كومباوند', icon: Building2, tint: 'bg-sky-50 text-sky-700' },
 ];
 const kindOf = (id) => KINDS.find(k => k.id === id) || KINDS[0];
 
@@ -45,15 +45,15 @@ export default function GroupsScreen({ user, userData, isDarkMode, realTrips = [
     const K = kindOf(g.kind).icon;
     const tripsCount = realTrips.filter(t => t.groupId === g.id && t.status !== 'completed' && t.status !== 'cancelled').length;
     return (
-      <div className={`rounded-2xl border p-3.5 flex items-center gap-3 ${card}`}>
+      <div className={`rounded-3xl border p-3.5 flex items-center gap-3 ${card}`}>
         <button type="button" onClick={() => setOpenId(g.id)} className="flex items-center gap-3 flex-1 min-w-0 text-right">
-          <span className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><K size={22} /></span>
+          <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${kindOf(g.kind).tint}`}><K size={22} /></span>
           <span className="min-w-0">
             <span className="block font-black truncate">{g.name}</span>
-            <span className={`block text-xs font-bold ${sub}`}>{kindOf(g.kind).label} · {(g.memberIds || []).length} عضو · {tripsCount} رحلة</span>
+            <span className={`block text-xs font-bold ${sub}`}>{(g.memberIds || []).length} عضو · {kindOf(g.kind).label}</span>
           </span>
         </button>
-        {action}
+        {action || <span className="text-left shrink-0"><span className="block text-xs font-black text-emerald-800">{tripsCount} رحلات</span><span className={`block text-[11px] font-bold ${sub}`}>متاحة</span></span>}
       </div>
     );
   };
@@ -67,7 +67,7 @@ export default function GroupsScreen({ user, userData, isDarkMode, realTrips = [
             <h2 className="text-2xl font-black">{open ? open.name : 'المجموعات'}</h2>
             <p className={`text-xs font-bold ${sub}`}>{open ? `${kindOf(open.kind).label} · ${(open.memberIds || []).length} عضو` : 'رحلات الشغل والجامعة والكمبوند'}</p>
           </div>
-          {!open && <button onClick={() => setCreating(true)} className="h-11 px-4 rounded-2xl bg-emerald-600 text-white font-black flex items-center gap-1.5"><Plus size={16} /> مجموعة</button>}
+          {!open && <button aria-label="مجموعة جديدة" onClick={() => setCreating(true)} className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${card}`}><Plus size={18} /></button>}
         </div>
 
         {!open && <div className={`rounded-xl px-3 py-2 mb-4 text-xs font-bold flex items-center gap-2 ${isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>الرحلات جوه المجموعة بتظهر للأعضاء بس.</div>}
@@ -118,6 +118,8 @@ export default function GroupsScreen({ user, userData, isDarkMode, realTrips = [
           );
         })()}
       </div>
+
+      {!open && <div className="fixed bottom-6 inset-x-4 max-w-md mx-auto z-[425]"><button onClick={() => setCreating(true)} className={`w-full h-14 rounded-2xl border font-black flex items-center justify-center gap-2 shadow-sm ${card}`}><Plus size={17} /> اعمل مجموعة جديدة</button></div>}
 
       {creating && (
         <div className="fixed inset-0 z-[430] bg-slate-950/70 flex items-end justify-center" onClick={() => setCreating(false)}>

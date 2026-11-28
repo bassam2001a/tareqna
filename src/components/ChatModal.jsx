@@ -286,7 +286,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
 
   return (
     <div className="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-[400] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto">
-      <div className={`bg-white dark:bg-slate-900 w-full h-[92vh] sm:h-[680px] sm:max-w-md md:max-w-2xl rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up relative border dark:border-slate-700`}>
+      <div className={`bg-white dark:bg-slate-900 w-full h-[100dvh] sm:h-[680px] sm:max-w-md md:max-w-2xl rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up relative border dark:border-slate-700`}>
         
         {/* الهيدر */}
         <div className={`p-4 flex items-center justify-between border-b z-20 ${isSupportChat ? 'bg-slate-800 text-white border-slate-700' : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-slate-200 dark:border-slate-800'}`}>
@@ -606,7 +606,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 {!isMe && liveChatInfo?.isGroup && ( <div className="w-6 h-6 rounded-full bg-slate-300 ml-2 overflow-hidden shrink-0 mt-auto">{msg.senderPhoto ? <img src={msg.senderPhoto} alt="u"/> : <User size={12} className="m-auto mt-1 text-slate-500"/>}</div> )}
                 <div className="flex flex-col max-w-[80%]">
                   {!isMe && (liveChatInfo?.isGroup || isSupportChat) && <span className="text-xs font-bold text-emerald-500 mr-2 mb-0.5">{msg.senderName || 'مستخدم'}</span>}
-                  <div className={`p-3.5 rounded-2xl text-sm shadow-sm leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-tl-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-tr-sm border dark:border-slate-700'}`}>
+                  <div className={`p-3.5 rounded-3xl text-[15px] font-bold shadow-sm leading-relaxed ${isMe ? 'bg-[#0b6b52] text-white rounded-bl-md' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-br-md border dark:border-slate-700'}`}>
                     {msg.text || ''}
                     <div className={`text-xs mt-1.5 text-left w-full font-medium ${isMe ? 'text-emerald-200' : 'text-slate-400'}`}>
                       {msg.createdAt ? (() => { try { const d = new Date(safeMillis(msg.createdAt)); return isNaN(d.getTime()) ? 'الآن' : d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}); } catch(e) { return 'الآن'; } })() : ''}
@@ -639,7 +639,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
 
             <form onSubmit={handleSendMessage} className="p-3 flex gap-2 items-center">
               <input type="text" value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="اكتب رسالتك..." className={`flex-1 rounded-2xl px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 ${bgInput}`} />
-              <button type="submit" disabled={!newMessage.trim()} className="bg-emerald-600 text-white w-12 h-12 flex items-center justify-center rounded-2xl hover:bg-emerald-700 shadow-md transition-transform active:scale-95 disabled:opacity-50 shrink-0">
+              <button type="submit" disabled={!newMessage.trim()} className="bg-[#0b6b52] text-white w-12 h-12 flex items-center justify-center rounded-2xl shadow-md transition-transform active:scale-95 disabled:opacity-50 shrink-0">
                 <Send size={18} className="rtl:rotate-180" />
               </button>
             </form>

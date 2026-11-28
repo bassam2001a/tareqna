@@ -3,7 +3,7 @@ import { doc, updateDoc, collection, query, where, getDocs, writeBatch, addDoc, 
 import { 
   User, ShieldCheck, Star, Car, Package, Settings, Award, Info, LogOut, 
   Moon, Sun, Camera, CheckCircle2, Clock, Gift, ChevronLeft, Eye, Crown, 
-  Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
+  Bell, Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { resizeAndConvertToBase64 } from '../utils/helpers';
@@ -69,6 +69,8 @@ const ProfileScreen = ({
   const [ecForm, setEcForm] = useState({ name: '', phone: '' });
   const [placesForm, setPlacesForm] = useState({ home: '', work: '', university: '' });
   useEffect(() => { setPlacesForm({ home: userData?.savedPlaces?.home || '', work: userData?.savedPlaces?.work || '', university: userData?.savedPlaces?.university || '' }); }, [userData?.savedPlaces]);
+  const [alertsOn, setAlertsOn] = useState(() => { try { return localStorage.getItem('tareqna_alerts_off') !== '1'; } catch { return true; } });
+  const toggleAlerts = () => { const n = !alertsOn; setAlertsOn(n); try { n ? localStorage.removeItem('tareqna_alerts_off') : localStorage.setItem('tareqna_alerts_off', '1'); } catch {} triggerToast(n ? 'الإشعارات شغالة' : 'الإشعارات واقفة على الجهاز ده'); };
   const ecKey = `tareqna_ec_${user?.uid}`;
   const [emergencyContacts, setEmergencyContacts] = useState(() => { try { return JSON.parse(localStorage.getItem(`tareqna_ec_${user?.uid}`) || '[]'); } catch { return []; } });
   const persistEc = (list) => { setEmergencyContacts(list); try { localStorage.setItem(ecKey, JSON.stringify(list)); } catch {} };
@@ -316,6 +318,16 @@ const ProfileScreen = ({
             </div>
           </div>
 
+          <button type="button" onClick={verifyState === 'none' ? () => setShowVerifyModal(true) : undefined} className={`w-full p-4 rounded-3xl border text-right ${verifyState === 'verified' ? 'bg-emerald-50/70 border-emerald-200' : bgCard}`}>
+            <span className="flex items-center justify-between gap-3">
+              <span className={`text-xs font-black px-3 py-1 rounded-full ${verifyState === 'verified' ? 'bg-emerald-100 text-emerald-800' : verifyState === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>{verifyState === 'verified' ? 'مكتمل' : verifyState === 'pending' ? 'قيد المراجعة' : 'غير مكتمل'}</span>
+              <span className={`flex items-center gap-2 font-black ${textPrimary}`}>توثيق الحساب <ShieldCheck size={18} className="text-emerald-600" /></span>
+            </span>
+            <span className="flex items-center justify-end gap-4 mt-3 text-xs font-black text-emerald-800 flex-wrap">
+              {['البطاقة', 'رخصة القيادة'].map(l => <span key={l} className="flex items-center gap-1">{verifyState === 'verified' ? <Check size={13} /> : verifyState === 'pending' ? <Clock size={13} /> : <Lock size={12} className="text-slate-400" />} <span className={verifyState === 'none' ? 'text-slate-500' : ''}>{l}</span></span>)}
+            </span>
+          </button>
+
           <MenuSection title="" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
               subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك'} onClick={() => setActiveModal('settings')} />
@@ -323,6 +335,9 @@ const ProfileScreen = ({
               subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
               subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="الإشعارات" subtitle="طلبات الرحلات ووصول السواق"
+              onClick={toggleAlerts} checked={alertsOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${alertsOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: alertsOn ? 22 : 2 }} /></span>} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
           </MenuSection>
 

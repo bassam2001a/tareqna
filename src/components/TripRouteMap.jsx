@@ -45,6 +45,12 @@ const addMinutes = (timeStr, mins) => {
   return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${ap}`;
 };
 
+export const ensureSoftTiles = () => {
+  if (typeof document === 'undefined' || document.getElementById('tq-soft-tiles-css')) return;
+  const st = document.createElement('style'); st.id = 'tq-soft-tiles-css';
+  st.textContent = '.tq-soft-tiles{filter:grayscale(1) contrast(.62) brightness(1.22) saturate(0)!important}.leaflet-container{background:#e9eeeb!important}';
+  document.head.appendChild(st);
+};
 export const fmtDuration = (mins) => {
   const m = Math.round(mins);
   if (m < 60) return `${m} د`;
@@ -80,9 +86,9 @@ export default function TripRouteMap({ trip, onInfo, isDarkMode }) {
         if (mapRef.current) mapRef.current.remove();
         const map = L.map(el.current, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false });
         mapRef.current = map;
-        const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }); tl.addTo(map); if (tl.getContainer()) tl.getContainer().style.filter = 'grayscale(.9) brightness(1.1) contrast(.85)';
+        ensureSoftTiles(); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'tq-soft-tiles', attribution: '&copy; OpenStreetMap' }).addTo(map);
         const pts = route.coords.map(([lng, lat]) => [lat, lng]);
-        const line = L.polyline(pts, { color: '#059669', weight: 5 }).addTo(map);
+        const line = L.polyline(pts, { color: '#0b6b52', weight: 6 }).addTo(map);
         L.circleMarker(a, { radius: 7, color: '#059669', fillColor: '#fff', fillOpacity: 1, weight: 4 }).addTo(map);
         L.circleMarker(b, { radius: 7, color: '#fff', fillColor: '#f97316', fillOpacity: 1, weight: 3 }).addTo(map);
         map.fitBounds(line.getBounds(), { padding: [20, 20] });

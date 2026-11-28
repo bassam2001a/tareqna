@@ -29,7 +29,7 @@ const PREFERENCE_LABELS = {
   families: 'عائلات'
 };
 
-const TripCard = ({
+const TripCard = ({ showRoute = true,
   trip, user, isAdmin, isDarkMode, openChatFromTrip, triggerToast,
   matchBadge, onOpenPublicProfile, compact = false
 }) => {
@@ -158,7 +158,7 @@ const TripCard = ({
       tabIndex={0}
       onClick={openChat}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } }}
-      className={`relative flex flex-col p-3.5 gap-2.5 rounded-2xl border ${surface} shadow-sm transition-shadow hover:shadow-md cursor-pointer ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
+      className={`relative flex flex-col p-3.5 gap-2.5 rounded-3xl border ${surface} shadow-sm transition-shadow hover:shadow-md cursor-pointer ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
     >
       <header className="flex items-center justify-between gap-3">
         <button
@@ -203,6 +203,7 @@ const TripCard = ({
         </div>
       </header>
 
+      {showRoute && (
       <div className={`px-3 py-2 rounded-xl flex items-center gap-2 ${isDarkMode ? 'bg-slate-950/60' : 'bg-slate-50'}`}>
         <span className="w-2.5 h-2.5 rounded-full border-2 border-emerald-600 shrink-0" />
         <span className={`text-sm font-black truncate ${textPrimary}`}>{trip?.from || 'غير محدد'}</span>
@@ -210,15 +211,16 @@ const TripCard = ({
         <span className={`text-sm font-black truncate ${textPrimary}`}>{trip?.to || 'غير محدد'}</span>
         <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
       </div>
+      )}
 
       <div className="flex items-center gap-2 flex-wrap">
-        <span className={`inline-flex items-center gap-1 text-xs font-bold ${textPrimary}`}>
+        {!canOpen && <span className={`inline-flex items-center gap-1 text-xs font-bold ${textPrimary}`}>
           <Clock size={13} className="text-emerald-600" /> {formatTripDateTime(trip?.date, trip?.time)}
-        </span>
-        <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600' : chip}`}>
+        </span>}
+        {!canOpen && <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600' : chip}`}>
           {trip?.category === 'parcel' ? <Package size={11} /> : <Users size={11} />}
           {isFull ? 'مكتمل' : getSeatsText(trip?.seats, trip?.category)}
-        </span>
+        </span>}
         {trip?.recurring && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">متكررة</span>}
         {countdown && <span className={`inline-flex items-center gap-0.5 text-xs font-black px-2 py-0.5 rounded-full ${countdown.urgent ? 'bg-rose-500/15 text-rose-600' : 'bg-amber-500/15 text-amber-700'}`}>{countdown.urgent && <Flame size={11} />} {countdown.text}</span>}
         {isFemalesOnly && <span className="text-xs font-black px-2 py-0.5 rounded-full bg-pink-600 text-white">بنات فقط</span>}
@@ -239,7 +241,7 @@ const TripCard = ({
       )}
 
       {/* 5) أزرار التواصل المدمجة */}
-      <footer className="flex items-center justify-between gap-1.5 pt-2 border-t border-dashed border-slate-200 dark:border-slate-800">
+      <footer className="flex items-center justify-between gap-1.5 pt-1">
         {isOwner ? (
           <div className="flex items-center justify-between w-full">
             <span className={`text-xs font-bold ${textSecondary}`}>
@@ -263,13 +265,16 @@ const TripCard = ({
             <Lock size={14} /> اكتمل العدد
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 w-full">
+          <div className="flex items-center gap-2 w-full flex-row-reverse">
+            <span className={`inline-flex items-center gap-1 text-xs font-black ${textPrimary}`}><Clock size={13} className="text-slate-400" /> {formatTripDateTime(trip?.date, trip?.time)}</span>
+            <span className={`inline-flex items-center gap-1 text-xs font-bold ${textSecondary}`}><Users size={13} className="text-slate-400" /> {getSeatsText(trip?.seats, trip?.category)}</span>
+            <span className="flex-1" />
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openChatFromTrip(trip); }}
-              className={`flex-1 h-9 rounded-xl text-xs font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 ${accentSolid}`}
+              className={`px-5 h-10 rounded-xl text-sm font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 ${isFemalesOnly ? 'bg-pink-600' : 'bg-[#0b6b52]'}`}
             >
-              <MessageCircle size={15} /> احجز مقعد
+              احجز مقعد
             </button>
 
             <button
