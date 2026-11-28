@@ -552,7 +552,7 @@ export default function App() {
       }
       let docRef = null;
       for (const dt of baseDates) {
-        const r = await addDoc(collection(db, APP_COLLECTION_NAME), { ...tripData, date: dt, recurring: !!newTrip.recurring });
+        const r = await addDoc(collection(db, APP_COLLECTION_NAME), { ...tripData, date: dt, recurring: !!newTrip.recurring, ...(newTrip.type === 'offer' && newTrip.autoAccept ? { autoAccept: true } : {}) });
         if (!docRef) docRef = r;
       }
 
@@ -967,6 +967,20 @@ export default function App() {
   const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-emerald-500' : 'bg-white border-slate-200 text-slate-900 focus:border-emerald-500';
   const textPrimary = isDarkMode ? 'text-white' : 'text-slate-900';
   const textSecondary = isDarkMode ? 'text-slate-400' : 'text-slate-500';
+
+  // القبول التلقائي: لو السواق فعّله على رحلته، التطبيق بيقبل الطلب أول ما يوصل (والتطبيق مفتوح عند السواق)
+  const autoAcceptedRef = React.useRef(new Set());
+  useEffect(() => {
+    if (!user || !Array.isArray(myInbox)) return;
+    myInbox.forEach(chat => {
+      if (!chat || chat.requestStatus !== 'pending' || !chat.requestSenderId || chat.requestSenderId === user.uid) return;
+      if (!chat.tripId || chat.tripId === 'system' || autoAcceptedRef.current.has(chat.chatId)) return;
+      const trip = (realTrips || []).find(t => t.id === chat.tripId);
+      if (!trip || trip.userId !== user.uid || !trip.autoAccept || !(Number(trip.seats) > 0)) return;
+      autoAcceptedRef.current.add(chat.chatId);
+      handleTripAction(chat, 'accept');
+    });
+  });
 
   const selectedPrefsCount = Object.keys(newTrip.preferences || {}).filter(k => newTrip.preferences[k]).length + (newTrip.notes?.trim() ? 1 : 0);
 
@@ -1415,6 +1429,13 @@ export default function App() {
                     <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Car size={20} /></span>
                     <span className="flex-1 min-w-0"><span className="block font-black text-sm truncate">{userData.carModel}{userData.carColor ? ` · ${userData.carColor}` : ''}</span><span className="block text-xs font-bold text-slate-500">عربيتك من الحساب</span></span>
                   </div>
+                )}
+
+                {newTrip.type === 'offer' && newTrip.category === 'travel' && (
+                  <button type="button" role="switch" aria-checked={!!newTrip.autoAccept} onClick={() => setNewTrip({ ...newTrip, autoAccept: !newTrip.autoAccept })} className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 flex items-center gap-3 text-right">
+                    <span className="flex-1"><span className="block font-black text-sm">اقبل الطلبات تلقائي</span><span className="block text-xs font-bold text-slate-500">أي راكب يطلب مقعد بيتقبل لوحده (والتطبيق مفتوح عندك)</span></span>
+                    <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${newTrip.autoAccept ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: newTrip.autoAccept ? 22 : 2 }} /></span>
+                  </button>
                 )}
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">

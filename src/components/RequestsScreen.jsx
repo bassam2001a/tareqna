@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db, USERS_COLLECTION } from '../firebase';
 import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
 
 const ACTIVE = ['accepted', 'moving', 'arrived', 'in_progress_trip'];
@@ -13,6 +15,14 @@ const Avatar = ({ chat, size = 'w-12 h-12', isSupport }) => (
 
 const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
   const [busy, setBusy] = useState('');
+  const [ratings, setRatings] = useState({});
+  const pendingIds = (myInbox || []).filter(c => c.requestStatus === 'pending' && c.otherPersonId).map(c => c.otherPersonId).join(',');
+  useEffect(() => {
+    pendingIds.split(',').filter(Boolean).forEach(uid => {
+      if (ratings[uid] !== undefined) return;
+      getDoc(doc(db, USERS_COLLECTION, uid)).then(s => setRatings(p => ({ ...p, [uid]: s.exists() ? { r: Number(s.data().rating || 0), v: !!s.data().isVerified } : { r: 0, v: false } }))).catch(() => {});
+    });
+  }, [pendingIds]);
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
 
@@ -108,7 +118,8 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-2 flex-wrap">
                     <span className="font-black text-lg truncate">{chat.requestSenderName || chat.otherPersonName}</span>
-                    {chat.otherPersonVerified && <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full"><ShieldCheck size={11} /> موثق</span>}
+                    {(ratings[chat.otherPersonId]?.r >= 0 && ratings[chat.otherPersonId]) ? <span className="text-xs font-black text-amber-600">★ {ratings[chat.otherPersonId].r.toFixed(1)}</span> : null}
+                    {(ratings[chat.otherPersonId]?.v ?? chat.otherPersonVerified) && <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full"><ShieldCheck size={11} /> موثق</span>}
                   </span>
                   <span className={`block text-sm font-bold mt-0.5 line-clamp-2 ${sub}`}>{chat.lastMessage}</span>
                   <span className={`flex items-center gap-1 text-[11px] mt-1 ${sub}`}><Clock size={11} />{formatShortSentTime(chat.requestSentAt)}</span>
