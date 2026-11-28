@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 
-// رقم الإصدار بيتقرأ من package.json ويظهر في التطبيق (مثال: v8)
+// رقم الإصدار بيتقرأ من package.json ويظهر في التطبيق (مثال: v9)
 const major = String(pkg.version).split('.')[0]
 
 export default defineConfig({

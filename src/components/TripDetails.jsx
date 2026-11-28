@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+import TripRouteMap, { fmtDuration } from './TripRouteMap';
 import { X, ShieldCheck, Star, Car, Users, Lock, MapPin, Clock, Share2, Package } from 'lucide-react';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
 
 const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, liveCarModel, liveCarColor, onClose, onRequest, onOpenProfile, onShare }) => {
+  const [info, setInfo] = useState(null);
   if (!trip) return null;
   const price = trip.cost || trip.price || trip.fare || null;
   const isParcel = trip.category === 'parcel';
@@ -25,6 +27,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-32 space-y-3 [&::-webkit-scrollbar]:hidden">
+        <TripRouteMap trip={trip} isDarkMode={isDarkMode} onInfo={setInfo} />
         <div className={`rounded-2xl border p-4 ${card}`}>
           <div className="flex gap-3">
             <div className="flex flex-col items-center pt-1">
@@ -45,6 +48,12 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
               </div>
             </div>
           </div>
+          {info && (
+            <div className={`mt-3 pt-3 border-t flex items-center justify-between text-sm font-black ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+              <span>المدة المتوقعة: {fmtDuration(info.durationMin)} · {Math.round(info.distanceKm)} كم</span>
+              {info.eta && <span className="text-emerald-700">وصول تقريبي {info.eta}</span>}
+            </div>
+          )}
           {routeAreas.length > 0 && <p className={`text-xs font-bold mt-3 pt-3 border-t border-dashed ${isDarkMode ? 'border-slate-700' : 'border-slate-200'} ${sub}`}>يمر بـ: {routeAreas.join(' • ')}</p>}
         </div>
 
