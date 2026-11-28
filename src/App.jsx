@@ -9,7 +9,8 @@ import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Pl
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
-import { sendPush } from './utils/push';
+import { sendPush, pushSupported, isIosNotInstalled, enablePush } from './utils/push';
+import { installLocationShim, askLocation, setLocationEnabled, permAsked, markPermAsked } from './utils/perm';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
@@ -182,6 +183,40 @@ export default function App() {
     preferences: { ac: false, noSmoking: false, luggage: false, families: false, femalesOnly: false }
   });
 
+  // فتح الشاشة الصح لما المستخدم يدوس على إشعار (طلب انضمام / رسالة / تحديث)
+  const pendingPushOpen = React.useRef(null);
+  useEffect(() => {
+    try { const sp = new URLSearchParams(window.location.search); if (sp.get('n')) { pendingPushOpen.current = { kind: sp.get('n'), chatId: sp.get('c') || '' }; window.history.replaceState({}, '', '/'); } } catch (e) { /* ignore */ }
+    const onMsg = (ev) => { if (ev.data && ev.data.type === 'push-open') { pendingPushOpen.current = { kind: ev.data.kind, chatId: ev.data.chatId }; setPushTick(t => t + 1); } };
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', onMsg);
+    return () => { if (navigator.serviceWorker) navigator.serviceWorker.removeEventListener('message', onMsg); };
+  }, []);
+  const [pushTick, setPushTick] = useState(0);
+  useEffect(() => {
+    const p = pendingPushOpen.current; if (!p || !user || isGuest) return;
+    if (p.kind === 'join' || p.kind === 'area' || !p.kind) { setActiveChat(null); setActiveTab('home'); pendingPushOpen.current = null; return; }
+    const c = myInbox.find(x => x.chatId === p.chatId);
+    if (c) { setActiveChat(c); pendingPushOpen.current = null; }
+    else if (myInbox.length) { setActiveTab('inbox'); pendingPushOpen.current = null; }
+  }, [pushTick, user, isGuest, myInbox]);
+  const [showPerm, setShowPerm] = useState(false);
+  const [permBusy, setPermBusy] = useState(false);
+  const [showDriverGate, setShowDriverGate] = useState(false);
+  useEffect(() => { installLocationShim(); }, []);
+  useEffect(() => {
+    if (!user || isGuest || !userData) return;
+    if (permAsked(user.uid)) return;
+    const t = setTimeout(() => setShowPerm(true), 1200);
+    return () => clearTimeout(t);
+  }, [user, isGuest, userData]);
+  const runPermFlow = async () => {
+    setPermBusy(true);
+    try { setLocationEnabled(true); await askLocation(); } catch (e) { /* ignore */ }
+    try { if (pushSupported() && !isIosNotInstalled()) { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); } } catch (e) { /* ignore */ }
+    markPermAsked(user.uid); setPermBusy(false); setShowPerm(false);
+  };
+  const skipPerm = () => { markPermAsked(user.uid); setShowPerm(false); };
+  const driverReady = !!(userData?.carModel && (userData?.isVerified)) || isAdmin;
   const triggerToast = (msg) => { setToastMsg(msg); setTimeout(() => setToastMsg(''), 3500); };
 
   const getRemainingBanText = (timestamp) => {
@@ -522,6 +557,7 @@ export default function App() {
     e.preventDefault();
     if (!user || isGuest) return forceSignUpScreen();
     if (checkUserRestriction('trip')) return;
+    if (newTrip.type === 'offer' && newTrip.category === 'travel' && !driverReady) { setShowAddModal(false); setShowDriverGate(true); return; }
     if (!newTrip.from || !newTrip.to) return triggerToast('برجاء تحديد مكان التحرك والوصول');
     setIsSubmitting(true);
     try {
@@ -1257,6 +1293,7 @@ export default function App() {
             onClick={() => {
               if (riderHomeActive) { setShowRiderSheet(true); return; }
               if (checkUserRestriction('trip')) return;
+              if (!driverReady) { setShowDriverGate(true); return; }
               setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
               setShowAddModal(true);
             }}
@@ -1267,6 +1304,30 @@ export default function App() {
             <span className="flex-1 text-right"><span className="block font-black">{riderHomeActive ? 'دوّر على كرسي فاضي' : 'عندك كراسي فاضية؟'}</span><span className="block text-xs text-slate-300 font-bold">{riderHomeActive ? 'شوف الرحلات المتاحة دلوقتي' : 'انشر رحلتك في نص دقيقة'}</span></span>
             <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">{riderHomeActive ? <Search size={19} /> : <Car size={19} />}</span>
           </button>
+        </div>
+      )}
+
+      {showPerm && !isGuest && user && (
+        <div className="fixed inset-0 z-[210] flex items-end justify-center bg-slate-900/60" dir="rtl">
+          <div className="w-full max-w-md bg-white rounded-t-3xl p-6 pb-8 space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><Bell size={24} /></div>
+            <h3 className="font-black text-xl text-slate-900">فعّل الإشعارات والموقع</h3>
+            <p className="text-sm font-bold text-slate-500 leading-relaxed">عشان توصلك طلبات الانضمام والرسائل حتى والتطبيق مقفول، وعشان نظبطلك الرحلات القريبة منك. تقدر تقفلهم في أي وقت من حسابي.</p>
+            <button onClick={runPermFlow} disabled={permBusy} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg flex items-center justify-center gap-2">{permBusy ? <Loader2 className="animate-spin" size={20} /> : 'تفعيل'}</button>
+            <button onClick={skipPerm} disabled={permBusy} className="w-full text-sm font-black text-slate-400 py-1">مش دلوقتي</button>
+          </div>
+        </div>
+      )}
+
+      {showDriverGate && (
+        <div className="fixed inset-0 z-[210] flex items-end justify-center bg-slate-900/60" onClick={() => setShowDriverGate(false)} dir="rtl">
+          <div className="w-full max-w-md bg-white rounded-t-3xl p-6 pb-8 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><Car size={24} /></div>
+            <h3 className="font-black text-xl text-slate-900">كمّل بيانات السواق الأول</h3>
+            <p className="text-sm font-bold text-slate-500 leading-relaxed">عشان الركاب يثقوا فيك، محتاجين بيانات عربيتك وتوثيق الهوية والرخصة قبل ما تنشر رحلة. بياخد دقايق.{userData?.verificationStatus === 'pending' ? ' توثيقك قيد المراجعة دلوقتي.' : ''}</p>
+            <button onClick={() => { setShowDriverGate(false); setActiveTab('profile'); }} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg">كمّل بياناتي</button>
+            <button onClick={() => setShowDriverGate(false)} className="w-full text-sm font-black text-slate-400 py-1">بعدين</button>
+          </div>
         </div>
       )}
 

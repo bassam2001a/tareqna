@@ -6,6 +6,7 @@ import {
   Bell, Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
+import { locationEnabled, setLocationEnabled, askLocation } from '../utils/perm';
 import { pushSupported, isIosNotInstalled, enablePush, disablePush, setAreaAlerts } from '../utils/push';
 import { resizeAndConvertToBase64 } from '../utils/helpers';
 import TripCard from '../components/TripCard';
@@ -88,6 +89,8 @@ const ProfileScreen = ({
       await setAreaAlerts(user.uid, userAreas); setUserData(p => ({ ...p, pushAreas: userAreas })); triggerToast('هتوصلك إشعارات الرحلات في منطقتك');
     } catch (e) { triggerToast('تعذر الحفظ'); }
   };
+  const [locOn, setLocOn] = useState(() => locationEnabled());
+  const toggleLoc = async () => { if (locOn) { setLocationEnabled(false); setLocOn(false); triggerToast('الموقع اتقفل'); } else { setLocationEnabled(true); setLocOn(true); const ok = await askLocation(); triggerToast(ok ? 'الموقع اتفعل' : 'اسمح بالموقع من إعدادات المتصفح'); } };
   const [alertsOn, setAlertsOn] = useState(() => { try { return localStorage.getItem('tareqna_alerts_off') !== '1'; } catch { return true; } });
   const toggleAlerts = () => { const n = !alertsOn; setAlertsOn(n); try { n ? localStorage.removeItem('tareqna_alerts_off') : localStorage.setItem('tareqna_alerts_off', '1'); } catch {} triggerToast(n ? 'الإشعارات شغالة' : 'الإشعارات واقفة على الجهاز ده'); };
   const ecKey = `tareqna_ec_${user?.uid}`;
@@ -363,6 +366,9 @@ const ProfileScreen = ({
             <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
               onClick={toggleAreaAlerts} checked={areaOn}
               trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={MapPin} tint="bg-emerald-500/10 text-emerald-500" title="الموقع" subtitle="لتحديد مكانك والرحلات القريبة"
+              onClick={toggleLoc} checked={locOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${locOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: locOn ? 22 : 2 }} /></span>} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
           </MenuSection>
 

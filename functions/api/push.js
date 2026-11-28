@@ -103,7 +103,7 @@ export async function onRequestPost({ request, env }) {
     const sub = fv(toDoc?.pushSub);
     if (!sub) return json({ ok: true, skipped: 'no_sub' });
     const [title, bodyText] = TEXT[kind](myName);
-    const st = await sendOne(sub, { title, body: bodyText, tag: kind + ':' + chatId, kind }, env);
+    const st = await sendOne(sub, { title, body: bodyText, tag: kind + ':' + chatId, kind, chatId }, env);
     return json({ ok: st === 201 || st === 200, status: st });
   }
 

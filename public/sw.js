@@ -1,5 +1,5 @@
 // service worker بسيط: بيخلي التطبيق يتثبت ويفتح بسرعة، ومابيخزنش بيانات Firebase.
-const CACHE = 'tareqna-v5';
+const CACHE = 'tareqna-v6';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -20,11 +20,16 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(cs => (cs[0] ? cs[0].focus() : self.clients.openWindow('/'))));
+  const d = e.notification.data || {};
+  const q = '/?n=' + encodeURIComponent(d.kind || '') + '&c=' + encodeURIComponent(d.chatId || '');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    if (cs[0]) { cs[0].postMessage({ type: 'push-open', kind: d.kind || '', chatId: d.chatId || '' }); return cs[0].focus(); }
+    return self.clients.openWindow(q);
+  }));
 });
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
   const title = d.title || 'طريقنا';
-  e.waitUntil(self.registration.showNotification(title, { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', dir: 'rtl', lang: 'ar', tag: d.tag || undefined, renotify: !!d.tag, data: { kind: d.kind || '' } }));
+  e.waitUntil(self.registration.showNotification(title, { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', dir: 'rtl', lang: 'ar', tag: d.tag || undefined, renotify: !!d.tag, data: { kind: d.kind || '', chatId: d.chatId || '' } }));
 });
