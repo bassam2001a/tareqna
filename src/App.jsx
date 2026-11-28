@@ -166,7 +166,7 @@ export default function App() {
   const [newTrip, setNewTrip] = useState({ 
     type: 'offer', category: 'travel', from: '', fromDetails: '', to: '', toDetails: '', 
     routeAreas: [], date: '', time: '', seats: 1, cost: '', notes: '', 
-    allowPhoneContact: true, contactMethod: 'both', 
+    allowPhoneContact: false, contactMethod: 'chat', recurring: false, recurDays: [], 
     preferences: { ac: false, noSmoking: false, luggage: false, families: false, femalesOnly: false }
   });
 
@@ -514,7 +514,7 @@ export default function App() {
     setIsSubmitting(true);
     try {
       const typeToSave = newTrip.category === 'parcel' ? 'delivery' : newTrip.type;
-      const allowContact = newTrip.contactMethod !== 'chat';
+      const allowContact = false;
       const tripData = {
         ...newTrip, 
         allowPhoneContact: allowContact,
@@ -536,7 +536,21 @@ export default function App() {
         price: newTrip.cost 
       };
       
-      const docRef = await addDoc(collection(db, APP_COLLECTION_NAME), tripData);
+      const baseDates = [newTrip.date];
+      if (newTrip.recurring && newTrip.type === 'offer' && newTrip.recurDays.length && newTrip.date) {
+        const start = new Date(newTrip.date + 'T12:00:00');
+        for (let i = 1; i < 14; i++) {
+          const d = new Date(start); d.setDate(start.getDate() + i);
+          if (newTrip.recurDays.includes(d.getDay())) {
+            baseDates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+          }
+        }
+      }
+      let docRef = null;
+      for (const dt of baseDates) {
+        const r = await addDoc(collection(db, APP_COLLECTION_NAME), { ...tripData, date: dt, recurring: !!newTrip.recurring });
+        if (!docRef) docRef = r;
+      }
 
       try {
         const alertsQuery = query(
@@ -577,7 +591,7 @@ export default function App() {
       setNewTrip({ 
         type: 'offer', category: 'travel', from: '', fromDetails: '', to: '', toDetails: '', 
         routeAreas: [], date: '', time: '', seats: 1, cost: '', notes: '', 
-        allowPhoneContact: true, contactMethod: 'both', 
+        allowPhoneContact: false, contactMethod: 'chat', recurring: false, recurDays: [], 
         preferences: { ac: false, noSmoking: false, luggage: false, families: false, femalesOnly: false } 
       });
     } catch (error) { triggerToast('حدث خطأ.'); } finally { setIsSubmitting(false); }
@@ -1355,37 +1369,23 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1 px-1">
-                    <Phone size={13} className="text-indigo-500"/> طريقة التواصل على الكارت
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[
-                      { id: 'both', label: 'فون + واتساب 📞💬' },
-                      { id: 'whatsapp', label: 'واتساب فقط 💬' },
-                      { id: 'phone', label: 'مكالمات فقط 📞' },
-                      { id: 'chat', label: 'شات التطبيق فقط 🔒' }
-                    ].map(opt => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setNewTrip({ ...newTrip, contactMethod: opt.id, allowPhoneContact: opt.id !== 'chat' })}
-                        className={`p-2 rounded-xl border text-xs font-black transition-all ${
-                          newTrip.contactMethod === opt.id 
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                  {newTrip.contactMethod !== 'chat' && !userData?.phone && (
-                    <p className="text-xs font-bold text-amber-500 px-1">
-                      ⚠️ لم تقم بإضافة رقم هاتفك في (حسابي) بعد! أضفه ليظهر للمستخدمين.
-                    </p>
-                  )}
+                                <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-800 p-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  🔒 التواصل داخل التطبيق فقط، ولا يظهر رقم هاتفك لأي حد.
                 </div>
+                {newTrip.type === 'offer' && newTrip.category === 'travel' && (
+                  <div className="space-y-2 pt-1">
+                    <button type="button" onClick={() => setNewTrip({ ...newTrip, recurring: !newTrip.recurring })} className={`w-full p-2.5 rounded-xl border text-xs font-black flex items-center justify-between transition-all ${newTrip.recurring ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}>
+                      <span>رحلة متكررة (أسبوعين قدام)</span><span>{newTrip.recurring ? 'مفعّلة' : 'غير مفعّلة'}</span>
+                    </button>
+                    {newTrip.recurring && (
+                      <div className="grid grid-cols-7 gap-1">
+                        {[['ح',0],['ن',1],['ث',2],['ر',3],['خ',4],['ج',5],['س',6]].map(([l,d]) => (
+                          <button key={d} type="button" onClick={() => setNewTrip({ ...newTrip, recurDays: newTrip.recurDays.includes(d) ? newTrip.recurDays.filter(x => x !== d) : [...newTrip.recurDays, d] })} className={`py-2 rounded-lg text-xs font-black border ${newTrip.recurDays.includes(d) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>{l}</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
                   <button
