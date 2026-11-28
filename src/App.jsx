@@ -1601,29 +1601,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-black text-slate-400 px-1">صفتك في التطبيق:</label>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[
-                        { id: 'driver', label: 'سائق سيارة ' },
-                        { id: 'passenger', label: 'راكب ' },
-                        { id: 'delivery', label: 'دليفري ' }
-                      ].map(r => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => setAuthForm({ ...authForm, accountRole: r.id })}
-                          className={`py-2.5 px-1 rounded-xl text-xs font-black border transition-all ${
-                            authForm.accountRole === r.id 
-                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
-                              : `${bgInput}`
-                          }`}
-                        >
-                          {r.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </>
               )}
               <input type="text" required placeholder="رقم الموبايل أو الإيميل" value={authForm.identifier || ''} onChange={e => setAuthForm({...authForm, identifier: e.target.value})} className={`w-full border rounded-xl py-3 px-4 outline-none font-bold text-sm text-left ${bgInput}`} dir="ltr" />

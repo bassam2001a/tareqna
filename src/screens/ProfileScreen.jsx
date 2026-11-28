@@ -11,8 +11,8 @@ import TripCard from '../components/TripCard';
 
 const BONUS_MILESTONES = [
   { id: 'كابتن مبادر ', title: 'كابتن مبادر ', target: 3, desc: 'أكمل 3 رحلات ناجحة عبر التطبيق للحصول على شارة المبادرة وزيادة ثقة الأعضاء بك.', color: 'bg-emerald-700' },
-  { id: 'كابتن نشيط ', title: 'كابتن نشيط ', target: 10, desc: 'أكمل 10 رحلات لتثبت التزامك ونشاطك المستمر في مجتمع طريقنا.', color: 'bg-indigo-600' },
-  { id: 'كابتن خبير ', title: 'كابتن خبير ', target: 25, desc: 'أكمل 25 رحلة لتنضم لنخبة الكباتن والأعضاء الأكثر خبرة وموثوقية.', color: 'bg-indigo-800' },
+  { id: 'كابتن نشيط ', title: 'كابتن نشيط ', target: 10, desc: 'أكمل 10 رحلات لتثبت التزامك ونشاطك المستمر في مجتمع طريقنا.', color: 'bg-emerald-600' },
+  { id: 'كابتن خبير ', title: 'كابتن خبير ', target: 25, desc: 'أكمل 25 رحلة لتنضم لنخبة الكباتن والأعضاء الأكثر خبرة وموثوقية.', color: 'bg-emerald-800' },
   { id: 'كابتن ذهبي ', title: 'كابتن ذهبي ', target: 50, desc: 'أكمل 50 رحلة واحصل على الشارة الماسية ومزايا الظهور المميز.', color: 'bg-amber-700' },
   { id: 'سفير طريقنا ', title: 'سفير طريقنا ', target: 100, desc: 'أكمل 100 رحلة لتصبح سفيراً رسمياً لتطبيق طريقنا في محافظتك.', color: 'bg-slate-800' }
 ];
@@ -91,13 +91,13 @@ const ProfileScreen = ({
   const bgCard = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const textPrimary = isDarkMode ? 'text-white' : 'text-slate-900';
   const textSecondary = isDarkMode ? 'text-slate-400' : 'text-slate-500';
-  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white focus:border-indigo-500' : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-indigo-500';
+  const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white focus:border-emerald-500' : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-emerald-500';
 
   if (isGuest || !user) {
     return (
       <div className="flex-1 w-full max-w-2xl mx-auto px-4 py-12 flex flex-col items-center justify-center text-center">
         <div className={`p-8 rounded-3xl border shadow-xl w-full max-w-md ${bgCard}`}>
-          <div className="w-16 h-16 rounded-2xl bg-indigo-600/10 text-indigo-500 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-600/10 text-emerald-500 flex items-center justify-center mx-auto mb-4">
             <Lock size={32} />
           </div>
           <h2 className={`text-xl font-black mb-2 ${textPrimary}`}>أنت تتصفح كزائر</h2>
@@ -106,7 +106,7 @@ const ProfileScreen = ({
           </p>
           <button
             onClick={forceSignUpScreen}
-            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
+            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
           >
             تسجيل الدخول / إنشاء حساب 
           </button>
@@ -156,9 +156,9 @@ const ProfileScreen = ({
         name: settingsForm.name.trim(),
         phone: settingsForm.phone.trim(),
         gender: settingsForm.gender,
-        accountRole: settingsForm.accountRole,
-        carModel: settingsForm.accountRole === 'driver' ? settingsForm.carModel.trim() : '',
-        carColor: settingsForm.accountRole === 'driver' ? settingsForm.carColor.trim() : ''
+        accountRole: userData?.accountRole || 'passenger',
+        carModel: settingsForm.carModel.trim(),
+        carColor: settingsForm.carColor.trim()
       };
 
       await updateDoc(doc(db, USERS_COLLECTION, user.uid), updates);
@@ -219,6 +219,25 @@ const ProfileScreen = ({
   const hasReadyBonus = BONUS_MILESTONES.some(m => completedCount >= m.target && !claimedBadges.includes(m.id));
   const verifyState = userData?.isVerified ? 'verified' : userData?.verificationStatus === 'pending' ? 'pending' : 'none';
 
+  const hasCar = Boolean((userData?.carModel || '').trim());
+  const isDriverMode = userData?.accountRole === 'driver';
+  const checklist = [
+    { label: 'بيانات العربية', sub: hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك', done: hasCar, onClick: hasCar ? undefined : () => setActiveModal('settings') },
+    { label: 'توثيق الهوية والرخصة', sub: verifyState === 'verified' ? 'تم التوثيق' : verifyState === 'pending' ? 'قيد المراجعة' : 'ارفع بطاقتك ورخصتك للمراجعة', done: verifyState === 'verified', pending: verifyState === 'pending', onClick: verifyState === 'none' ? () => setShowVerifyModal(true) : undefined },
+  ];
+  const switchMode = async (mode) => {
+    if (mode === 'driver' && !(hasCar && verifyState === 'verified')) {
+      triggerToast(!hasCar ? 'ضيف بيانات عربيتك الأول' : 'لازم التوثيق يتراجع الأول عشان تفتح وضع السواق');
+      return;
+    }
+    if ((mode === 'driver') === isDriverMode) return;
+    try {
+      await updateDoc(doc(db, USERS_COLLECTION, user.uid), { accountRole: mode });
+      setUserData && setUserData(prev => ({ ...(prev || {}), accountRole: mode }));
+      triggerToast(mode === 'driver' ? 'وضع السواق شغال' : 'رجعت لوضع الراكب');
+    } catch (e) { triggerToast('حصل خطأ، حاول تاني'); }
+  };
+
   return (
     <div className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 pb-28 animate-fade-in-up">
       
@@ -226,19 +245,51 @@ const ProfileScreen = ({
         
         {/* العمود الأيمن: كارت الهوية + بطاقة تقدم البونص السريعة + لوحة الأدمن (متوازن تماماً على اللابتوب) */}
         <div className="lg:col-span-5 space-y-3.5">
+
+          {/* مفتاح راكب / سواق + قائمة التوثيق */}
+          <div className={`p-4 rounded-2xl border ${bgCard}`}>
+            <div className={`grid grid-cols-2 p-1 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+              {[{ id: 'passenger', label: 'راكب' }, { id: 'driver', label: 'سواق' }].map(m => (
+                <button key={m.id} type="button" onClick={() => switchMode(m.id)}
+                  className={`h-11 rounded-xl text-sm font-black transition-all ${(isDriverMode ? 'driver' : 'passenger') === m.id ? 'bg-emerald-600 text-white shadow' : textSecondary}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
+              {isDriverMode ? 'وضع السواق شغال: تقدر تنشر رحلات وتستقبل طلبات.' : 'حساب واحد للكل. افتح وضع السواق بعد بيانات العربية والتوثيق.'}
+            </p>
+            {!isDriverMode && (
+              <div className="mt-3 space-y-2">
+                {checklist.map(c => (
+                  <button key={c.label} type="button" onClick={c.onClick} disabled={!c.onClick}
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-right ${c.done ? 'border-emerald-200 bg-emerald-50/60' : isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${c.done ? 'bg-emerald-600 text-white' : c.pending ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                      {c.done ? <Check size={14} /> : c.pending ? <Clock size={14} /> : <Lock size={13} />}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className={`block text-sm font-black ${textPrimary}`}>{c.label}</span>
+                      <span className={`block text-xs font-bold ${textSecondary}`}>{c.sub}</span>
+                    </span>
+                    {c.onClick && <ChevronLeft size={16} className="text-slate-400" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className={`p-5 sm:p-6 rounded-3xl border shadow-sm relative overflow-hidden ${bgCard}`}>
-            <div className="absolute top-0 left-0 right-0 h-24 bg-indigo-600 opacity-90"></div>
+            <div className="absolute top-0 left-0 right-0 h-24 bg-emerald-600 opacity-90"></div>
             
             <div className="relative z-10 flex flex-col items-center text-center mt-6">
               <div className="relative group">
                 {userData?.photoURL ? (
                   <img src={userData.photoURL} className="w-24 h-24 rounded-3xl object-cover border-4 border-white dark:border-slate-900 shadow-lg" alt="Profile" />
                 ) : (
-                  <div className="w-24 h-24 rounded-3xl bg-indigo-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-3xl border-4 border-white dark:border-slate-900 shadow-lg">
+                  <div className="w-24 h-24 rounded-3xl bg-emerald-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-3xl border-4 border-white dark:border-slate-900 shadow-lg">
                     {(userData?.name || 'م').charAt(0)}
                   </div>
                 )}
-                <label aria-label="تغيير الصورة الشخصية" className="absolute -bottom-1 -right-1 w-10 h-10 flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md cursor-pointer transition-transform active:scale-90">
+                <label aria-label="تغيير الصورة الشخصية" className="absolute -bottom-1 -right-1 w-10 h-10 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md cursor-pointer transition-transform active:scale-90">
                   {isUploadingPhoto ? <Clock size={16} className="animate-spin" /> : <Camera size={16} />}
                   <input type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} disabled={isUploadingPhoto} />
                 </label>
@@ -279,7 +330,7 @@ const ProfileScreen = ({
                   <span className={`text-xs font-bold block mt-0.5 ${textSecondary}`}>رحلة مكتملة</span>
                 </div>
                 <div className="text-center">
-                  <span className="font-black text-base text-indigo-500 block">{reviewsList.length}</span>
+                  <span className="font-black text-base text-emerald-500 block">{reviewsList.length}</span>
                   <span className={`text-xs font-bold block mt-0.5 ${textSecondary}`}>آراء العملاء</span>
                 </div>
               </div>
@@ -332,24 +383,24 @@ const ProfileScreen = ({
 
           <MenuSection title="حسابي" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow
-              isDarkMode={isDarkMode} icon={Settings} tint="bg-indigo-500/10 text-indigo-500"
+              isDarkMode={isDarkMode} icon={Settings} tint="bg-emerald-500/10 text-emerald-500"
               title="إعدادات الحساب" subtitle="الاسم، الهاتف، نوع الحساب، السيارة"
               onClick={() => setActiveModal('settings')}
             />
             <MenuRow
-              divider isDarkMode={isDarkMode} icon={Eye} tint="bg-indigo-500/10 text-indigo-500"
+              divider isDarkMode={isDarkMode} icon={Eye} tint="bg-emerald-500/10 text-emerald-500"
               title="صفحتي العامة" subtitle="شاهد بروفايلك وآراء الأعضاء كما يراها الآخرون"
               onClick={() => onOpenPublicProfile && onOpenPublicProfile(user.uid)}
             />
             <MenuRow
               divider isDarkMode={isDarkMode} icon={ShieldCheck}
-              tint={verifyState === 'verified' ? 'bg-emerald-500 text-white' : verifyState === 'pending' ? 'bg-amber-600 text-white' : 'bg-indigo-500/10 text-indigo-500'}
+              tint={verifyState === 'verified' ? 'bg-emerald-500 text-white' : verifyState === 'pending' ? 'bg-amber-600 text-white' : 'bg-emerald-500/10 text-emerald-500'}
               title={verifyState === 'verified' ? 'حسابك موثق' : verifyState === 'pending' ? 'طلب التوثيق قيد المراجعة' : 'وثّق حسابك'}
               subtitle={verifyState === 'verified' ? 'تظهر علامة الأمان لجميع الأعضاء' : verifyState === 'pending' ? 'تتم مراجعة مستنداتك من قِبل الإدارة' : 'ارفع بطاقتك الشخصية لزيادة الثقة والأمان'}
               onClick={verifyState === 'none' ? () => setShowVerifyModal(true) : undefined}
               trailing={
                 verifyState === 'none'
-                  ? <span className="px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-black shrink-0">وثّق الآن</span>
+                  ? <span className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-black shrink-0">وثّق الآن</span>
                   : verifyState === 'pending'
                   ? <span className="px-3 py-1.5 rounded-full text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">قيد المراجعة</span>
                   : <CheckCircle2 size={22} className="text-emerald-500 shrink-0" />
@@ -374,17 +425,17 @@ const ProfileScreen = ({
           <MenuSection title="التطبيق" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow
               isDarkMode={isDarkMode} icon={isDarkMode ? Moon : Sun}
-              tint={isDarkMode ? 'bg-indigo-500/15 text-indigo-400' : 'bg-amber-500/15 text-amber-500'}
+              tint={isDarkMode ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-500'}
               title="المظهر الليلي" subtitle={isDarkMode ? 'مفعّل' : 'غير مفعّل'}
               onClick={toggleTheme} checked={isDarkMode}
               trailing={
-                <span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${isDarkMode ? 'bg-indigo-600' : 'bg-slate-300'}`}>
+                <span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${isDarkMode ? 'bg-emerald-600' : 'bg-slate-300'}`}>
                   <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: isDarkMode ? 22 : 2 }} />
                 </span>
               }
             />
             <MenuRow
-              divider isDarkMode={isDarkMode} icon={Info} tint="bg-indigo-500/10 text-indigo-500"
+              divider isDarkMode={isDarkMode} icon={Info} tint="bg-emerald-500/10 text-emerald-500"
               title="عن طريقنا" subtitle="الفكرة، الأمان، والمساعد بيسو"
               onClick={() => setActiveModal('about')}
             />
@@ -408,7 +459,7 @@ const ProfileScreen = ({
           <div onClick={e => e.stopPropagation()} className={`${bgCard} w-full sm:max-w-lg max-h-[88dvh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border dark:border-slate-800 animate-fade-in-up`}>
             <div className="p-4 border-b dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/60">
               <h3 className={`font-black text-base flex items-center gap-2 ${textPrimary}`}>
-                <Settings size={19} className="text-indigo-500" /> إعدادات الحساب والبيانات الشخصية
+                <Settings size={19} className="text-emerald-500" /> إعدادات الحساب والبيانات الشخصية
               </h3>
               <button onClick={() => setActiveModal(null)} aria-label="إغلاق" className="p-2.5.5 rounded-full bg-slate-200 dark:bg-slate-700"><X size={18}/></button>
             </div>
@@ -451,7 +502,7 @@ const ProfileScreen = ({
                       onClick={() => setSettingsForm({ ...settingsForm, gender: g.id })}
                       className={`py-3.5 rounded-xl text-sm font-black border transition-all flex items-center justify-center gap-1.5 ${
                         settingsForm.gender === g.id 
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' 
                           : `${bgInput}`
                       }`}
                     >
@@ -462,35 +513,10 @@ const ProfileScreen = ({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-black text-slate-400">نوع الخدمة / صفتك في التطبيق:</label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {[
-                    { id: 'driver', label: 'كابتن (لدي سيارة) ' },
-                    { id: 'passenger', label: 'راكب ' },
-                    { id: 'delivery', label: 'مندوب توصيل ' }
-                  ].map(r => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => setSettingsForm({ ...settingsForm, accountRole: r.id })}
-                      className={`py-3 px-2 rounded-xl text-xs font-black border transition-all flex items-center justify-center gap-1 ${
-                        settingsForm.accountRole === r.id 
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' 
-                          : `${bgInput}`
-                      }`}
-                    >
-                      {settingsForm.accountRole === r.id && <Check size={13} />}
-                      <span>{r.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {settingsForm.accountRole === 'driver' && (
-                <div className="p-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 space-y-3 animate-fade-in-up">
-                  <span className="text-xs font-black text-indigo-500 flex items-center gap-1.5">
-                    <Car size={15}/> بيانات سيارتك (تظهر للركاب في كارت الرحلة والبروفايل):
+              {(
+                <div className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-3 animate-fade-in-up">
+                  <span className="text-xs font-black text-emerald-500 flex items-center gap-1.5">
+                    <Car size={15}/> عربيتي (لازم لتفعيل وضع السواق، وتظهر للركاب في كارت الرحلة):
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
                     <input
@@ -513,14 +539,14 @@ const ProfileScreen = ({
 
               <div className="pt-2 border-t dark:border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  {isDarkMode ? <Moon size={18} className="text-indigo-400" /> : <Sun size={18} className="text-amber-500" />}
+                  {isDarkMode ? <Moon size={18} className="text-emerald-400" /> : <Sun size={18} className="text-amber-500" />}
                   <span className={`text-xs font-black ${textPrimary}`}>المظهر الليلي (Dark Mode)</span>
                 </div>
                 <button
                   type="button"
                   onClick={toggleTheme}
                   className={`px-4 py-2 rounded-xl text-xs font-black border transition-all ${
-                    isDarkMode ? 'bg-slate-800 border-slate-700 text-indigo-400' : 'bg-slate-100 border-slate-200 text-slate-700'
+                    isDarkMode ? 'bg-slate-800 border-slate-700 text-emerald-400' : 'bg-slate-100 border-slate-200 text-slate-700'
                   }`}
                 >
                   {isDarkMode ? 'مفعّل ' : 'الوضع النهاري '}
@@ -530,7 +556,7 @@ const ProfileScreen = ({
               <button
                 type="submit"
                 disabled={isSavingSettings}
-                className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
+                className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
               >
                 {isSavingSettings ? 'جاري الحفظ...' : 'حفظ التعديلات '}
               </button>
@@ -543,7 +569,7 @@ const ProfileScreen = ({
       {activeModal === 'bonus' && (
         <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1100] flex justify-center items-end sm:items-center p-0 sm:p-4" onClick={() => setActiveModal(null)}>
           <div onClick={e => e.stopPropagation()} className={`${bgCard} w-full sm:max-w-xl max-h-[88dvh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border dark:border-slate-800 animate-fade-in-up`}>
-            <div className="p-4 sm:p-5 bg-indigo-600 text-white flex justify-between items-center">
+            <div className="p-4 sm:p-5 bg-emerald-600 text-white flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-2xl backdrop-blur-sm">
                   <Award size={24} />
@@ -603,7 +629,7 @@ const ProfileScreen = ({
                               type="button"
                               disabled={claimingBadgeId === m.id}
                               onClick={() => handleClaimBonusBadge(m)}
-                              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md flex items-center gap-1.5 active:scale-95 transition-transform"
+                              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md flex items-center gap-1.5 active:scale-95 transition-transform"
                             >
                               <Gift size={14} />
                               <span>مطالبة الإدارة </span>
@@ -635,22 +661,22 @@ const ProfileScreen = ({
       {activeModal === 'about' && (
         <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1100] flex justify-center items-end sm:items-center p-0 sm:p-4" onClick={() => setActiveModal(null)}>
           <div onClick={e => e.stopPropagation()} className={`${bgCard} w-full sm:max-w-2xl max-h-[88dvh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border dark:border-slate-800 animate-fade-in-up`}>
-            <div className="p-5 bg-indigo-600 text-white flex justify-between items-center">
+            <div className="p-5 bg-emerald-600 text-white flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-2xl backdrop-blur-sm">
                   <Car size={24} />
                 </div>
                 <div>
                   <h3 className="font-black text-lg">عن تطبيق "طريقنا" 🇪🇬</h3>
-                  <p className="text-xs font-bold text-indigo-100">منصتك الذكية لمشاركة المشاوير، توصيل الأمانات، ودليل مواقف مصر</p>
+                  <p className="text-xs font-bold text-emerald-100">منصتك الذكية لمشاركة المشاوير، توصيل الأمانات، ودليل مواقف مصر</p>
                 </div>
               </div>
               <button onClick={() => setActiveModal(null)} aria-label="إغلاق" className="p-2.5.5 rounded-full bg-white/20 hover:bg-rose-500"><X size={18}/></button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4 text-right [&::-webkit-scrollbar]:hidden">
-              <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-indigo-50/60 border-indigo-100'}`}>
-                <h4 className="font-black text-sm text-indigo-600 dark:text-indigo-400 mb-1.5 flex items-center gap-1.5">
+              <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-emerald-50/60 border-emerald-100'}`}>
+                <h4 className="font-black text-sm text-emerald-600 dark:text-emerald-400 mb-1.5 flex items-center gap-1.5">
                   <HeartHandshake size={18}/> ما هي فكرة "طريقنا"؟
                 </h4>
                 <p className={`text-xs font-bold leading-relaxed ${textPrimary}`}>
@@ -678,7 +704,7 @@ const ProfileScreen = ({
                 </div>
 
                 <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-800/40 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                  <h5 className="font-black text-xs text-indigo-500 flex items-center gap-1.5 mb-1">
+                  <h5 className="font-black text-xs text-emerald-500 flex items-center gap-1.5 mb-1">
                     <Bot size={16}/> 3. مواقف مصر والمساعد الذكي "بيسو"
                   </h5>
                   <p className={`text-xs font-bold leading-relaxed ${textSecondary}`}>
