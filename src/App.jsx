@@ -186,19 +186,19 @@ export default function App() {
 
     if (userData.isBanned || (userData.fullBanUntil && Number(userData.fullBanUntil) > now)) {
       const rem = getRemainingBanText(userData.fullBanUntil) || 'من قِبل الإدارة';
-      triggerToast(`⛔ حسابك موقوف حالياً عن اتخاذ أي إجراء (${rem})`);
+      triggerToast(` حسابك موقوف حالياً عن اتخاذ أي إجراء (${rem})`);
       return true;
     }
 
     if (actionType === 'trip' && userData.tripBanUntil && Number(userData.tripBanUntil) > now) {
       const rem = getRemainingBanText(userData.tripBanUntil);
-      triggerToast(`🚫 تم تقييد حسابك من نشر رحلات جديدة (${rem})`);
+      triggerToast(` تم تقييد حسابك من نشر رحلات جديدة (${rem})`);
       return true;
     }
 
     if (actionType === 'chat' && userData.chatBanUntil && Number(userData.chatBanUntil) > now) {
       const rem = getRemainingBanText(userData.chatBanUntil);
-      triggerToast(`🚫 تم تقييد حسابك من التواصل مع العملاء (${rem})`);
+      triggerToast(` تم تقييد حسابك من التواصل مع العملاء (${rem})`);
       return true;
     }
 
@@ -388,7 +388,7 @@ export default function App() {
     }
 
     setShowAreaModal(false);
-    triggerToast(cleanAreas.length > 0 ? `تم تحديد منطقتك: ${joinedAreas} 📍` : 'تم عرض جميع المناطق 🌍');
+    triggerToast(cleanAreas.length > 0 ? `تم تحديد منطقتك: ${joinedAreas} ` : 'تم عرض جميع المناطق ');
     if (user && !isGuest) {
       try { 
         await updateDoc(doc(db, USERS_COLLECTION, user.uid), { 
@@ -569,7 +569,7 @@ export default function App() {
                  const notifRef = doc(collection(db, 'notifications'));
                  batch.set(notifRef, {
                     userId: alertData.userId,
-                    title: 'رحلة جديدة متاحة! 🚗',
+                    title: 'رحلة جديدة متاحة! ',
                     body: `تم إضافة رحلة من ${newTrip.from} إلى ${newTrip.to} تناسب بحثك.`,
                     tripId: docRef.id,
                     read: false,
@@ -614,7 +614,7 @@ export default function App() {
       
       const safeFrom = trip.from ? String(trip.from) : 'مكان غير محدد';
       const safeTo = trip.to ? String(trip.to) : 'مكان غير محدد';
-      const tripRouteName = `${safeFrom} ➔ ${safeTo}`;
+      const tripRouteName = `${safeFrom} ${safeTo}`;
       
       const safeTripType = trip.type ? String(trip.type) : 'offer';
       const safeUserName = trip.userName ? String(trip.userName) : 'مستخدم';
@@ -700,7 +700,7 @@ export default function App() {
         otherPersonName: `${targetUser.name || 'مستخدم'} (دعم فني)`, 
         otherPersonPhoto: targetUser.photoURL || null, 
         otherPersonVerified: targetUser.isVerified || false, 
-        tripInfo: 'محادثة الإدارة الرسمية 🛡️', 
+        tripInfo: 'محادثة الإدارة الرسمية ', 
         requestStatus: 'none' 
       };
 
@@ -715,7 +715,7 @@ export default function App() {
         otherPersonName: 'الإدارة (الدعم الفني)', 
         otherPersonPhoto: appSettings?.logo || null, 
         otherPersonVerified: true, 
-        tripInfo: 'الدعم الفني / الإدارة 🛡️', 
+        tripInfo: 'الدعم الفني / الإدارة ', 
         requestStatus: 'none' 
       };
 
@@ -755,7 +755,7 @@ export default function App() {
           c => c.requestStatus === 'pending' && c.requestSenderId === user.uid && c.chatId !== chatId
         );
         if (myPendingRequests.length >= 3) {
-          triggerToast('⚠️ لديك 3 طلبات انضمام معلقة بالفعل! انتظر الرد أو ألغِ أحدها أولاً.');
+          triggerToast(' لديك 3 طلبات انضمام معلقة بالفعل! انتظر الرد أو ألغِ أحدها أولاً.');
           return;
         }
       }
@@ -767,11 +767,11 @@ export default function App() {
           const tData = tripSnap.data();
           const currentSeats = Number(tData.seats) || 0;
           if (tData.status === 'full' || currentSeats <= 0) {
-            triggerToast('⚠️ عذراً، اكتمل عدد المقاعد المتاحة في هذه الرحلة!');
+            triggerToast(' عذراً، اكتمل عدد المقاعد المتاحة في هذه الرحلة!');
             return;
           }
           if (currentSeats < requestedSeatsCount) {
-            triggerToast(`⚠️ عذراً، المتبقي في هذه الرحلة (${currentSeats}) مقعد فقط!`);
+            triggerToast(` عذراً، المتبقي في هذه الرحلة (${currentSeats}) مقعد فقط!`);
             return;
           }
         }
@@ -781,14 +781,14 @@ export default function App() {
         newStatus = 'pending'; 
         const seatsLabel = requestedSeatsCount > 1 ? `(${requestedSeatsCount} مقاعد)` : '(مقعد واحد)';
         const priceOfferLabel = (proposedPriceVal && proposedPriceVal !== originalPriceVal) 
-          ? ` بسعر مقترح (${proposedPriceVal} ج للمقعد بدلاً من ${originalPriceVal} ج) 🤝` 
+          ? ` بسعر مقترح (${proposedPriceVal} ج للمقعد بدلاً من ${originalPriceVal} ج) ` 
           : (originalPriceVal ? ` بالسعر المعروض (${originalPriceVal} ج)` : '');
 
-        systemText = `🙋‍♂️ طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
+        systemText = ` طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'cancel_request') { 
         newStatus = 'none'; 
-        systemText = `🔙 قام (${myFullName}) بإلغاء الطلب • الساعة ${formattedTime}`; 
+        systemText = ` قام (${myFullName}) بإلغاء الطلب • الساعة ${formattedTime}`; 
         
         if (chatInfo.requestStatus === 'accepted' && chatInfo.tripId && chatInfo.tripId !== 'system') {
           try {
@@ -818,7 +818,7 @@ export default function App() {
           ? ` (السعر المتفق عليه: ${finalPrice} ج للمقعد${requestedSeatsCount > 1 ? ` × ${requestedSeatsCount} مقاعد` : ''})` 
           : '';
 
-        systemText = `✅ وافق (${myFullName}) على طلب (${requesterName})${priceAgreementText}! • الساعة ${formattedTime} 🚗`; 
+        systemText = ` وافق (${myFullName}) على طلب (${requesterName})${priceAgreementText}! • الساعة ${formattedTime} `; 
         
         if (chatInfo.tripId && chatInfo.tripId !== 'system') {
           try {
@@ -849,27 +849,27 @@ export default function App() {
       } 
       else if (actionType === 'reject') { 
         newStatus = 'rejected'; 
-        systemText = `❌ اعتذر (${myFullName}) عن قبول الطلب • الساعة ${formattedTime}`; 
+        systemText = ` اعتذر (${myFullName}) عن قبول الطلب • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'block') { 
         newStatus = 'blocked'; 
-        systemText = 'تم حظر التعامل في هذا الشات 🚫'; 
+        systemText = 'تم حظر التعامل في هذا الشات '; 
       }
       else if (actionType === 'start_moving') { 
         newStatus = 'moving'; 
-        systemText = `🚙 تنبيه من (${myFullName}): الكابتن في الطريق • الساعة ${formattedTime}`; 
+        systemText = ` تنبيه من (${myFullName}): الكابتن في الطريق • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'arrive') { 
         newStatus = 'arrived'; 
-        systemText = `📍 تنبيه من (${myFullName}): الكابتن وصل نقطة الالتقاء • الساعة ${formattedTime}`; 
+        systemText = ` تنبيه من (${myFullName}): الكابتن وصل نقطة الالتقاء • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'start_trip') { 
         newStatus = 'in_progress_trip'; 
-        systemText = `🛣️ بدأت الرحلة مع (${myFullName}) • الساعة ${formattedTime}.. نتمنى لكم طريقاً آمناً`; 
+        systemText = ` بدأت الرحلة مع (${myFullName}) • الساعة ${formattedTime}.. نتمنى لكم طريقاً آمناً`; 
       } 
       else if (actionType === 'complete') {
         newStatus = 'completed'; 
-        systemText = `✅ تم إنهاء الرحلة بنجاح • الساعة ${formattedTime}`;
+        systemText = ` تم إنهاء الرحلة بنجاح • الساعة ${formattedTime}`;
         if (chatInfo.tripId && chatInfo.tripId !== 'system') { 
            try { 
              await updateDoc(doc(db, APP_COLLECTION_NAME, chatInfo.tripId), { status: 'completed' }); 
@@ -1063,7 +1063,7 @@ export default function App() {
                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-black text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2"
                >
                  <CheckCircle2 size={18}/>
-                 <span>{tempSelectedAreas.length > 0 ? `تأكيد الاختيار (${tempSelectedAreas.length})` : 'عرض جميع المناطق 🌍'}</span>
+                 <span>{tempSelectedAreas.length > 0 ? `تأكيد الاختيار (${tempSelectedAreas.length})` : 'عرض جميع المناطق '}</span>
                </button>
 
                <div className="flex items-center justify-center gap-2">
@@ -1225,12 +1225,12 @@ export default function App() {
             if (checkUserRestriction('trip')) return;
             setShowAddModal(true);
           }} 
-          className={`fixed bottom-[90px] right-4 sm:right-8 bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center z-50 hover:bg-indigo-700 transition-all duration-300 ${
+          className={`fixed bottom-[90px] right-4 sm:right-8 bg-emerald-600 text-white h-12 px-5 gap-1.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center z-50 hover:bg-emerald-700 transition-all duration-300 ${
             isScrolling ? 'translate-y-28 opacity-0 pointer-events-none scale-75' : 'translate-y-0 opacity-100 scale-100'
           }`}
           title="إضافة رحلة جديدة"
         >
-          <Plus size={28} />
+          <Plus size={20} /><span className="text-sm font-black">رحلة</span>
         </button>
       )}
 
@@ -1245,8 +1245,8 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'travel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'travel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}>🚗 سفر</button>
-                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'parcel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'parcel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}>📦 أمانات</button>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'travel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'travel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> سفر</button>
+                  <button type="button" onClick={() => setNewTrip({...newTrip, category: 'parcel'})} className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${newTrip.category === 'parcel' ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}> أمانات</button>
                 </div>
 
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
@@ -1262,7 +1262,7 @@ export default function App() {
               <form id="addTripForm" onSubmit={handleAddTrip} className="space-y-3">
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center px-1">
-                    <label className="text-xs font-black text-slate-500">📍 نقطة الانطلاق</label>
+                    <label className="text-xs font-black text-slate-500"> نقطة الانطلاق</label>
                     <button type="button" onClick={() => getMyCity((locationData) => setNewTrip({...newTrip, from: locationData.city, fromDetails: locationData.details}))} disabled={isLocating} className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded-lg">
                       {isLocating ? <Loader2 size={11} className="animate-spin"/> : <MapPin size={11}/>} تحديد تلقائي
                     </button>
@@ -1279,7 +1279,7 @@ export default function App() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-black text-slate-500 px-1">🏁 نقطة الوصول</label>
+                  <label className="text-xs font-black text-slate-500 px-1"> نقطة الوصول</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.to} onChange={e => setNewTrip({...newTrip, to: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>الوجهة / المحافظة *</option>
@@ -1370,7 +1370,7 @@ export default function App() {
                 </div>
 
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-800 p-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                  🔒 التواصل داخل التطبيق فقط، ولا يظهر رقم هاتفك لأي حد.
+                   التواصل داخل التطبيق فقط، ولا يظهر رقم هاتفك لأي حد.
                 </div>
                 {newTrip.type === 'offer' && newTrip.category === 'travel' && (
                   <div className="space-y-2 pt-1">
@@ -1397,7 +1397,7 @@ export default function App() {
                   >
                     <span className="flex items-center gap-1.5">
                       <Sparkles size={14} className="text-amber-500" />
-                      <span>تفضيلات الرحلة وملاحظات إضافية (بنات فقط 🌸 / تكييف)</span>
+                      <span>تفضيلات الرحلة وملاحظات إضافية (بنات فقط / تكييف)</span>
                       {selectedPrefsCount > 0 && (
                         <span className="bg-amber-500 text-slate-950 text-xs px-2 py-0.5 rounded-full">
                           {selectedPrefsCount} مفعل
@@ -1418,9 +1418,9 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">👩</span>
+                          <span className="text-lg"></span>
                           <div>
-                            <h4 className="text-xs font-black">رحلة سيدات (بنات فقط) 🌸</h4>
+                            <h4 className="text-xs font-black">رحلة سيدات (بنات فقط) </h4>
                             <p className="text-xs opacity-80 font-bold">يظهر الكارت باللون الوردي ومكتوب عليه "بنات فقط"</p>
                           </div>
                         </div>
@@ -1431,7 +1431,7 @@ export default function App() {
 
                       <div className="flex gap-1.5 flex-wrap">
                         {Object.keys(newTrip.preferences).filter(k => k !== 'femalesOnly').map(key => {
-                          const labels = { ac: 'تكييف ❄️', noSmoking: 'ممنوع التدخين 🚭', luggage: 'شنط سفر 🧳', families: 'عائلات 👨‍👩‍👧‍👦' };
+                          const labels = { ac: 'تكييف ', noSmoking: 'ممنوع التدخين ', luggage: 'شنط سفر ', families: 'عائلات ' };
                           return (
                             <label key={key} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer text-xs font-bold transition-colors ${newTrip.preferences[key] ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'}`}>
                               <input type="checkbox" className="hidden" checked={newTrip.preferences[key]} onChange={(e) => setNewTrip({...newTrip, preferences: {...newTrip.preferences, [key]: e.target.checked}})} />
@@ -1450,7 +1450,7 @@ export default function App() {
             </div>
             <div className="p-3.5 border-t bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
                <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-sm shadow-lg hover:bg-indigo-700 active:scale-95 flex justify-center items-center gap-2">
-                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'نشر الإعلان الآن 🚀'}
+                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'نشر الإعلان الآن '}
                </button>
             </div>
           </div>
@@ -1525,7 +1525,7 @@ export default function App() {
           <div className={`rounded-3xl shadow-sm border min-h-[500px] flex flex-col ${bgCard}`}>
             {!isGuest ? (
               <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-                <h2 className="font-black text-xl mb-4 p-2 text-slate-800 dark:text-white">رسائلي</h2>
+                <h2 className="font-black text-xl mb-4 p-2 text-slate-800 dark:text-white">رحلاتي وطلباتي</h2>
                 {myInbox.length === 0 ? (
                   <div className="text-center text-slate-500 mt-24"><MessageCircle size={48} className="mx-auto mb-4 opacity-50"/><h3 className="font-bold text-lg">لا توجد رسائل</h3></div>
                 ) : (
@@ -1543,7 +1543,7 @@ export default function App() {
                                  <img src={chat.otherPersonPhoto} className="w-12 h-12 rounded-full object-cover shrink-0" alt="avatar" /> 
                                ) : ( 
                                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl shrink-0 ${isSupport ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-500'}`}>
-                                   {isSupport ? '🛡️' : (chat?.otherPersonName || 'م').charAt(0)}
+                                   {isSupport ? '' : (chat?.otherPersonName || 'م').charAt(0)}
                                  </div> 
                                )}
                                <div className="flex-1 overflow-hidden">
@@ -1552,12 +1552,12 @@ export default function App() {
                                    {isSupport && <span className="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full">رسمي</span>}
                                    {reqStatus === 'pending' && (
                                      <span className="text-xs font-black bg-amber-600 text-white px-2 py-0.5 rounded-full">
-                                       {chat.requestSenderId === user.uid ? 'طلب مرسل ⏳' : `طلب من ${chat.requestSenderName?.split(' ')[0] || chat.otherPersonName?.split(' ')[0]} 🔔`}
+                                       {chat.requestSenderId === user.uid ? 'طلب مرسل ⏳' : `طلب من ${chat.requestSenderName?.split(' ')[0] || chat.otherPersonName?.split(' ')[0]} `}
                                      </span>
                                    )}
                                    {['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(reqStatus) && (
                                      <span className="text-xs font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full">
-                                       رحلة جارية 🚗
+                                       رحلة جارية 
                                      </span>
                                    )}
                                  </div>
@@ -1607,11 +1607,12 @@ export default function App() {
         isScrolling ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}>
         <div className="flex justify-around items-center h-[70px] w-full max-w-md md:max-w-3xl mx-auto px-2 pb-2">
-          <button onClick={() => setActiveTab('home')} className={`flex flex-col items-center justify-center gap-1 w-20 transition-colors ${activeTab === 'home' ? 'text-indigo-600 dark:text-indigo-400' : textSecondary}`}><Home size={22} /><span className="text-xs font-bold">الرئيسية</span></button>
-          <button onClick={() => setActiveTab('inbox')} className={`flex flex-col items-center justify-center gap-1 w-20 relative transition-colors ${activeTab === 'inbox' ? 'text-indigo-600 dark:text-indigo-400' : textSecondary}`}>
-            <div className="relative"><MessageCircle size={22} />{(myInbox || []).length > 0 && !isGuest && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white dark:border-slate-900"></span>}</div><span className="text-xs font-bold">الرسائل</span>
+          <button onClick={() => { setActiveTab('home'); setHomeCategory('travel'); setViewMode('list'); }} className={`flex flex-col items-center justify-center gap-1 w-20 relative transition-colors ${activeTab === 'home' && homeCategory !== 'stations' ? 'text-emerald-600 dark:text-emerald-400' : textSecondary}`}><Home size={22} /><span className="text-xs font-bold">الرئيسية</span></button>
+          <button onClick={() => { setActiveTab('home'); setHomeCategory('stations'); setViewMode('list'); }} className={`flex flex-col items-center justify-center gap-1 w-20 relative transition-colors ${activeTab === 'home' && homeCategory === 'stations' ? 'text-emerald-600 dark:text-emerald-400' : textSecondary}`}><Route size={22} /><span className="text-xs font-bold">الخطوط</span></button>
+          <button onClick={() => setActiveTab('inbox')} className={`flex flex-col items-center justify-center gap-1 w-20 relative transition-colors ${activeTab === 'inbox' ? 'text-emerald-600 dark:text-emerald-400' : textSecondary}`}>
+            <div className="relative"><Car size={22} />{(myInbox || []).length > 0 && !isGuest && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white dark:border-slate-900"></span>}</div><span className="text-xs font-bold">رحلاتي</span>
           </button>
-          <button onClick={() => setActiveTab('profile')} className={`flex flex-col items-center justify-center gap-1 w-20 transition-colors ${activeTab === 'profile' ? 'text-indigo-600 dark:text-indigo-400' : textSecondary}`}><User size={22} /><span className="text-xs font-bold">حسابي</span></button>
+          <button onClick={() => { setActiveTab('profile'); }} className={`flex flex-col items-center justify-center gap-1 w-20 relative transition-colors ${activeTab === 'profile' ? 'text-emerald-600 dark:text-emerald-400' : textSecondary}`}><User size={22} /><span className="text-xs font-bold">حسابي</span></button>
         </div>
       </nav>
 
@@ -1643,8 +1644,8 @@ export default function App() {
                     <label className="text-xs font-black text-slate-400 px-1">النوع:</label>
                     <div className="grid grid-cols-2 gap-2">
                       {[
-                        { id: 'male', label: 'ذكر 👨' },
-                        { id: 'female', label: 'أنثى 👩' }
+                        { id: 'male', label: 'ذكر ' },
+                        { id: 'female', label: 'أنثى ' }
                       ].map(g => (
                         <button
                           key={g.id}
@@ -1666,9 +1667,9 @@ export default function App() {
                     <label className="text-xs font-black text-slate-400 px-1">صفتك في التطبيق:</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[
-                        { id: 'driver', label: 'سائق سيارة 🚗' },
-                        { id: 'passenger', label: 'راكب 🙋‍♂️' },
-                        { id: 'delivery', label: 'دليفري 📦' }
+                        { id: 'driver', label: 'سائق سيارة ' },
+                        { id: 'passenger', label: 'راكب ' },
+                        { id: 'delivery', label: 'دليفري ' }
                       ].map(r => (
                         <button
                           key={r.id}
@@ -1695,7 +1696,7 @@ export default function App() {
             <div className="mt-5 text-center space-y-3">
               <button onClick={() => setIsLoginMode(!isLoginMode)} className="font-bold text-xs text-indigo-600 hover:underline">{isLoginMode ? 'ليس لديك حساب؟ أنشئ حساباً جديداً' : 'لديك حساب بالفعل؟ سجل دخولك'}</button>
               <div className={`flex items-center justify-center gap-2 text-xs ${textSecondary}`}><div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div> أو <div className="h-px w-8 bg-slate-200 dark:bg-slate-700"></div></div>
-              <button onClick={handleGuestLogin} className={`w-full py-2.5 rounded-xl text-xs font-bold border transition-all ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>تصفح التطبيق كزائر 👀</button>
+              <button onClick={handleGuestLogin} className={`w-full py-2.5 rounded-xl text-xs font-bold border transition-all ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>تصفح التطبيق كزائر </button>
             </div>
           </div>
         </div>

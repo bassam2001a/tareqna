@@ -110,7 +110,7 @@ const DataImportPanel = ({ triggerToast, isDarkMode, user }) => {
         await commit([...oldStale.links, ...oldStale.stations].map(d => b => b.delete(d.ref)));
         removed = oldStale.links.length + oldStale.stations.length;
       }
-      triggerToast(`تم ✅ ${data.stations.length} نقطة • ${links.length} رابط${mode === 'replace' ? ` • اتمسح ${removed} قديم` : ''}`);
+      triggerToast(`تم  ${data.stations.length} نقطة • ${links.length} رابط${mode === 'replace' ? ` • اتمسح ${removed} قديم` : ''}`);
       setData(null);
     } catch (e) { console.error(e); setMsg('وقف في النص (صلاحيات أو شبكة). الكتابة بنفس الـids فتقدر تعيد المحاولة، ومفيش قديم اتمسح قبل ما الجديد يتكتب كامل.'); triggerToast('فشل الاستيراد'); }
     setBusy(false);

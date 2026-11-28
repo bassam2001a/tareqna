@@ -74,7 +74,7 @@ const SquadTripCard = ({ trip, user, isAdmin, isDarkMode, setSelectedWeekendTrip
          <div className={`p-3 rounded-xl border flex flex-col gap-2 mb-4 ${isFull ? 'bg-rose-50 border-rose-100 dark:bg-rose-900/10 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/30'}`}>
             <div className="flex justify-between items-center border-b pb-2 border-emerald-200/50 dark:border-emerald-800/50">
               <span className={`text-xs font-black ${isFull ? 'text-rose-600' : 'text-emerald-600'}`}>
-                {isFull ? 'اكتمل العدد ⛔' : `متبقي ${availableSeats} مقاعد`}
+                {isFull ? 'اكتمل العدد ' : `متبقي ${availableSeats} مقاعد`}
               </span>
               <span className={`text-xs ${textSecondary}`}>{members.length} مشتركين</span>
             </div>

@@ -10,11 +10,11 @@ import { resizeAndConvertToBase64 } from '../utils/helpers';
 import TripCard from '../components/TripCard';
 
 const BONUS_MILESTONES = [
-  { id: 'كابتن مبادر 🌱', title: 'كابتن مبادر 🌱', target: 3, desc: 'أكمل 3 رحلات ناجحة عبر التطبيق للحصول على شارة المبادرة وزيادة ثقة الأعضاء بك.', color: 'bg-emerald-700' },
-  { id: 'كابتن نشيط ⭐', title: 'كابتن نشيط ⭐', target: 10, desc: 'أكمل 10 رحلات لتثبت التزامك ونشاطك المستمر في مجتمع طريقنا.', color: 'bg-indigo-600' },
-  { id: 'كابتن خبير 🏆', title: 'كابتن خبير 🏆', target: 25, desc: 'أكمل 25 رحلة لتنضم لنخبة الكباتن والأعضاء الأكثر خبرة وموثوقية.', color: 'bg-indigo-800' },
-  { id: 'كابتن ذهبي 💎', title: 'كابتن ذهبي 💎', target: 50, desc: 'أكمل 50 رحلة واحصل على الشارة الماسية ومزايا الظهور المميز.', color: 'bg-amber-700' },
-  { id: 'سفير طريقنا 👑', title: 'سفير طريقنا 👑', target: 100, desc: 'أكمل 100 رحلة لتصبح سفيراً رسمياً لتطبيق طريقنا في محافظتك.', color: 'bg-slate-800' }
+  { id: 'كابتن مبادر ', title: 'كابتن مبادر ', target: 3, desc: 'أكمل 3 رحلات ناجحة عبر التطبيق للحصول على شارة المبادرة وزيادة ثقة الأعضاء بك.', color: 'bg-emerald-700' },
+  { id: 'كابتن نشيط ', title: 'كابتن نشيط ', target: 10, desc: 'أكمل 10 رحلات لتثبت التزامك ونشاطك المستمر في مجتمع طريقنا.', color: 'bg-indigo-600' },
+  { id: 'كابتن خبير ', title: 'كابتن خبير ', target: 25, desc: 'أكمل 25 رحلة لتنضم لنخبة الكباتن والأعضاء الأكثر خبرة وموثوقية.', color: 'bg-indigo-800' },
+  { id: 'كابتن ذهبي ', title: 'كابتن ذهبي ', target: 50, desc: 'أكمل 50 رحلة واحصل على الشارة الماسية ومزايا الظهور المميز.', color: 'bg-amber-700' },
+  { id: 'سفير طريقنا ', title: 'سفير طريقنا ', target: 100, desc: 'أكمل 100 رحلة لتصبح سفيراً رسمياً لتطبيق طريقنا في محافظتك.', color: 'bg-slate-800' }
 ];
 
 const ROLE_LABELS = {
@@ -108,7 +108,7 @@ const ProfileScreen = ({
             onClick={forceSignUpScreen}
             className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
           >
-            تسجيل الدخول / إنشاء حساب 🚀
+            تسجيل الدخول / إنشاء حساب 
           </button>
         </div>
       </div>
@@ -139,7 +139,7 @@ const ProfileScreen = ({
         snap.forEach(d => batch.update(d.ref, { userPhoto: base64 }));
         await batch.commit();
       }
-      triggerToast('تم تحديث صورتك الشخصية بنجاح 📸');
+      triggerToast('تم تحديث صورتك الشخصية بنجاح ');
     } catch (err) {
       triggerToast('تعذر رفع الصورة');
     } finally {
@@ -180,7 +180,7 @@ const ProfileScreen = ({
 
       setUserData(prev => ({ ...prev, ...updates }));
       setActiveModal(null);
-      triggerToast('تم حفظ إعدادات الحساب بنجاح ✅');
+      triggerToast('تم حفظ إعدادات الحساب بنجاح ');
     } catch (err) {
       triggerToast('حدث خطأ أثناء حفظ الإعدادات');
     } finally {
@@ -200,7 +200,7 @@ const ProfileScreen = ({
       });
 
       const supportChatId = `support_${user.uid}`;
-      const claimMsg = `🎁 طلب مطالبة بونص: أكملت (${completedCount}) رحلة وأطالب بشارة (${milestone.title})!`;
+      const claimMsg = ` طلب مطالبة بونص: أكملت (${completedCount}) رحلة وأطالب بشارة (${milestone.title})!`;
       await addDoc(collection(db, `chats_${supportChatId}`), {
         text: claimMsg,
         senderId: user.uid,
@@ -208,7 +208,7 @@ const ProfileScreen = ({
         createdAt: serverTimestamp()
       });
 
-      triggerToast(`تم إرسال مطالبتك بشارة (${milestone.title}) للإدارة بنجاح! 🎉`);
+      triggerToast(`تم إرسال مطالبتك بشارة (${milestone.title}) للإدارة بنجاح! `);
     } catch (e) {
       triggerToast('حدث خطأ أثناء إرسال المطالبة');
     } finally {
@@ -307,7 +307,7 @@ const ProfileScreen = ({
             </div>
             <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
               {completedCount >= nextMilestone.target 
-                ? '🎉 لقد حققت الهدف! اضغط هنا للمطالبة بشارتك من الإدارة' 
+                ? ' لقد حققت الهدف! اضغط هنا للمطالبة بشارتك من الإدارة' 
                 : `أكمل ${nextMilestone.target - completedCount} رحلات إضافية للمطالبة بهذه الشارة!`}
             </p>
           </div>
@@ -442,8 +442,8 @@ const ProfileScreen = ({
                 <label className="text-xs font-black text-slate-400">النوع (الجنس):</label>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { id: 'male', label: 'ذكر 👨' },
-                    { id: 'female', label: 'أنثى 👩' }
+                    { id: 'male', label: 'ذكر ' },
+                    { id: 'female', label: 'أنثى ' }
                   ].map(g => (
                     <button
                       key={g.id}
@@ -466,9 +466,9 @@ const ProfileScreen = ({
                 <label className="text-xs font-black text-slate-400">نوع الخدمة / صفتك في التطبيق:</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
-                    { id: 'driver', label: 'كابتن (لدي سيارة) 🚗' },
-                    { id: 'passenger', label: 'راكب 🙋‍♂️' },
-                    { id: 'delivery', label: 'مندوب توصيل 📦' }
+                    { id: 'driver', label: 'كابتن (لدي سيارة) ' },
+                    { id: 'passenger', label: 'راكب ' },
+                    { id: 'delivery', label: 'مندوب توصيل ' }
                   ].map(r => (
                     <button
                       key={r.id}
@@ -523,7 +523,7 @@ const ProfileScreen = ({
                     isDarkMode ? 'bg-slate-800 border-slate-700 text-indigo-400' : 'bg-slate-100 border-slate-200 text-slate-700'
                   }`}
                 >
-                  {isDarkMode ? 'مفعّل 🌙' : 'الوضع النهاري ☀️'}
+                  {isDarkMode ? 'مفعّل ' : 'الوضع النهاري '}
                 </button>
               </div>
 
@@ -532,7 +532,7 @@ const ProfileScreen = ({
                 disabled={isSavingSettings}
                 className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-sm shadow-lg transition-transform active:scale-95"
               >
-                {isSavingSettings ? 'جاري الحفظ...' : 'حفظ التعديلات ✅'}
+                {isSavingSettings ? 'جاري الحفظ...' : 'حفظ التعديلات '}
               </button>
             </form>
           </div>
@@ -549,7 +549,7 @@ const ProfileScreen = ({
                   <Award size={24} />
                 </div>
                 <div>
-                  <h3 className="font-black text-base sm:text-lg">برنامج البونص وشارات التميز 🏆</h3>
+                  <h3 className="font-black text-base sm:text-lg">برنامج البونص وشارات التميز </h3>
                   <p className="text-xs font-bold text-amber-100">
                     رصيدك الحالي: ({completedCount}) رحلة مكتملة • طالب بشارتك فور إكمال الهدف!
                   </p>
@@ -606,7 +606,7 @@ const ProfileScreen = ({
                               className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md flex items-center gap-1.5 active:scale-95 transition-transform"
                             >
                               <Gift size={14} />
-                              <span>مطالبة الإدارة 🎁</span>
+                              <span>مطالبة الإدارة </span>
                             </button>
                           )
                         ) : (
@@ -664,7 +664,7 @@ const ProfileScreen = ({
                     <Car size={16}/> 1. مشاركة السفريات والمشاوير
                   </h5>
                   <p className={`text-xs font-bold leading-relaxed ${textSecondary}`}>
-                    سواء كنت كابتن لديك مقاعد فارغة في سيارتك أو راكباً تبحث عن توصيلة مريحة ومباشرة من منطقتك، يعرض لك التطبيق أقرب الرحلات المطابقة لمنطقتك وخط سيرك مع إمكانية تخصيص رحلات (بنات فقط 🌸) أو عائلات.
+                    سواء كنت كابتن لديك مقاعد فارغة في سيارتك أو راكباً تبحث عن توصيلة مريحة ومباشرة من منطقتك، يعرض لك التطبيق أقرب الرحلات المطابقة لمنطقتك وخط سيرك مع إمكانية تخصيص رحلات (بنات فقط ) أو عائلات.
                   </p>
                 </div>
 
@@ -682,7 +682,7 @@ const ProfileScreen = ({
                     <Bot size={16}/> 3. مواقف مصر والمساعد الذكي "بيسو"
                   </h5>
                   <p className={`text-xs font-bold leading-relaxed ${textSecondary}`}>
-                    دليل تفاعلي لمواقف الميكروباصات والأتوبيسات في مصر مع تحديث مباشر لحالة الزحام (رايق 🟢 / زحمة 🔴) والتعريفة، مدعوماً بالمساعد الذكي "بيسو" الذي يقترح عليك أكثر من طريقة مواصلات لأي مكان في مصر.
+                    دليل تفاعلي لمواقف الميكروباصات والأتوبيسات في مصر مع تحديث مباشر لحالة الزحام (رايق / زحمة ) والتعريفة، مدعوماً بالمساعد الذكي "بيسو" الذي يقترح عليك أكثر من طريقة مواصلات لأي مكان في مصر.
                   </p>
                 </div>
 

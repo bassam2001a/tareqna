@@ -40,7 +40,7 @@ const VerificationMigration = ({ usersList = [], isDarkMode, triggerToast }) => 
       setProgress({ done, failed });
     }
     setRunning(false);
-    triggerToast(failed ? `تم نقل ${done} وفشل ${failed} — راجع قواعد Storage` : `تم نقل صور ${done} مستخدم بأمان ✅`);
+    triggerToast(failed ? `تم نقل ${done} وفشل ${failed} — راجع قواعد Storage` : `تم نقل صور ${done} مستخدم بأمان `);
   };
 
   const ok = legacy.length === 0;
@@ -50,7 +50,7 @@ const VerificationMigration = ({ usersList = [], isDarkMode, triggerToast }) => 
         <ShieldCheck size={16} className={ok ? 'text-emerald-600' : 'text-amber-600'} /> أمان صور التوثيق
       </h4>
       <p className={`text-xs font-bold leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-        {ok ? 'كل صور البطاقات والرخص محفوظة في Storage الخاص ✅'
+        {ok ? 'كل صور البطاقات والرخص محفوظة في Storage الخاص '
           : `${legacy.length} مستخدم لسه صور بطاقاتهم محفوظة داخل Firestore (ممكن تتقري من حسابات تانية حسب القواعد). انقلها لـ Storage الخاص.`}
       </p>
       {!ok && (

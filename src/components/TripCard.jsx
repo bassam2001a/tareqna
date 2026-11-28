@@ -21,7 +21,7 @@ const fetchUserData = (uid) => {
 };
 
 const PREFERENCE_LABELS = {
-  ac: 'تكييف ❄️',
+  ac: 'تكييف ',
   noSmoking: 'منع التدخين',
   luggage: 'شنط',
   families: 'عائلات'
@@ -82,7 +82,7 @@ const TripCard = ({
   const getWhatsAppUrl = (rawPhone) => {
     const clean = String(rawPhone).replace(/\D/g, '');
     const intlPhone = clean.startsWith('20') ? clean : clean.startsWith('0') ? `2${clean}` : `20${clean}`;
-    const msg = `مرحباً ${trip?.userName?.split(' ')[0] || 'كابتن'}، تواصلت معك عبر تطبيق (طريقنا) بخصوص رحلة: ${trip?.from} ➔ ${trip?.to}`;
+    const msg = `مرحباً ${trip?.userName?.split(' ')[0] || 'كابتن'}، تواصلت معك عبر تطبيق (طريقنا) بخصوص رحلة: ${trip?.from}  ${trip?.to}`;
     return `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`;
   };
 
@@ -115,9 +115,9 @@ const TripCard = ({
 
   const handleShare = (e) => {
     e.stopPropagation();
-    const routeStr = Array.isArray(trip?.routeAreas) && trip.routeAreas.length > 0 ? `\n🛣️ يمر بـ: ${trip.routeAreas.join(' - ')}` : '';
-    const carStr = liveCarModel ? `\n🚘 السيارة: ${liveCarModel} ${liveCarColor ? `(${liveCarColor})` : ''}` : '';
-    const text = `🚗 رحلة على تطبيق (طريقنا)${isFemalesOnly ? ' (بنات فقط 👩)' : ''}\n📍 من: ${trip.from}\n🏁 إلى: ${trip.to}${routeStr}${carStr}\n⏰ الموعد: ${formatTripDateTime(trip.date, trip.time)}\n💺 التكلفة: ${price ? price + ' ج' : 'غير محدد'}`;
+    const routeStr = Array.isArray(trip?.routeAreas) && trip.routeAreas.length > 0 ? `\n يمر بـ: ${trip.routeAreas.join(' - ')}` : '';
+    const carStr = liveCarModel ? `\n السيارة: ${liveCarModel} ${liveCarColor ? `(${liveCarColor})` : ''}` : '';
+    const text = ` رحلة على تطبيق (طريقنا)${isFemalesOnly ? ' (بنات فقط )' : ''}\n من: ${trip.from}\n إلى: ${trip.to}${routeStr}${carStr}\n⏰ الموعد: ${formatTripDateTime(trip.date, trip.time)}\n التكلفة: ${price ? price + ' ج' : 'غير محدد'}`;
     if (navigator.share) {
       navigator.share({ title: 'طريقنا', text }).catch(() => {});
     } else {

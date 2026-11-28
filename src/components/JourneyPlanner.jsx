@@ -74,7 +74,7 @@ const JourneyPlanner = ({
           setShowOriginPicker(false);
           const dStr = best.distKm < 1 ? `${Math.round(best.distKm * 1000)} م` : `${best.distKm.toFixed(1)} كم`;
           setGpsDistText(`يبعد عنك ${dStr}`);
-          if (triggerToast) triggerToast(`تم تحديد أقرب موقف ليك: ${best.st.name} 📍`);
+          if (triggerToast) triggerToast(`تم تحديد أقرب موقف ليك: ${best.st.name} `);
         }
       },
       () => {
@@ -242,7 +242,7 @@ const JourneyPlanner = ({
                   onClick={() => setShowOriginPicker(!showOriginPicker)}
                   className={`text-xs sm:text-sm font-black truncate block text-right hover:text-indigo-500 ${textPrimary}`}
                 >
-                  {currentOriginNode ? `🚏 ${currentOriginNode.name} (${currentOriginNode.location})` : 'اختر أقرب موقف لك...'} ✎
+                  {currentOriginNode ? ` ${currentOriginNode.name} (${currentOriginNode.location})` : 'اختر أقرب موقف لك...'} 
                 </button>
               </div>
             </div>
@@ -344,10 +344,10 @@ const JourneyPlanner = ({
                 <div key={idx} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${card}`}>
                   <div className="min-w-0">
                     <p className={`text-xs sm:text-sm font-black ${textPrimary}`}>
-                      🚐 اركب خط: {item.route.destinationDetails || item.route.destination}
+                       اركب خط: {item.route.destinationDetails || item.route.destination}
                     </p>
                     {item.route.boardingHint && (
-                      <p className={`text-xs font-bold mt-0.5 ${textSecondary}`}>📍 مكان الركوب: {item.route.boardingHint}</p>
+                      <p className={`text-xs font-bold mt-0.5 ${textSecondary}`}> مكان الركوب: {item.route.boardingHint}</p>
                     )}
                   </div>
                   <span className="text-sm font-black text-emerald-600 bg-emerald-500/15 px-2.5 py-1 rounded-lg shrink-0">
@@ -364,10 +364,10 @@ const JourneyPlanner = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
-                    🧭 خط السير المقترح ({pathResult.transfers === 0 ? 'مباشر' : `${pathResult.transfers} تبديل`}):
+                     خط السير المقترح ({pathResult.transfers === 0 ? 'مباشر' : `${pathResult.transfers} تبديل`}):
                   </span>
                   <span className="text-xs font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-lg">
-                    ⏱ {pathResult.totalMinutes} د • 💰 {pathResult.totalFare + (finalHopRoute ? Number(finalHopRoute.fare) || 0 : 0)} ج
+                    ⏱ {pathResult.totalMinutes} د • {pathResult.totalFare + (finalHopRoute ? Number(finalHopRoute.fare) || 0 : 0)} ج
                   </span>
                 </div>
 
@@ -402,7 +402,7 @@ const JourneyPlanner = ({
                           <button type="button" onClick={() => openStation(leg.fromId)} className="hover:underline text-indigo-600 dark:text-indigo-400">
                             {fromNode?.name}
                           </button>
-                          {' ⬅️ '}
+                          {' '}
                           <button type="button" onClick={() => openStation(leg.toId)} className="hover:underline">
                             {toNode?.name}
                           </button>
@@ -413,7 +413,7 @@ const JourneyPlanner = ({
                       </div>
                       {(leg.link.note || leg.minutes) && (
                         <p className={`text-xs font-bold ${textSecondary}`}>
-                          {leg.minutes ? `⏱ ${leg.minutes} د` : ''}{leg.link.note ? ` • 📍 ${leg.link.note}` : ''}
+                          {leg.minutes ? `⏱ ${leg.minutes} د` : ''}{leg.link.note ? ` • ${leg.link.note}` : ''}
                         </p>
                       )}
                     </li>
@@ -428,14 +428,14 @@ const JourneyPlanner = ({
                         <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white text-xs me-1">
                           {pathResult.legs.length + 1}
                         </span>
-                        من {byId[effectiveToId]?.name} ⬅️ اركب خط ({finalHopRoute.destinationDetails || finalHopRoute.destination})
+                        من {byId[effectiveToId]?.name} اركب خط ({finalHopRoute.destinationDetails || finalHopRoute.destination})
                       </span>
                       <span className="text-xs font-black text-emerald-600 bg-emerald-500/15 px-2 py-0.5 rounded-md">
                         {finalHopRoute.fare} ج
                       </span>
                     </div>
                     {finalHopRoute.boardingHint && (
-                      <p className={`text-xs font-bold ${textSecondary}`}>📍 {finalHopRoute.boardingHint}</p>
+                      <p className={`text-xs font-bold ${textSecondary}`}> {finalHopRoute.boardingHint}</p>
                     )}
                   </li>
                 )}

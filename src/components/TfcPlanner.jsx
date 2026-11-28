@@ -85,7 +85,7 @@ const TfcPlanner = ({ triggerToast }) => {
                   <button type="button" onClick={() => setOpenIdx(openIdx === i ? -1 : i)} className="w-full text-start p-2.5 space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap text-xs font-black">
                       <span>⏱ {o.estimated ? '~' : ''}{o.totalMinutes} د</span><span>•</span>
-                      <span className="text-emerald-600">💰 {fareText(o)}</span><span>•</span>
+                      <span className="text-emerald-600"> {fareText(o)}</span><span>•</span>
                       <span>{o.transfers === 0 ? 'من غير تحويل' : `${o.transfers} تحويل`}</span>
                       {o.fastest && <span className="px-1.5 py-0.5 rounded-full bg-indigo-600/10 text-indigo-600">أسرع</span>}
                       {o.fewest && <span className="px-1.5 py-0.5 rounded-full bg-sky-600/10 text-sky-600">أقل تحويلات</span>}
@@ -95,10 +95,10 @@ const TfcPlanner = ({ triggerToast }) => {
                   {openIdx === i && (
                     <div className="px-2.5 pb-2.5 space-y-2 border-t border-slate-100 dark:border-slate-800 pt-2">
                       {o.legs.map((l, j) => l.type === 'walk' ? (
-                        <div key={j} className="text-xs font-bold">🚶 امشي ~{l.meters} م ({l.minutes} د) من {name(l.fromId)} إلى {name(l.toId)}</div>
+                        <div key={j} className="text-xs font-bold"> امشي ~{l.meters} م ({l.minutes} د) من {name(l.fromId)} إلى {name(l.toId)}</div>
                       ) : (
                         <div key={j} className="text-xs font-bold leading-6">
-                          <div><BusFront size={13} className="inline text-indigo-600" /> {l.name}{l.custom ? ' ✨' : ''}: من {name(l.boardId)} إلى {name(l.alightId)}</div>
+                          <div><BusFront size={13} className="inline text-indigo-600" /> {l.name}{l.custom ? ' ' : ''}: من {name(l.boardId)} إلى {name(l.alightId)}</div>
                           <div className="opacity-70 font-medium">{l.hops} محطة • {l.minutesEstimated ? '~' : ''}{Math.round(l.minutes)} د{l.minutesEstimated ? ' (تقديري)' : ''} • {l.fare === null ? 'سعر غير معروف' : `${l.fare} ج`}</div>
                         </div>
                       ))}

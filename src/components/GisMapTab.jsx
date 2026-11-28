@@ -215,7 +215,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         await updateDoc(doc(db, STATIONS_COLLECTION, selected.id), {
           lat, lng, mapUrl: `https://www.google.com/maps?q=${lat},${lng}`
         });
-        triggerToast(`تم نقل (${selected.name}) 📍`);
+        triggerToast(`تم نقل (${selected.name}) `);
         setMode('view'); setClickedCoords(null);
       } catch (err) { triggerToast('تعذر حفظ الإحداثيات'); }
     }
@@ -292,7 +292,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             interactive: false,
             icon: L.divIcon({
               className: 'gis-arrow',
-              html: `<div style="transform:rotate(${rot}deg);color:${kind.color};font-size:16px;line-height:1;text-shadow:0 0 3px #fff">➤</div>`,
+              html: `<div style="transform:rotate(${rot}deg);color:${kind.color};font-size:16px;line-height:1;text-shadow:0 0 3px #fff"></div>`,
               iconSize: [16, 16], iconAnchor: [8, 8]
             })
           }).addTo(linksLayer);
@@ -349,7 +349,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       });
       const marker = L.marker(pos, { icon }).addTo(nodesLayer);
       marker.bindTooltip(
-        `<b>${esc(t.short)} ${esc(st.name)}</b><br/>${esc(st.location || '')} • ${routesCount} خطوط • ${deg} روابط${hasExactCoords(st) ? '' : '<br/>⚠️ إحداثيات تقريبية'}`,
+        `<b>${esc(t.short)} ${esc(st.name)}</b><br/>${esc(st.location || '')} • ${routesCount} خطوط • ${deg} روابط${hasExactCoords(st) ? '' : '<br/> إحداثيات تقريبية'}`,
         { direction: 'top', offset: [0, -10] }
       );
       marker.on('click', (ev) => { L.DomEvent.stopPropagation(ev); onNodeClickRef.current(st); });
@@ -374,7 +374,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
   // ───────────── عمليات Firestore ─────────────
   const handleCreateStation = async (e) => {
     e.preventDefault();
-    if (!clickedCoords) return triggerToast('اضغط على الخريطة أولاً لتحديد الموقع 📍');
+    if (!clickedCoords) return triggerToast('اضغط على الخريطة أولاً لتحديد الموقع ');
     if (!newStation.name.trim() || !newStation.location.trim()) return triggerToast('أدخل الاسم والمنطقة');
     setSaving(true);
     try {
@@ -388,13 +388,13 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         status: 'approved', addedBy: user?.uid || 'admin', routes: [],
         crowdStatus: 'normal', crowdUpdatedAt: Date.now()
       });
-      triggerToast('تم حفظ النقطة على الخريطة ✅');
+      triggerToast('تم حفظ النقطة على الخريطة ');
       setNewStation(emptyStationForm); setClickedCoords(null); setMode('view');
     } catch (err) { triggerToast('حدث خطأ أثناء الحفظ'); } finally { setSaving(false); }
   };
 
   const handleChangeNodeType = async (id, nodeType) => {
-    try { await updateDoc(doc(db, STATIONS_COLLECTION, id), { nodeType }); triggerToast('تم تحديث التصنيف ✅'); }
+    try { await updateDoc(doc(db, STATIONS_COLLECTION, id), { nodeType }); triggerToast('تم تحديث التصنيف '); }
     catch (e) { triggerToast('تعذر التحديث'); }
   };
 
@@ -417,7 +417,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         createdBy: old?.createdBy || user?.uid || 'admin',
         createdAt: old?.createdAt || Date.now(), updatedAt: Date.now()
       }, { merge: true });
-      triggerToast(old ? 'تم تحديث الرابط ✅' : 'تم الربط ✅ — اختار نقطة تانية أو اضغط إنهاء');
+      triggerToast(old ? 'تم تحديث الرابط ' : 'تم الربط — اختار نقطة تانية أو اضغط إنهاء');
       setDraft(newDraft(draft.fromId)); // كمّل ربط من نفس النقطة
     } catch (err) { console.error(err); triggerToast('تعذر الحفظ — راجع قواعد Firestore للروابط'); }
     finally { setSaving(false); }
@@ -432,7 +432,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         status: 'approved', approvedBy: user?.uid || 'admin',
         createdAt: Date.now(), updatedAt: Date.now()
       });
-      triggerToast(`تم ربط ${s.a.name} ⇄ ${s.b.name} 🚶`);
+      triggerToast(`تم ربط ${s.a.name} ⇄ ${s.b.name} `);
     } catch (err) { triggerToast('تعذر الربط'); }
   };
 
@@ -445,7 +445,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         minutes: Number(editLink.minutes) > 0 ? Number(editLink.minutes) : null,
         note: editLink.note.trim(), updatedAt: Date.now()
       });
-      triggerToast('تم حفظ تعديل الرابط ✅');
+      triggerToast('تم حفظ تعديل الرابط ');
     } catch (e) { triggerToast('تعذر الحفظ'); }
   };
 
@@ -460,7 +460,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         } : {}),
         status: 'approved', approvedBy: user?.uid || 'admin', approvedAt: Date.now(), updatedAt: Date.now()
       });
-      triggerToast('تم اعتماد الرابط وظهر للمستخدمين ✅');
+      triggerToast('تم اعتماد الرابط وظهر للمستخدمين ');
     } catch (e) { triggerToast('تعذر الاعتماد'); }
   };
 
@@ -482,7 +482,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
       const batch = writeBatch(db);
       analysis.orphanLinks.slice(0, 400).forEach(l => batch.delete(doc(db, LINKS_COLLECTION, l.id)));
       await batch.commit();
-      triggerToast('تم تنظيف الروابط اليتيمة ✅');
+      triggerToast('تم تنظيف الروابط اليتيمة ');
     } catch (e) { triggerToast('تعذر التنظيف'); }
   };
 
@@ -548,7 +548,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
         <form onSubmit={handleCreateStation} className="space-y-3">
           <h4 className="font-black text-sm text-indigo-600 flex items-center gap-1.5"><MapPin size={16} /> إضافة نقطة مواصلات</h4>
           <div className={`p-2.5 rounded-xl border text-xs font-bold ${clickedCoords ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600' : 'bg-amber-500/10 border-amber-500/30 text-amber-700'}`}>
-            {clickedCoords ? `✅ ${clickedCoords.lat}, ${clickedCoords.lng}` : '👆 اضغط على الخريطة لالتقاط الإحداثيات'}
+            {clickedCoords ? ` ${clickedCoords.lat}, ${clickedCoords.lng}` : ' اضغط على الخريطة لالتقاط الإحداثيات'}
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {NODE_TYPES.map(nt => (
@@ -564,12 +564,12 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             onChange={e => { const v = e.target.value; setNewStation({ ...newStation, location: v, governorate: EGYPT_CITIES.includes(v) ? v : newStation.governorate }); }}
             className={inputCls}>
             <option value="" disabled>اختر المنطقة أو المحافظة *</option>
-            <optgroup label="📍 المناطق والمدن الحيوية">{supportedAreas.map(a => <option key={a} value={a}>{a}</option>)}</optgroup>
-            <optgroup label="🏛️ محافظات مصر">{EGYPT_CITIES.map(c => <option key={c} value={c}>{c}</option>)}</optgroup>
+            <optgroup label=" المناطق والمدن الحيوية">{supportedAreas.map(a => <option key={a} value={a}>{a}</option>)}</optgroup>
+            <optgroup label=" محافظات مصر">{EGYPT_CITIES.map(c => <option key={c} value={c}>{c}</option>)}</optgroup>
           </select>
           <button type="submit" disabled={saving || !clickedCoords}
             className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl font-black text-xs">
-            {saving ? 'جاري الحفظ...' : 'حفظ النقطة ✅'}
+            {saving ? 'جاري الحفظ...' : 'حفظ النقطة '}
           </button>
         </form>
       );
@@ -590,7 +590,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
 
           {from && to ? (
             <div className="space-y-2.5">
-              {draft.existing && <p className="text-xs font-bold text-amber-700 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2">⚠️ في رابط موجود بين النقطتين — الحفظ هيحدّثه.</p>}
+              {draft.existing && <p className="text-xs font-bold text-amber-700 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2"> في رابط موجود بين النقطتين — الحفظ هيحدّثه.</p>}
               {dist != null && <p className={`text-xs font-bold ${textSecondary}`}>المسافة المباشرة: {dist < 1 ? `${Math.round(dist * 1000)} م` : `${dist.toFixed(1)} كم`}</p>}
               <KindPicker value={draft.kind} onChange={(kind) => setDraft(d => ({
                 ...d, kind, fare: kind === 'ride' ? d.fare : '0',
@@ -657,7 +657,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
           {nodeSelect(plan.fromId, (v) => setPlan(p => ({ ...p, fromId: v })), 'من (أو اضغط على الخريطة)')}
           {nodeSelect(plan.toId, (v) => setPlan(p => ({ ...p, toId: v })), 'إلى (أو اضغط على الخريطة)')}
           <div className="grid grid-cols-2 gap-1.5">
-            {[['fast', 'الأسرع ⏱'], ['cheap', 'الأرخص 💰']].map(([id, label]) => (
+            {[['fast', 'الأسرع ⏱'], ['cheap', 'الأرخص ']].map(([id, label]) => (
               <button key={id} type="button" onClick={() => setPlan(p => ({ ...p, criterion: id }))}
                 className={`min-h-11 rounded-xl text-xs font-black border ${plan.criterion === id ? 'bg-indigo-600 text-white border-indigo-600' : bgInput}`}>{label}</button>
             ))}
@@ -714,7 +714,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
                 ⏳ اقتراح من {selectedLink.suggestedByName || 'مستخدم'} — مش ظاهر للمستخدمين لحد ما تعتمده (تقدر تعدّل البيانات الأول).
               </p>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => approveLink(selectedLink, editLink)} className="h-11 bg-emerald-600 text-white rounded-xl text-xs font-black">اعتماد ✅</button>
+                <button type="button" onClick={() => approveLink(selectedLink, editLink)} className="h-11 bg-emerald-600 text-white rounded-xl text-xs font-black">اعتماد </button>
                 <button type="button" onClick={() => rejectLink(selectedLink)} className="h-11 bg-rose-600 text-white rounded-xl text-xs font-black">رفض</button>
               </div>
             </div>
@@ -745,7 +745,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             <div className="min-w-0">
               <span className={`inline-block text-xs font-black px-2 py-0.5 rounded-lg border mb-1 ${t.badgeClass}`}>{t.label}</span>
               <h4 className={`font-black text-sm ${textPrimary}`}>{selected.name}</h4>
-              <p className="text-xs font-bold text-indigo-500">📍 {selected.location}{hasExactCoords(selected) ? '' : ' • ⚠️ إحداثيات تقريبية'}</p>
+              <p className="text-xs font-bold text-indigo-500"> {selected.location}{hasExactCoords(selected) ? '' : ' • إحداثيات تقريبية'}</p>
             </div>
             <button type="button" aria-label="إغلاق" onClick={() => setSelectedId(null)} className="w-11 h-11 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center"><X size={14} /></button>
           </div>
@@ -767,12 +767,12 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
             </div>
           </div>
 
-          {selected.transferHint && <p className={`text-xs font-bold leading-relaxed p-2.5 rounded-xl border ${cardBg} ${textSecondary}`}>🔄 {selected.transferHint}</p>}
+          {selected.transferHint && <p className={`text-xs font-bold leading-relaxed p-2.5 rounded-xl border ${cardBg} ${textSecondary}`}> {selected.transferHint}</p>}
 
           <div className="space-y-1.5">
             <span className={`text-xs font-black ${textSecondary} block`}>روابط التبادل ({myLinks.length}):</span>
             {myLinks.length === 0
-              ? <p className={`text-xs font-bold py-2 text-center ${textSecondary}`}>النقطة دي مش متربطة بأي نقطة 🔗</p>
+              ? <p className={`text-xs font-bold py-2 text-center ${textSecondary}`}>النقطة دي مش متربطة بأي نقطة </p>
               : myLinks.map(l => <LinkRow key={l.id} l={l} meId={selected.id} />)}
           </div>
 
@@ -818,7 +818,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
                     <p className={`text-xs font-bold ${textSecondary}`}>من: {l.suggestedByName || 'مستخدم'}</p>
                   </button>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => approveLink(l)} className="h-11 bg-emerald-600 text-white rounded-xl text-xs font-black">اعتماد ✅</button>
+                    <button type="button" onClick={() => approveLink(l)} className="h-11 bg-emerald-600 text-white rounded-xl text-xs font-black">اعتماد </button>
                     <button type="button" onClick={() => rejectLink(l)} className="h-11 bg-rose-600 text-white rounded-xl text-xs font-black">رفض</button>
                   </div>
                 </div>
@@ -843,7 +843,7 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
                 روابط يتيمة ({analysis.orphanLinks.length}) — تنظيف
               </button>
             )}
-            {problems.every(p => p.list.length === 0) && analysis.orphanLinks.length === 0 && <span className="text-xs font-black text-emerald-600">✅ مفيش مشاكل ظاهرة</span>}
+            {problems.every(p => p.list.length === 0) && analysis.orphanLinks.length === 0 && <span className="text-xs font-black text-emerald-600"> مفيش مشاكل ظاهرة</span>}
           </div>
         </div>
 
@@ -874,10 +874,10 @@ const GisMapTab = ({ isDarkMode, triggerToast, user, stationsList = [], onSeed, 
   };
 
   const bannerText = {
-    add: '📍 اضغط على الخريطة لتحديد مكان النقطة الجديدة',
-    move: `📍 اضغط على المكان الصحيح لنقل (${selected?.name || ''})`,
-    link: !draft?.fromId ? '🔗 اختار النقطة الأولى' : !draft.toId ? `🔗 من: ${nodesById[draft.fromId]?.name} — اختار النقطة التانية` : '🔗 راجع بيانات الرابط واحفظه',
-    plan: !plan.fromId ? '🧭 اختار نقطة البداية' : !plan.toId ? '🧭 اختار نقطة الوصول' : '🧭 المسار على الخريطة'
+    add: ' اضغط على الخريطة لتحديد مكان النقطة الجديدة',
+    move: ` اضغط على المكان الصحيح لنقل (${selected?.name || ''})`,
+    link: !draft?.fromId ? ' اختار النقطة الأولى' : !draft.toId ? ` من: ${nodesById[draft.fromId]?.name} — اختار النقطة التانية` : ' راجع بيانات الرابط واحفظه',
+    plan: !plan.fromId ? ' اختار نقطة البداية' : !plan.toId ? ' اختار نقطة الوصول' : ' المسار على الخريطة'
   }[mode];
 
   // ───────────── الواجهة ─────────────

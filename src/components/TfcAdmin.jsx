@@ -162,7 +162,7 @@ const TfcAdmin = ({ triggerToast }) => {
     const name = window.prompt('اسم النقطة الجديدة');
     if (!name || !name.trim()) return;
     const id = `c_s_${Date.now().toString(36)}`;
-    if (await commit({ customStations: [...(ov.customStations || []), { id, name: name.trim(), lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6) }] }, 'اتضافت النقطة ✅')) {
+    if (await commit({ customStations: [...(ov.customStations || []), { id, name: name.trim(), lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6) }] }, 'اتضافت النقطة ')) {
       setNewPoint(false); addStop(id);
     }
   };
@@ -174,20 +174,20 @@ const TfcAdmin = ({ triggerToast }) => {
     if (mins !== null && !(mins > 0 && mins <= 600)) return triggerToast('الوقت لازم رقم بالدقايق (أكبر من صفر)');
     if (sel.custom) {
       const list = (ov.customRoutes || []).map(c => (c.id === sel.routeId ? { ...c, fare, totalMinutes: mins } : c));
-      return commit({ customRoutes: list }, 'اتحفظ ✅');
+      return commit({ customRoutes: list }, 'اتحفظ ');
     }
     const fares = { ...(ov.fares || {}) }, minutes = { ...(ov.minutes || {}) };
     if (fare === null) delete fares[sel.routeId]; else fares[sel.routeId] = fare;
     if (mins === null) delete minutes[sel.routeId]; else minutes[sel.routeId] = mins;
-    return commit({ fares, minutes }, 'اتحفظ ✅');
+    return commit({ fares, minutes }, 'اتحفظ ');
   };
   const toggleDisabled = () => {
     const dis = new Set(ov.disabled || []); dis.has(sel.routeId) ? dis.delete(sel.routeId) : dis.add(sel.routeId);
-    return commit({ disabled: [...dis] }, dis.has(sel.routeId) ? 'الخط اتخفى من التخطيط' : 'الخط رجع ✅');
+    return commit({ disabled: [...dis] }, dis.has(sel.routeId) ? 'الخط اتخفى من التخطيط' : 'الخط رجع ');
   };
   const deleteCustom = async () => {
     if (!sel?.custom || !window.confirm(`حذف الخط (${sel.name}) نهائياً؟`)) return;
-    if (await commit({ customRoutes: (ov.customRoutes || []).filter(c => c.id !== sel.routeId) }, 'اتحذف ✅')) setSelRoute('');
+    if (await commit({ customRoutes: (ov.customRoutes || []).filter(c => c.id !== sel.routeId) }, 'اتحذف ')) setSelRoute('');
   };
   const saveDraft = async () => {
     const stops = draft.stops.filter(id => net.stations.has(id));
@@ -199,17 +199,17 @@ const TfcAdmin = ({ triggerToast }) => {
     const entry = { id: draft.id || `c_r_${Date.now().toString(36)}`, name: draft.name.trim(), type: draft.type, fare, totalMinutes: mins, twoWay: !!draft.twoWay, stops };
     const old = ov.customRoutes || [];
     const list = old.some(c => c.id === entry.id) ? old.map(c => (c.id === entry.id ? entry : c)) : [...old, entry];
-    if (await commit({ customRoutes: list }, 'اتحفظ الخط ✅')) { setDraft(null); setNewPoint(false); setSelRoute(entry.id); }
+    if (await commit({ customRoutes: list }, 'اتحفظ الخط ')) { setDraft(null); setNewPoint(false); setSelRoute(entry.id); }
   };
   const saveName = async () => {
     const names = { ...(ov.names || {}) }; if (arIn.trim()) names[selStation] = arIn.trim(); else delete names[selStation];
-    return commit({ names }, 'اتحفظ الاسم ✅');
+    return commit({ names }, 'اتحفظ الاسم ');
   };
   const saveWait = () => {
     const w = waitIn === '' ? null : Number(waitIn);
     if (w !== null && !(w >= 0 && w <= 60)) return triggerToast('الانتظار من 0 لـ 60 دقيقة');
     const next = { ...ov }; if (w === null) delete next.waitMin; else next.waitMin = w;
-    return commit(next, 'اتحفظ ✅');
+    return commit(next, 'اتحفظ ');
   };
   const importEdits = async (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -220,7 +220,7 @@ const TfcAdmin = ({ triggerToast }) => {
       if (Number.isFinite(Number(o.waitMin))) keep.waitMin = Number(o.waitMin);
       if (!Object.keys(keep).length) throw new Error('empty');
       if (!window.confirm('استبدال كل التعديلات الحالية بالتعديلات اللي في الملف؟')) return;
-      await save(keep); triggerToast('اتستورد ✅');
+      await save(keep); triggerToast('اتستورد ');
     } catch (err) { triggerToast('الملف مش نسخة تعديلات صالحة'); }
   };
 
@@ -237,25 +237,25 @@ const TfcAdmin = ({ triggerToast }) => {
   };
   const doPublish = async () => {
     setBusy(true);
-    try { await publishNetwork(pending.raw, ov, note || pending.name); triggerToast('اتنشرت النسخة الجديدة ✅'); setPending(null); setNote(''); }
+    try { await publishNetwork(pending.raw, ov, note || pending.name); triggerToast('اتنشرت النسخة الجديدة '); setPending(null); setNote(''); }
     catch (e) { console.error(e); triggerToast(e.message && e.message.includes('الضغط') ? e.message : 'تعذر النشر — راجع قواعد Firestore (tareqna_config)'); }
     finally { setBusy(false); }
   };
-  const activate = async (h) => { setBusy(true); try { await activateVersion(ov, h); triggerToast('اتفعّلت النسخة ✅'); } catch { triggerToast('تعذر التفعيل'); } finally { setBusy(false); } };
+  const activate = async (h) => { setBusy(true); try { await activateVersion(ov, h); triggerToast('اتفعّلت النسخة '); } catch { triggerToast('تعذر التفعيل'); } finally { setBusy(false); } };
   const backToBuiltin = async () => {
     if (!window.confirm('الرجوع للنسخة المدمجة مع التطبيق (tfc.json)؟ النسخ المنشورة هتفضل في السجل.')) return;
-    setBusy(true); try { await resetToBuiltin(ov); triggerToast('رجعنا للنسخة المدمجة ✅'); } catch { triggerToast('تعذر الرجوع'); } finally { setBusy(false); }
+    setBusy(true); try { await resetToBuiltin(ov); triggerToast('رجعنا للنسخة المدمجة '); } catch { triggerToast('تعذر الرجوع'); } finally { setBusy(false); }
   };
   const cleanOrphans = () => {
     const o = orphans, drop = (m, ks) => { const c = { ...(m || {}) }; ks.forEach(k => delete c[k]); return c; };
     const sids = new Set(raw.stations.map(x => x[0])); (ov.customStations || []).forEach(c => sids.add(c.id));
     const customRoutes = (ov.customRoutes || []).map(c => ({ ...c, stops: c.stops.filter(id => sids.has(id)) })).filter(c => c.stops.length >= 2);
-    return commit({ fares: drop(ov.fares, o.fares), minutes: drop(ov.minutes, o.minutes), names: drop(ov.names, o.names), disabled: (ov.disabled || []).filter(k => !o.disabled.includes(k)), customRoutes }, 'اتنضفت التعديلات اليتيمة ✅');
+    return commit({ fares: drop(ov.fares, o.fares), minutes: drop(ov.minutes, o.minutes), names: drop(ov.names, o.names), disabled: (ov.disabled || []).filter(k => !o.disabled.includes(k)), customRoutes }, 'اتنضفت التعديلات اليتيمة ');
   };
   const foldEdits = async () => {
     if (!window.confirm('تصفير الأجور والأوقات والأسماء وخطوطك الجديدة من التعديلات؟ اعمله بس بعد ما تنشر ملف اتصدّر بعد تعديلاتك (هتنزل لك نسخة احتياطية الأول).')) return;
     download(`tfc-edits-backup-${Date.now()}.json`, ov);
-    await commit({ fares: {}, minutes: {}, names: {}, customStations: [], customRoutes: [] }, 'اتصفّرت التعديلات المدموجة ✅');
+    await commit({ fares: {}, minutes: {}, names: {}, customStations: [], customRoutes: [] }, 'اتصفّرت التعديلات المدموجة ');
   };
 
   const dRoutesCount = useMemo(() => {
@@ -339,9 +339,9 @@ const TfcAdmin = ({ triggerToast }) => {
               {filtered.slice(0, shown).map(r => (
                 <div key={r.routeId} className={`rounded-xl border ${selRoute === r.routeId ? 'border-indigo-600' : 'border-slate-200 dark:border-slate-700'} ${r.disabled ? 'opacity-50' : ''}`}>
                   <button type="button" onClick={() => setSelRoute(selRoute === r.routeId ? '' : r.routeId)} className="w-full text-start p-2 space-y-0.5">
-                    <div className="text-xs font-black">{r.custom ? '✨ ' : ''}{r.name} {r.disabled ? '(مخفي)' : ''}</div>
+                    <div className="text-xs font-black">{r.custom ? ' ' : ''}{r.name} {r.disabled ? '(مخفي)' : ''}</div>
                     <div className="text-[11px] opacity-70 font-medium">{label(r.from)} ← {label(r.to)} • {r.stopsCount} محطة</div>
-                    <div className="text-[11px] font-bold">{r.fare != null && r.fare !== '' ? `💰 ${r.fare} ج` : '💰 بدون أجرة'} • ⏱ {r.minutes ? `${r.minutes} د` : r.tmpl ? `~${r.tmpl} د (تقديري)` : 'تقدير من المسافة'}</div>
+                    <div className="text-[11px] font-bold">{r.fare != null && r.fare !== '' ? ` ${r.fare} ج` : ' بدون أجرة'} • ⏱ {r.minutes ? `${r.minutes} د` : r.tmpl ? `~${r.tmpl} د (تقديري)` : 'تقدير من المسافة'}</div>
                   </button>
                   {selRoute === r.routeId && (
                     <div className="p-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">

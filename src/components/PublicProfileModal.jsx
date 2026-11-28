@@ -5,14 +5,14 @@ import { db, USERS_COLLECTION } from '../firebase';
 import { formatTripDateTime } from '../utils/helpers';
 
 const ROLE_LABELS = {
-  driver: { label: 'كابتن (لديه سيارة) 🚗' },
-  passenger: { label: 'راكب 🙋‍♂️' },
-  delivery: { label: 'مندوب توصيل / أمانات 📦' }
+  driver: { label: 'كابتن (لديه سيارة) ' },
+  passenger: { label: 'راكب ' },
+  delivery: { label: 'مندوب توصيل / أمانات ' }
 };
 
 const GENDER_LABELS = {
-  male: 'ذكر 👨',
-  female: 'أنثى 👩'
+  male: 'ذكر ',
+  female: 'أنثى '
 };
 
 const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [], openChatFromTrip }) => {
@@ -104,7 +104,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                 {/* النوع والصفة */}
                 <div className="flex flex-wrap items-center gap-1.5 mt-2">
                   <span className="text-xs font-black bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-lg">
-                    {ROLE_LABELS[profileData.accountRole]?.label || 'عضو في طريقنا 🤝'}
+                    {ROLE_LABELS[profileData.accountRole]?.label || 'عضو في طريقنا '}
                   </span>
                   {profileData.gender && GENDER_LABELS[profileData.gender] && (
                     <span className="text-xs font-black bg-white/15 px-2.5 py-0.5 rounded-lg">
@@ -133,7 +133,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                 </div>
                 <div>
                   <h4 className="font-black text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    شخص موثوق وآمن للتعامل ✅
+                    شخص موثوق وآمن للتعامل 
                   </h4>
                   <p className="text-xs font-bold leading-relaxed mt-0.5 opacity-90">
                     تم التحقق من الهوية الشخصية والمستندات الرسمية لهذا العضو ومراجعتها من قِبل إدارة "طريقنا" لضمان أعلى درجات الأمان في رحلتك.
@@ -233,7 +233,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                           "{rev.comment}"
                         </p>
                       ) : (
-                        <p className={`text-xs italic ${textSecondary}`}>قام بتقييم التجربة بالنجوم ⭐</p>
+                        <p className={`text-xs italic ${textSecondary}`}>قام بتقييم التجربة بالنجوم </p>
                       )}
                     </div>
                   ))}
@@ -258,7 +258,7 @@ const PublicProfileModal = ({ targetUserId, isDarkMode, onClose, realTrips = [],
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer hover:border-indigo-500 transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}
                     >
                       <div>
-                        <p className="text-xs font-black">{t.from} ⬅️ {t.to}</p>
+                        <p className="text-xs font-black">{t.from} {t.to}</p>
                         <p className={`text-xs font-bold mt-0.5 ${textSecondary}`}>{formatTripDateTime(t.date, t.time)}</p>
                       </div>
                       <span className="text-xs font-black text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-lg">

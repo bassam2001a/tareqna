@@ -105,15 +105,15 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     statusColor = 'text-emerald-200';
     pulseIcon = <Check size={16} className="text-white" />;
   } else if (reqStatus === 'moving') {
-    statusText = 'الكابتن في الطريق 🚙';
+    statusText = 'الكابتن في الطريق ';
     statusColor = 'text-indigo-200';
     pulseIcon = <Car size={16} className="animate-pulse text-white" />;
   } else if (reqStatus === 'arrived') {
-    statusText = 'الكابتن وصل 📍';
+    statusText = 'الكابتن وصل ';
     statusColor = 'text-amber-200';
     pulseIcon = <MapPin size={16} className="animate-pulse text-white" />;
   } else if (reqStatus === 'in_progress_trip') {
-    statusText = 'الرحلة جارية 🛣️';
+    statusText = 'الرحلة جارية ';
     statusColor = 'text-emerald-300';
     pulseIcon = <Navigation size={16} className="animate-pulse text-white" />;
   }
@@ -268,7 +268,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
                     </button>
                     {hasNegotiationOffer && originalPrice > 0 && (
                       <button onClick={() => handleTripAction(data, 'accept_original_price')} className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 py-1.5 px-1.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm">
-                        الأصلي ({originalPrice} ج) 🔒
+                        الأصلي ({originalPrice} ج) 
                       </button>
                     )}
                     <button onClick={() => handleTripAction(data, 'reject')} className="px-3 bg-rose-500 hover:bg-rose-600 text-white py-1.5 rounded-xl text-xs font-black flex items-center justify-center gap-1">
@@ -285,22 +285,22 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
 
                 {reqStatus === 'accepted' && isActualDriver && (
                   <button onClick={() => handleTripAction(data, 'start_moving')} className={`w-full py-1.5 rounded-xl text-xs font-black shadow-sm ${isDarkMode ? 'bg-indigo-500 text-white' : 'bg-white text-indigo-600'}`}>
-                    أنا في الطريق نحو ({otherPersonDisplayName.split(' ')[0]}) 🚙
+                    أنا في الطريق نحو ({otherPersonDisplayName.split(' ')[0]}) 
                   </button>
                 )}
                 {reqStatus === 'moving' && isActualDriver && (
                   <button onClick={() => handleTripAction(data, 'arrive')} className="w-full bg-amber-600 text-white py-1.5 rounded-xl text-xs font-black shadow-sm">
-                    وصلت لنقطة الالتقاء 📍
+                    وصلت لنقطة الالتقاء 
                   </button>
                 )}
                 {reqStatus === 'arrived' && isActualDriver && (
                   <button onClick={() => handleTripAction(data, 'start_trip')} className="w-full bg-emerald-500 text-white py-1.5 rounded-xl text-xs font-black shadow-sm">
-                    بدء الرحلة رسمياً 🛣️
+                    بدء الرحلة رسمياً 
                   </button>
                 )}
                 {reqStatus === 'in_progress_trip' && isActualDriver && (
                   <button onClick={() => handleTripAction(data, 'complete')} className="w-full bg-rose-600 text-white py-1.5 rounded-xl text-xs font-black shadow-sm">
-                    إنهاء الرحلة بنجاح ✅
+                    إنهاء الرحلة بنجاح 
                   </button>
                 )}
 

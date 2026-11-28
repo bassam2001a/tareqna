@@ -240,7 +240,7 @@ const HomeScreen = ({
     if (distance < -45) prevAreaTrip();
   };
 
-  const handleReshuffleTrips = () => { setShuffleSeed(Math.random()); setAreaSlideIndex(0); triggerToast('تم تبديل الكروت 🔀'); };
+  const handleReshuffleTrips = () => { setShuffleSeed(Math.random()); setAreaSlideIndex(0); triggerToast('تم تبديل الكروت '); };
 
   const handleSwapLocations = () => {
     if (!filterFrom && !filterTo && activeUserAreas.length === 1) { setFilterFrom(''); setFilterTo(activeUserAreas[0]); return; }
@@ -387,7 +387,7 @@ const HomeScreen = ({
 
         const stIcon = L.divIcon({
           className: 'user-map-station-pin',
-          html: `<div style="background:${bgColor};color:#fff;padding:3px 7px;border-radius:10px;font-size:10px;font-weight:900;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);white-space:nowrap;display:flex;align-items:center;gap:3px;">🚏 ${escapeHtml(st.name)}</div>`,
+          html: `<div style="background:${bgColor};color:#fff;padding:3px 7px;border-radius:10px;font-size:10px;font-weight:900;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);white-space:nowrap;display:flex;align-items:center;gap:3px;"> ${escapeHtml(st.name)}</div>`,
           iconSize: [90, 24],
           iconAnchor: [45, 12]
         });
@@ -410,7 +410,7 @@ const HomeScreen = ({
 
         const tripIcon = L.divIcon({
           className: 'user-map-trip-pin',
-          html: `<div style="background:${pinColor};color:#fff;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:900;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.45);white-space:nowrap;">🚗 ${escapeHtml(price ? price + 'ج' : trip.from)}</div>`,
+          html: `<div style="background:${pinColor};color:#fff;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:900;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.45);white-space:nowrap;"> ${escapeHtml(price ? price + 'ج' : trip.from)}</div>`,
           iconSize: [64, 24],
           iconAnchor: [32, 12]
         });
@@ -493,7 +493,7 @@ const HomeScreen = ({
         crowdStatus: 'normal', 
         crowdUpdatedAt: null
       });
-      triggerToast(isAdmin ? 'تمت إضافة الموقف بنجاح ✅' : 'تم إرسال الموقف للمراجعة ⏳');
+      triggerToast(isAdmin ? 'تمت إضافة الموقف بنجاح ' : 'تم إرسال الموقف للمراجعة ⏳');
       setShowAddStation(false); setNewStationName(''); setNewStationGov(''); setNewStationLoc(''); setNewStationMapUrl('');
     } catch (err) { triggerToast('حدث خطأ أثناء الإضافة'); } finally { setIsSubmittingStation(false); }
   };
@@ -506,7 +506,7 @@ const HomeScreen = ({
       await addDoc(collection(db, 'trip_alerts'), {
         userId: user.uid, userName: user.displayName || 'مستخدم', from: originForAlert, to: filterTo, category: homeCategory, createdAt: new Date(), active: true 
       });
-      triggerToast('تم تفعيل التنبيه بنجاح! 🔔');
+      triggerToast('تم تفعيل التنبيه بنجاح! ');
     } catch (error) { triggerToast('حدث خطأ أثناء تفعيل التنبيه'); }
   };
 
@@ -514,10 +514,10 @@ const HomeScreen = ({
     const isRouteMatch = activeUserAreas.length > 0 && !activeUserAreas.some(a => isAreaMatch(trip.from, a)) && Array.isArray(trip.routeAreas) && activeUserAreas.some(a => trip.routeAreas.some(r => isAreaMatch(r, a)));
     const isGeoPass = activeUserAreas.length > 0 && activeUserAreas.some(a => isTripPassingGeographically(trip, a));
     const isUrgent = !showCompletedTrips && isLeavingSoon(trip.date, trip.time);
-    if (isUrgent) return 'تنطلق قريباً 🔥';
-    if (isRouteMatch) return 'يمر بمنطقتك 🛣️';
-    if (isGeoPass) return 'يمر قريباً من طريقك 📍';
-    if (activeUserAreas.length > 0) return 'مطابق لمنطقتك ⭐';
+    if (isUrgent) return 'تنطلق قريباً ';
+    if (isRouteMatch) return 'يمر بمنطقتك ';
+    if (isGeoPass) return 'يمر قريباً من طريقك ';
+    if (activeUserAreas.length > 0) return 'مطابق لمنطقتك ';
     return null;
   };
 
@@ -800,7 +800,7 @@ const HomeScreen = ({
               <div className="flex items-center gap-1.5">
                 {homeCategory === 'travel' && (
                   <div role="tablist" className={`flex-1 grid grid-cols-2 p-0.5 rounded-xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                    {[{ id: 'offer', label: '🚗 سائقين' }, { id: 'request', label: '🙋 ركاب' }].map(t => (
+                    {[{ id: 'offer', label: ' سائقين' }, { id: 'request', label: ' ركاب' }].map(t => (
                       <button
                         key={t.id} type="button" role="tab" aria-selected={filterType === t.id}
                         onClick={() => setFilterType(t.id)}
@@ -831,10 +831,10 @@ const HomeScreen = ({
                 <div className="flex items-center gap-1.5 flex-wrap animate-fade-in-up">
                   {[
                     { id: 'all', label: `الكل (${availableTripsList.length})` },
-                    { id: 'urgent', label: 'قريباً 🔥' },
-                    { id: 'verified', label: 'موثق ✅' },
-                    { id: 'females', label: 'بنات فقط 🌸' },
-                    { id: 'ac', label: 'مكيفة ❄️' }
+                    { id: 'urgent', label: 'قريباً ' },
+                    { id: 'verified', label: 'موثق ' },
+                    { id: 'females', label: 'بنات فقط ' },
+                    { id: 'ac', label: 'مكيفة ' }
                   ].map(chip => {
                     const active = !showCompletedTrips && quickFilter === chip.id;
                     return (
@@ -904,17 +904,17 @@ const HomeScreen = ({
                      <div className="p-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 space-y-1.5 animate-fade-in-up">
                        <div className="flex items-center justify-between">
                          <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
-                           🧭 أفضل مسار محسوب لبحثك:
+                            أفضل مسار محسوب لبحثك:
                          </span>
                          <span className="text-xs font-black text-emerald-600 bg-emerald-500/15 px-2 py-0.5 rounded-md">
-                           ⏱ ~{smartSearchOutput.plan.options[0].minutes} د • 💰 {smartSearchOutput.plan.options[0].fare} ج
+                           ⏱ ~{smartSearchOutput.plan.options[0].minutes} د • {smartSearchOutput.plan.options[0].fare} ج
                          </span>
                        </div>
                        <p className={`text-xs font-bold ${textPrimary}`}>
                          {[
                            transit.engine.byId.get(smartSearchOutput.plan.options[0].edges[0].from)?.name,
                            ...smartSearchOutput.plan.options[0].edges.map(e => transit.engine.byId.get(e.to)?.name)
-                         ].filter(Boolean).join(' ⬅️ ')}
+                         ].filter(Boolean).join(' ')}
                        </p>
                      </div>
                    )}
@@ -922,7 +922,7 @@ const HomeScreen = ({
                    {/* عرض أي إرشاد معتمد من بيسو يطابق البحث */}
                    {smartSearchOutput?.guides?.length > 0 && (
                      <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">
-                       📌 <strong>إرشاد معتمد ({smartSearchOutput.guides[0].placeKeywords}):</strong> {smartSearchOutput.guides[0].correctedInfo}
+                        <strong>إرشاد معتمد ({smartSearchOutput.guides[0].placeKeywords}):</strong> {smartSearchOutput.guides[0].correctedInfo}
                      </div>
                    )}
 
@@ -945,7 +945,7 @@ const HomeScreen = ({
                              stationLocationFilter === loc ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                            }`}
                          >
-                           📍 {loc}
+                            {loc}
                          </button>
                        ))}
                      </div>
@@ -953,8 +953,8 @@ const HomeScreen = ({
                      <div className="flex gap-1 shrink-0">
                        {[
                          { id: 'all', label: 'الكل' },
-                         { id: 'empty', label: '🟢 رايق' },
-                         { id: 'crowded', label: '🔴 زحمة' }
+                         { id: 'empty', label: ' رايق' },
+                         { id: 'crowded', label: ' زحمة' }
                        ].map(cf => (
                          <button
                            key={cf.id} type="button" onClick={() => setStationCrowdFilter(cf.id)}
@@ -1008,14 +1008,14 @@ const HomeScreen = ({
                              <div className="min-w-0">
                                <h3 className={`font-black text-xs sm:text-sm truncate ${textPrimary}`}>{station.name}</h3>
                                <p className="text-xs font-bold text-slate-400 truncate">
-                                 📍 {station.governorate && station.governorate !== station.location ? `${station.governorate} - ${station.location}` : station.location}
+                                  {station.governorate && station.governorate !== station.location ? `${station.governorate} - ${station.location}` : station.location}
                                </p>
                              </div>
                            </div>
 
                            <div className="flex items-center gap-1 shrink-0">
-                             {station.crowdStatus === 'crowded' && <span className="text-xs bg-rose-500/15 text-rose-500 px-1.5 py-0.5 rounded font-black">🔴 زحمة</span>}
-                             {station.crowdStatus === 'empty' && <span className="text-xs bg-emerald-500/15 text-emerald-500 px-1.5 py-0.5 rounded font-black">🟢 رايق</span>}
+                             {station.crowdStatus === 'crowded' && <span className="text-xs bg-rose-500/15 text-rose-500 px-1.5 py-0.5 rounded font-black"> زحمة</span>}
+                             {station.crowdStatus === 'empty' && <span className="text-xs bg-emerald-500/15 text-emerald-500 px-1.5 py-0.5 rounded font-black"> رايق</span>}
                              <span className="text-xs font-black text-indigo-500 bg-indigo-500/10 px-1.5 py-0.5 rounded">
                                {displayRoutes.length} خط
                              </span>
@@ -1146,9 +1146,9 @@ const HomeScreen = ({
                        const isNear = activeUserAreas.length > 0 && activeUserAreas.some(a => isNearbyArea(trip.from, a));
                        const isUrgent = !showCompletedTrips && isLeavingSoon(trip.date, trip.time);
                        let badge = null;
-                       if (isUrgent) badge = 'تنطلق قريباً 🔥';
-                       else if (isNear) badge = 'منطقة قريبة 📍';
-                       else if (hasAreaOrSearchFilter) badge = 'مقترح ذكي 💡';
+                       if (isUrgent) badge = 'تنطلق قريباً ';
+                       else if (isNear) badge = 'منطقة قريبة ';
+                       else if (hasAreaOrSearchFilter) badge = 'مقترح ذكي ';
 
                        return (
                          <TripCard 
@@ -1177,9 +1177,9 @@ const HomeScreen = ({
 
               <div className="flex items-center gap-1">
                 {[
-                  { id: 'all', label: 'الكل 🌍' },
-                  { id: 'trips', label: `الرحلات (${availableTripsList.length}) 🚗` },
-                  { id: 'stations', label: `المواقف (${visibleStations.length}) 🚏` }
+                  { id: 'all', label: 'الكل ' },
+                  { id: 'trips', label: `الرحلات (${availableTripsList.length}) ` },
+                  { id: 'stations', label: `المواقف (${visibleStations.length}) ` }
                 ].map(tab => (
                   <button
                     key={tab.id}
@@ -1218,7 +1218,7 @@ const HomeScreen = ({
                     isDarkMode={isDarkMode}
                     openChatFromTrip={openChatFromTrip}
                     triggerToast={triggerToast}
-                    matchBadge="محدد على الخريطة 📍"
+                    matchBadge="محدد على الخريطة "
                     onOpenPublicProfile={onOpenPublicProfile}
                   />
                 ) : (
@@ -1227,7 +1227,7 @@ const HomeScreen = ({
                     className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer border-indigo-500/50 ${isDarkMode ? 'bg-slate-800' : 'bg-indigo-50/60'}`}
                   >
                     <div>
-                      <h4 className={`text-xs font-black ${textPrimary}`}>🚏 {selectedMapItem.data.name}</h4>
+                      <h4 className={`text-xs font-black ${textPrimary}`}> {selectedMapItem.data.name}</h4>
                       <p className="text-xs font-bold text-slate-400">
                         {selectedMapItem.data.location} • {getStationDisplayRoutes(selectedMapItem.data).length} خطوط متاحة
                       </p>
@@ -1265,7 +1265,7 @@ const HomeScreen = ({
                       <span className={`text-xs font-black px-1.5 py-0.5 rounded ${count > 0 ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/10 text-slate-400'}`}>
                         {count > 0 ? `${count} رحلة نشطة` : 'لا توجد رحلات'}
                       </span>
-                      {isMyArea && <span className="text-xs font-black text-indigo-400">منطقتك ⭐</span>}
+                      {isMyArea && <span className="text-xs font-black text-indigo-400">منطقتك </span>}
                     </div>
                   </button>
                 );
@@ -1317,10 +1317,10 @@ const HomeScreen = ({
                   className={`w-full p-3 rounded-xl border text-xs font-bold outline-none ${bgInput}`}
                 >
                   <option value="" disabled>اختر المحافظة أو المنطقة...</option>
-                  <optgroup label="🏛️ محافظات مصر (27 محافظة)">
+                  <optgroup label=" محافظات مصر (27 محافظة)">
                     {EGYPT_CITIES.map(c => <option key={`st_gov_${c}`} value={c}>محافظة {c}</option>)}
                   </optgroup>
-                  <optgroup label="📍 المدن والمناطق الحيوية">
+                  <optgroup label=" المدن والمناطق الحيوية">
                     {effectiveAreas.map(c => <option key={`st_area_${c}`} value={c}>{c}</option>)}
                   </optgroup>
                 </select>
@@ -1332,7 +1332,7 @@ const HomeScreen = ({
                 />
 
                 <button type="submit" disabled={isSubmittingStation} className="w-full bg-indigo-600 text-white py-3 rounded-xl font-black text-xs flex justify-center items-center gap-2 mt-1 hover:bg-indigo-700 active:scale-95 transition-transform shadow-md">
-                  {isSubmittingStation ? <Loader2 size={16} className="animate-spin"/> : 'حفظ الموقف الآن ✅'}
+                  {isSubmittingStation ? <Loader2 size={16} className="animate-spin"/> : 'حفظ الموقف الآن '}
                 </button>
              </form>
           </div>

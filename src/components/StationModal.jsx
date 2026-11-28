@@ -169,7 +169,7 @@ const StationModal = ({
         mapUrl: editStationUrl.trim() || null,
         transferHint: editTransferHint.trim() || null
       });
-      triggerToast('تم تحديث بيانات النقطة وإرشاد بيسو بنجاح ✅');
+      triggerToast('تم تحديث بيانات النقطة وإرشاد بيسو بنجاح ');
       setIsEditingStation(false);
       station.name = editStationName.trim();
       station.nodeType = editStationType;
@@ -212,7 +212,7 @@ const StationModal = ({
           crowdUpdatedAt: null
         });
         await updateDoc(stationRef, { routes: currentRoutes });
-        triggerToast(isAdmin ? 'تم إضافة الخط وتغذية بيسو بنجاح ✅' : 'تم إرسال اقتراح إضافة الخط للمراجعة ⏳');
+        triggerToast(isAdmin ? 'تم إضافة الخط وتغذية بيسو بنجاح ' : 'تم إرسال اقتراح إضافة الخط للمراجعة ⏳');
         setIsAddingRoute(false);
         setNewRouteDest('');
         setNewRouteDetails('');
@@ -236,7 +236,7 @@ const StationModal = ({
       if (isAdmin) {
         currentRoutes[index].fare = editFareValue;
         currentRoutes[index].editRequest = null; 
-        triggerToast('تم تعديل الأجرة بنجاح ✅');
+        triggerToast('تم تعديل الأجرة بنجاح ');
       } else {
         currentRoutes[index].editRequest = { proposedFare: editFareValue, suggestedBy: user.uid };
         triggerToast('تم إرسال اقتراح التعديل للإدارة ⏳');
@@ -305,8 +305,8 @@ const StationModal = ({
                <span className="text-xs font-normal opacity-75">({getTimeAgo(station.crowdUpdatedAt)})</span>
              </span>
              <div className="flex gap-1.5">
-               <button onClick={() => handleUpdateCrowdStatus('station', 'empty')} className={`text-xs font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors ${station.crowdStatus === 'empty' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-emerald-100 hover:text-emerald-600 dark:bg-slate-800'}`}><UserCheck size={12}/> رايق 🟢</button>
-               <button onClick={() => handleUpdateCrowdStatus('station', 'crowded')} className={`text-xs font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors ${station.crowdStatus === 'crowded' ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-600 dark:bg-slate-800'}`}><Flame size={12}/> زحمة 🔴</button>
+               <button onClick={() => handleUpdateCrowdStatus('station', 'empty')} className={`text-xs font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors ${station.crowdStatus === 'empty' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-emerald-100 hover:text-emerald-600 dark:bg-slate-800'}`}><UserCheck size={12}/> رايق </button>
+               <button onClick={() => handleUpdateCrowdStatus('station', 'crowded')} className={`text-xs font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors ${station.crowdStatus === 'crowded' ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-600 dark:bg-slate-800'}`}><Flame size={12}/> زحمة </button>
              </div>
           </div>
         </div>
@@ -337,10 +337,10 @@ const StationModal = ({
               
               <select value={editStationLoc} onChange={e => setEditStationLoc(e.target.value)} className={`w-full p-2.5 rounded-xl border text-xs font-bold outline-none ${bgInput}`}>
                 <option value="">تعديل المنطقة / المحافظة...</option>
-                <optgroup label="📍 المدن والمناطق الحيوية">
+                <optgroup label=" المدن والمناطق الحيوية">
                   {effectiveAreas.map(a => <option key={a} value={a}>{a}</option>)}
                 </optgroup>
-                <optgroup label="🏛️ محافظات مصر">
+                <optgroup label=" محافظات مصر">
                   {EGYPT_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </optgroup>
               </select>
@@ -393,7 +393,7 @@ const StationModal = ({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className={`text-xs sm:text-sm font-black truncate ${textPrimary}`}>
-                          {link.oneWay ? (link.fromId === station.id ? '⬅️ ' : '➡️ ') : '⇄ '}
+                          {link.oneWay ? (link.fromId === station.id ? '← ' : '→ ') : '⇄ '}
                           {other.name}
                           <span className={`text-xs font-bold ms-1 ${textSecondary}`}>({other.location})</span>
                         </span>
@@ -406,7 +406,7 @@ const StationModal = ({
                         </span>
                       </div>
                       {link.note && (
-                        <p className={`text-xs font-bold ${textSecondary}`}>📍 {link.note}</p>
+                        <p className={`text-xs font-bold ${textSecondary}`}> {link.note}</p>
                       )}
                     </div>
                   );
@@ -418,10 +418,10 @@ const StationModal = ({
                   >
                     <div className="min-w-0">
                       <p className={`text-xs sm:text-sm font-black truncate ${textPrimary}`}>
-                        🚐 {conn.station.name} <span className={`text-xs font-bold ${textSecondary}`}>({conn.station.location})</span>
+                         {conn.station.name} <span className={`text-xs font-bold ${textSecondary}`}>({conn.station.location})</span>
                       </p>
                       {(conn.boarding || conn.note) && (
-                        <p className={`text-xs font-bold truncate ${textSecondary}`}>📍 {conn.boarding || conn.note}</p>
+                        <p className={`text-xs font-bold truncate ${textSecondary}`}> {conn.boarding || conn.note}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -486,10 +486,10 @@ const StationModal = ({
                 <div className="space-y-2">
                   <select required value={newRouteDest} onChange={e => setNewRouteDest(e.target.value)} className={`w-full p-2.5 rounded-xl border text-xs font-bold outline-none ${bgInput}`}>
                     <option value="" disabled>1. اختر المنطقة أو المحافظة المتجه إليها *</option>
-                    <optgroup label="📍 المدن والمناطق الحيوية">
+                    <optgroup label=" المدن والمناطق الحيوية">
                       {effectiveAreas.map(a => <option key={`area_${a}`} value={a}>{a}</option>)}
                     </optgroup>
-                    <optgroup label="🏛️ محافظات مصر (27 محافظة)">
+                    <optgroup label=" محافظات مصر (27 محافظة)">
                       {EGYPT_CITIES.map(c => <option key={`gov_${c}`} value={c}>محافظة {c}</option>)}
                     </optgroup>
                   </select>
@@ -521,7 +521,7 @@ const StationModal = ({
 
                   <div className="flex gap-2 pt-1">
                     <button type="submit" disabled={isSubmitting} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-black flex justify-center items-center gap-2 shadow-sm">
-                      {isSubmitting ? <Loader2 size={14} className="animate-spin"/> : (isAdmin ? 'حفظ وتغذية بيسو ✅' : 'إرسال للاعتماد 🚀')}
+                      {isSubmitting ? <Loader2 size={14} className="animate-spin"/> : (isAdmin ? 'حفظ وتغذية بيسو ' : 'إرسال للاعتماد ')}
                     </button>
                     <button type="button" onClick={() => setIsAddingRoute(false)} className="px-4 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">إلغاء</button>
                   </div>
@@ -570,7 +570,7 @@ const StationModal = ({
 
                           {route.boardingHint && (
                             <p className="text-xs font-bold text-indigo-500 dark:text-indigo-400 mt-0.5">
-                              📍 يركب من: {route.boardingHint}
+                               يركب من: {route.boardingHint}
                             </p>
                           )}
                           

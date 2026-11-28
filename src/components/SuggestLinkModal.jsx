@@ -55,7 +55,7 @@ const SuggestLinkModal = ({ user, stations = [], links = [], initialFromId = '',
         createdBy: user.uid,
         createdAt: Date.now(), updatedAt: Date.now()
       });
-      triggerToast('شكراً! اقتراحك وصل للإدارة وهيظهر بعد المراجعة 🙏');
+      triggerToast('شكراً! اقتراحك وصل للإدارة وهيظهر بعد المراجعة ');
       onClose();
     } catch (err) {
       console.error(err);

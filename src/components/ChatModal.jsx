@@ -31,11 +31,11 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
   const bgInput = isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400 focus:border-indigo-500' : 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500';
 
   const quickReplies = [
-    "أنا في الطريق 🚗",
-    "وصلت المكان 📍",
+    "أنا في الطريق ",
+    "وصلت المكان ",
     "قدامي 5 دقايق ⏱️",
-    "ممكن تبعت اللوكيشن؟ 📌",
-    "تمام، في انتظارك 👍"
+    "ممكن تبعت اللوكيشن؟ ",
+    "تمام، في انتظارك "
   ];
 
   // فتح صندوق التفاوض تلقائياً عند الضغط على زر (تفاوض) من كارت الرحلة
@@ -198,7 +198,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
 
       setHasRatedCurrentTrip(true);
       setReviewComment('');
-      triggerToast('تم نشر تقييمك ورأيك في بروفايل العميل بنجاح! ⭐');
+      triggerToast('تم نشر تقييمك ورأيك في بروفايل العميل بنجاح! ');
     } catch (e) {
       triggerToast('حدث خطأ أثناء إرسال التقييم');
     } finally {
@@ -209,7 +209,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
   const sendTextMessage = async (textToSend) => {
     if (!textToSend?.trim() || !baseChatData?.chatId) return;
     if (userData && (userData.isBanned || (userData.fullBanUntil && Number(userData.fullBanUntil) > Date.now()) || (userData.chatBanUntil && Number(userData.chatBanUntil) > Date.now()))) {
-      triggerToast('🚫 حسابك مقيد حالياً من إرسال الرسائل بقرار من الإدارة');
+      triggerToast(' حسابك مقيد حالياً من إرسال الرسائل بقرار من الإدارة');
       return;
     }
     const chatId = baseChatData.chatId;
@@ -307,7 +307,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                   {liveChatInfo?.otherPersonVerified && <ShieldCheck size={14} className="text-emerald-300 shrink-0" title="موثق"/>}
                 </div>
                 <span className="text-xs text-indigo-100 font-bold truncate opacity-90">
-                  {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق 🛡️' : `${liveChatInfo?.tripInfo || 'محادثة'} • اضغط لعرض البروفايل`}
+                  {isSupportChat ? 'محادثة رسمية مع إدارة التطبيق ' : `${liveChatInfo?.tripInfo || 'محادثة'} • اضغط لعرض البروفايل`}
                 </span>
               </div>
             </div>
@@ -359,7 +359,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 <h4 className="font-black text-sm text-slate-900 dark:text-white">الكابتن أبلغ بوصوله!</h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">هل تقابلت معه وبدأتم الرحلة بسلام؟</p>
                 <div className="flex gap-2 mt-3">
-                  <button onClick={() => onActionClick('start_trip')} className="flex-1 bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-emerald-600">نعم، بدأنا ✅</button>
+                  <button onClick={() => onActionClick('start_trip')} className="flex-1 bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-emerald-600">نعم، بدأنا </button>
                   <button onClick={() => setShowPassengerConfirm(false)} className="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-bold">ليس بعد</button>
                 </div>
               </div>
@@ -369,7 +369,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
 
         {reqStatus === 'blocked' ? (
           <div className="p-4 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-center font-bold text-xs border-b border-rose-200 dark:border-rose-800">
-            تم حظر التعامل في هذا الشات 🚫
+            تم حظر التعامل في هذا الشات 
           </div>
         ) : (
           !liveChatInfo?.isGroup && !isSupportChat && (
@@ -380,7 +380,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-indigo-600 dark:text-indigo-300">
-                      👤 المرسل: <strong className="font-black">{senderFullName}</strong>
+                       المرسل: <strong className="font-black">{senderFullName}</strong>
                     </span>
                     {liveChatInfo?.requestedSeats > 1 && (
                       <span className="bg-indigo-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
@@ -414,7 +414,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                         onClick={() => onActionClick('request', { requestedSeats: 1, proposedPrice: originalTripPrice || null })} 
                         className="flex-1 bg-indigo-600 text-white font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-md hover:bg-indigo-700 active:scale-95 transition-transform"
                       >
-                        طلب انضمام {originalTripPrice ? `(${originalTripPrice} ج)` : ''} 🙋‍♂️
+                        طلب انضمام {originalTripPrice ? `(${originalTripPrice} ج)` : ''} 
                       </button>
                       <button
                         type="button"
@@ -504,7 +504,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                         })}
                         className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md active:scale-95 transition-transform"
                       >
-                        إرسال العرض وطلب الانضمام ({negotiatedSeats} مقعد • {negotiatedPrice || originalTripPrice} ج) 🚀
+                        إرسال العرض وطلب الانضمام ({negotiatedSeats} مقعد • {negotiatedPrice || originalTripPrice} ج) 
                       </button>
                     </div>
                   )}
@@ -518,7 +518,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
               {reqStatus === 'pending' && isRequestSender && ( 
                 <div className="flex items-center justify-between gap-2 bg-amber-50 dark:bg-amber-900/20 p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/50">
                   <p className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><Loader2 size={14} className="animate-spin"/> بانتظار موافقة ({liveChatInfo?.otherPersonName?.split(' ')[0]})</p>
-                  <button onClick={() => onActionClick('cancel_request')} className="px-3 py-1.5 bg-rose-100 text-rose-600 hover:bg-rose-200 dark:bg-rose-900/50 rounded-lg text-xs font-bold active:scale-95 transition-transform">إلغاء الطلب 🔙</button>
+                  <button onClick={() => onActionClick('cancel_request')} className="px-3 py-1.5 bg-rose-100 text-rose-600 hover:bg-rose-200 dark:bg-rose-900/50 rounded-lg text-xs font-bold active:scale-95 transition-transform">إلغاء الطلب </button>
                 </div> 
               )}
               
@@ -526,24 +526,24 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-1.5">
                     <button onClick={() => onActionClick('accept')} className="flex-1 bg-emerald-500 text-white font-black py-2.5 px-2 rounded-xl text-xs active:scale-95 transition-transform hover:bg-emerald-600 shadow-sm">
-                      {hasCustomPriceProposal ? `قبول بسعر (${liveChatInfo.proposedPrice} ج) ✅` : `قبول طلب (${senderFullName.split(' ')[0]}) ✅`}
+                      {hasCustomPriceProposal ? `قبول بسعر (${liveChatInfo.proposedPrice} ج) ` : `قبول طلب (${senderFullName.split(' ')[0]}) `}
                     </button>
                     {hasCustomPriceProposal && originalTripPrice > 0 && (
                       <button onClick={() => onActionClick('accept_original_price')} className="flex-1 bg-indigo-600 text-white font-black py-2.5 px-2 rounded-xl text-xs active:scale-95 transition-transform hover:bg-indigo-700 shadow-sm">
-                        قبول بالسعر الأصلي ({originalTripPrice} ج) 🔒
+                        قبول بالسعر الأصلي ({originalTripPrice} ج) 
                       </button>
                     )}
                     <button onClick={() => onActionClick('reject')} className="px-4 bg-rose-500 text-white font-black py-2.5 rounded-xl text-xs active:scale-95 transition-transform hover:bg-rose-600 shadow-sm">
-                      رفض ❌
+                      رفض 
                     </button>
                   </div>
                 </div>
               )}
               
-              {reqStatus === 'accepted' && isActualDriver && ( <button onClick={() => onActionClick('start_moving')} className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">أنا في الطريق نحو العميل 🚙</button> )}
-              {reqStatus === 'moving' && isActualDriver && ( <button onClick={() => onActionClick('arrive')} className="w-full bg-amber-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إبلاغ بالوصول لنقطة الالتقاء 📍</button> )}
-              {reqStatus === 'arrived' && isActualDriver && ( <button onClick={() => onActionClick('start_trip')} className="w-full bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">بدء الرحلة رسمياً 🛣️</button> )}
-              {reqStatus === 'in_progress_trip' && isActualDriver && ( <button onClick={() => onActionClick('complete')} className="w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إنهاء الرحلة بنجاح ✅</button> )}
+              {reqStatus === 'accepted' && isActualDriver && ( <button onClick={() => onActionClick('start_moving')} className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">أنا في الطريق نحو العميل </button> )}
+              {reqStatus === 'moving' && isActualDriver && ( <button onClick={() => onActionClick('arrive')} className="w-full bg-amber-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إبلاغ بالوصول لنقطة الالتقاء </button> )}
+              {reqStatus === 'arrived' && isActualDriver && ( <button onClick={() => onActionClick('start_trip')} className="w-full bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">بدء الرحلة رسمياً </button> )}
+              {reqStatus === 'in_progress_trip' && isActualDriver && ( <button onClick={() => onActionClick('complete')} className="w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform shadow-md">إنهاء الرحلة بنجاح </button> )}
               
               {!isActualDriver && isApprovedState && (
                 <div className="flex justify-between items-center px-3 py-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800/50">
@@ -558,7 +558,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
               {reqStatus === 'completed' && (
                 <div className="flex flex-col gap-2">
                   <div className="text-center text-emerald-500 font-bold text-xs p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800">
-                    الحمد لله على السلامة! الرحلة مكتملة ✅
+                    الحمد لله على السلامة! الرحلة مكتملة 
                   </div>
                   
                   {!hasRatedCurrentTrip && liveChatInfo?.otherPersonId && liveChatInfo.otherPersonId !== 'system' && !liveChatInfo?.isGroup && (
@@ -593,18 +593,18 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                         disabled={isSubmittingReview}
                         className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5"
                       >
-                        {isSubmittingReview ? <Loader2 size={14} className="animate-spin"/> : 'إرسال التقييم والرأي ⭐'}
+                        {isSubmittingReview ? <Loader2 size={14} className="animate-spin"/> : 'إرسال التقييم والرأي '}
                       </button>
                     </form>
                   )}
                 </div>
               )}
 
-              {reqStatus === 'cancelled' && <div className="text-rose-500 font-bold text-xs p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200 dark:border-rose-800">تم إلغاء الطلب 🚫</div>}
+              {reqStatus === 'cancelled' && <div className="text-rose-500 font-bold text-xs p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200 dark:border-rose-800">تم إلغاء الطلب </div>}
               {reqStatus === 'rejected' && (
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 text-rose-500 font-bold text-xs p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200 dark:border-rose-800">عذراً، تم رفض الطلب ❌</div>
-                  <button onClick={() => setShowNegotiationBox(true)} className="px-4 py-3 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700">تقديم عرض جديد 🔄</button>
+                  <div className="flex-1 text-rose-500 font-bold text-xs p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200 dark:border-rose-800">عذراً، تم رفض الطلب </div>
+                  <button onClick={() => setShowNegotiationBox(true)} className="px-4 py-3 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700">تقديم عرض جديد </button>
                 </div>
               )}
             </div>

@@ -274,7 +274,7 @@ function createEngine(stations, links, isAdmin) {
     cheap: (e) => (e.fare ?? 10) + (e.minutes || 15) * 0.04 + 0.5,
     direct: (e) => 100 + (e.minutes || 15)
   };
-  const TAG_LABEL = { fast: 'الأسرع ⏱️', cheap: 'الأرخص 💰', direct: 'أقل تبديل 🎯' };
+  const TAG_LABEL = { fast: 'الأسرع ⏱️', cheap: 'الأرخص ', direct: 'أقل تبديل ' };
 
   const plan = (oRes, dRes) => {
     const targets = new Set(dRes.candidates.map(c => c.st.id));
@@ -487,30 +487,30 @@ const BESO_CONVERSATIONAL_INTENTS = [
     id: 'greeting',
     keywords: ['اهلا', 'سلام عليكم', 'السلام عليكم', 'صباح الخير', 'مساء الخير', 'ازيك', 'عامل ايه', 'اخبارك', 'مرحبا', 'هاي', 'الو', 'يا بيسو'],
     replies: [
-      `أهلاً بيك يا بطل في "طريقنا"! 👋🤖\nأنا "بيسو"، قولي مكانك فين ورايح فين وهطلعلك أسرع وأرخص طريق من خريطة المواقف الحية!`,
-      `وعليكم السلام ورحمة الله! يا مرحب بيك في "طريقنا" 🚀.. اكتبلي (من كذا لـ كذا) وهجبلك المواصلة بالتفصيل.`
+      `أهلاً بيك يا بطل في "طريقنا"! \nأنا "بيسو"، قولي مكانك فين ورايح فين وهطلعلك أسرع وأرخص طريق من خريطة المواقف الحية!`,
+      `وعليكم السلام ورحمة الله! يا مرحب بيك في "طريقنا" .. اكتبلي (من كذا لـ كذا) وهجبلك المواصلة بالتفصيل.`
     ]
   },
   {
     id: 'app_purpose',
     keywords: ['هدف التطبيق', 'فكره التطبيق', 'فكرة التطبيق', 'يعني ايه طريقنا', 'ابلكيشن ايه ده', 'بيعمل ايه', 'لازمته ايه', 'فكرته ايه', 'شرح التطبيق', 'عن التطبيق'],
     replies: [
-      `فكرة "طريقنا" ببساطة 🎯:\n1️⃣ **مشاركة المشاوير:** كباتن وركاب في نفس الطريق بيوفروا مصاريف المشوار.\n2️⃣ **توصيل الأمانات 📦:** شحن سريع مع مسافرين في نفس اليوم.\n3️⃣ **خريطة المواقف والنقاط التبادلية 🚏:** دليل حي للمواقف ونقاط التبديل والتعريفة، وأنا بحسبلك أسرع وأرخص طريق بينها!`
+      `فكرة "طريقنا" ببساطة :\n1️⃣ **مشاركة المشاوير:** كباتن وركاب في نفس الطريق بيوفروا مصاريف المشوار.\n2️⃣ **توصيل الأمانات :** شحن سريع مع مسافرين في نفس اليوم.\n3️⃣ **خريطة المواقف والنقاط التبادلية :** دليل حي للمواقف ونقاط التبديل والتعريفة، وأنا بحسبلك أسرع وأرخص طريق بينها!`
     ]
   },
   {
     id: 'thanks',
     keywords: ['شكرا', 'تسلم', 'ربنا يخليك', 'ممتاز', 'شاطر', 'جدع', 'الله ينور', 'عاش', 'حبيبي'],
     replies: [
-      `حبيبي يا بطل، العفو! 🤍🤖 توصل بالسلامة دايماً.`,
-      `أقل واجب يا صاحبي! أنا متحدث لحظياً بأي خط جديد بينزل على الخريطة 🚀`
+      `حبيبي يا بطل، العفو! توصل بالسلامة دايماً.`,
+      `أقل واجب يا صاحبي! أنا متحدث لحظياً بأي خط جديد بينزل على الخريطة `
     ]
   }
 ];
 
 
 
-const KIND_ICON = { ride: '🚐', bus: '🚌', metro: '🚇', walk: '🚶', microbus: '🚐', taxi: '🚕' };
+const KIND_ICON = { ride: '', bus: '', metro: '', walk: '', microbus: '', taxi: '' };
 const fareTxt = (e) => (e.fare == null ? 'أجرة غير مسجلة' : `${e.fare} ج`);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const locate = () => new Promise(resolve => {
@@ -565,16 +565,16 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     {
       id: 'welcome',
       sender: 'beso',
-      text: `أهلاً بيك يا بطل! أنا "بيسو" 🤖 مساعدك الذكي في "طريقنا".\n\nأنا مربوط لحظياً بـ (${approvedStations.length}) موقف ونقطة تبادلية وبحسبلك **أسرع** و**أرخص** طريق بينهم، حتى لو محتاج تبديل أكتر من مرة 🔄\n\n🔹 جرب: **"من الدقي لأكتوبر"** أو **"أنا في المنيب ورايح هايبر وان"**\n🔹 لو الموقع شغال، اكتب بس **"رايح الحصري"** وأنا أبدأ من مكانك لحد ما أقرب نقطة ليك.\n🔹 أو اكتب اسم أي مكان وأقولك الخطوط اللي بتطلع منه.\n🔹 وبعد أي إجابة اطلب: **أرخص** / **أسرع** / **اعكس الاتجاه**.`,
-      suggestions: ['أقرب موقف ليا 📍', 'من الدقي لأكتوبر', 'النقاط التبادلية 🔄']
+      text: `أهلاً بيك يا بطل! أنا "بيسو" مساعدك الذكي في "طريقنا".\n\nأنا مربوط لحظياً بـ (${approvedStations.length}) موقف ونقطة تبادلية وبحسبلك **أسرع** و**أرخص** طريق بينهم، حتى لو محتاج تبديل أكتر من مرة \n\n جرب: **"من الدقي لأكتوبر"** أو **"أنا في المنيب ورايح هايبر وان"**\n لو الموقع شغال، اكتب بس **"رايح الحصري"** وأنا أبدأ من مكانك لحد ما أقرب نقطة ليك.\n أو اكتب اسم أي مكان وأقولك الخطوط اللي بتطلع منه.\n وبعد أي إجابة اطلب: **أرخص** / **أسرع** / **اعكس الاتجاه**.`,
+      suggestions: ['أقرب موقف ليا ', 'من الدقي لأكتوبر', 'النقاط التبادلية ']
     }
   ]);
   const messagesEndRef = useRef(null);
 
   const quickQuestions = [
-    'أقرب موقف أو نقطة تبادلية ليا؟ 📍',
-    'إيه النقاط التبادلية المتسجلة؟ 🔄',
-    'إيه فكرة التطبيق ده؟ 💡'
+    'أقرب موقف أو نقطة تبادلية ليا؟ ',
+    'إيه النقاط التبادلية المتسجلة؟ ',
+    'إيه فكرة التطبيق ده؟ '
   ];
 
   // ------------------------------------------------------------------
@@ -630,7 +630,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
   // ------------------------------------------------------------------
   // تنسيق الردود
   // ------------------------------------------------------------------
-  const stationLine = (st) => `${st.nodeType === 'hub' ? '🔄' : (st.nodeType === 'stop' ? '📍' : '🚏')} **${st.name}**`;
+  const stationLine = (st) => `${st.nodeType === 'hub' ? '' : (st.nodeType === 'stop' ? '' : '')} **${st.name}**`;
 
   const describePlace = (res) => {
     const top = res.candidates.slice(0, 3);
@@ -639,27 +639,27 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       const conn = edges.map(e => `${engine.byId.get(e.to)?.name} (${fareTxt(e)}${e.minutes ? ` • ~${e.minutes} د` : ''})`).join('\n   • ');
       const uc = ctxRef.current.userCoords;
       const dUser = uc ? engine.nearestTo(uc, 500, 500).find(x => x.st.id === st.id) : null;
-      const distTxt = dUser ? ` • 📏 ${dUser.d < 1 ? `${Math.round(dUser.d * 1000)} م` : `${dUser.d.toFixed(1)} كم`} منك` : '';
+      const distTxt = dUser ? ` • ${dUser.d < 1 ? `${Math.round(dUser.d * 1000)} م` : `${dUser.d.toFixed(1)} كم`} منك` : '';
       return `${stationLine(st)} — ${st.location}${distTxt}` +
-        (st.transferHint ? `\n💡 ${st.transferHint}` : '') +
-        (conn ? `\n🚐 بيوصلك مباشرة لـ:\n   • ${conn}` : '\n⚠️ مفيش خطوط مربوطة بالنقطة دي لسه.');
+        (st.transferHint ? `\n ${st.transferHint}` : '') +
+        (conn ? `\n بيوصلك مباشرة لـ:\n • ${conn}` : '\n مفيش خطوط مربوطة بالنقطة دي لسه.');
     });
     const more = res.candidates.length > 3 ? `\n\n… وفيه ${res.candidates.length - 3} نقطة تانية في المنطقة دي.` : '';
-    return { text: `🔍 **${engine.labelOf(res)}**\n\n${lines.join('\n\n')}${more}`, stations: top.map(x => x.st) };
+    return { text: ` **${engine.labelOf(res)}**\n\n${lines.join('\n\n')}${more}`, stations: top.map(x => x.st) };
   };
 
   const formatRoute = (oRes, dRes, planResult, pref) => {
     const oLabel = engine.labelOf(oRes), dLabel = engine.labelOf(dRes);
 
     if (planResult.same) {
-      return { text: `🤔 **(${oLabel})** و **(${dLabel})** هما نفس النقطة أو قريبين جداً من بعض.\nجرب تحدد مكان أبعد شوية، أو قولي رايح فين بالظبط.`, stations: dRes.candidates.slice(0, 2).map(c => c.st) };
+      return { text: ` **(${oLabel})** و **(${dLabel})** هما نفس النقطة أو قريبين جداً من بعض.\nجرب تحدد مكان أبعد شوية، أو قولي رايح فين بالظبط.`, stations: dRes.candidates.slice(0, 2).map(c => c.st) };
     }
 
     if (!planResult.options.length) {
       const oN = oRes.candidates.slice(0, 2).map(c => `**${c.st.name}**`).join(' أو ');
       const dN = dRes.candidates.slice(0, 2).map(c => `**${c.st.name}**`).join(' أو ');
       return {
-        text: `🧩 لقيت النقطتين على الخريطة (${oN} ⬅️ ${dN}) بس **مفيش مسار مربوط بينهم** في الداتا لسه، حتى بالتبديل.\n\n💡 تقدر تضيف الرابط الناقص من (خريطة GIS) في لوحة الأدمن، أو تضغط **✏️ إضافة إرشاد** تحت رسالتي وتكتب الخط وأنا هشتغل بيه فوراً.`,
+        text: ` لقيت النقطتين على الخريطة (${oN} ${dN}) بس **مفيش مسار مربوط بينهم** في الداتا لسه، حتى بالتبديل.\n\n تقدر تضيف الرابط الناقص من (خريطة GIS) في لوحة الأدمن، أو تضغط ** إضافة إرشاد** تحت رسالتي وتكتب الخط وأنا هشتغل بيه فوراً.`,
         stations: [...oRes.candidates.slice(0, 2), ...dRes.candidates.slice(0, 2)].map(c => c.st)
       };
     }
@@ -673,28 +673,28 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       const from = engine.byId.get(e.from), to = engine.byId.get(e.to);
       const boarding = engine.boardingFor(e.from, e.to);
       const note = e.note && !e.note.includes('⇄') ? e.note : '';
-      let t = `${i + 1}️⃣ من **${from.name}** اركب ${KIND_ICON[e.kind] || '🚐'} ⬅️ **${to.name}**\n   💰 ${fareTxt(e)}${e.minutes ? ` • ⏱️ ~${e.minutes} د` : ''}`;
-      if (i === 0 && from.transferHint) t += `\n   💡 ${from.transferHint}`;
-      if (boarding) t += `\n   📍 تركب من: ${boarding}`;
-      if (note) t += `\n   📝 ${note}`;
-      if (i < m.edges.length - 1 && to.transferHint) t += `\n🔄 **بدّل في ${to.name}:** ${to.transferHint}`;
-      else if (i < m.edges.length - 1) t += `\n🔄 **بدّل هنا** وكمّل للخط اللي بعده.`;
+      let t = `${i + 1}️⃣ من **${from.name}** اركب ${KIND_ICON[e.kind] || ''} **${to.name}**\n ${fareTxt(e)}${e.minutes ? ` • ⏱️ ~${e.minutes} د` : ''}`;
+      if (i === 0 && from.transferHint) t += `\n    ${from.transferHint}`;
+      if (boarding) t += `\n تركب من: ${boarding}`;
+      if (note) t += `\n ${note}`;
+      if (i < m.edges.length - 1 && to.transferHint) t += `\n **بدّل في ${to.name}:** ${to.transferHint}`;
+      else if (i < m.edges.length - 1) t += `\n **بدّل هنا** وكمّل للخط اللي بعده.`;
       return t;
     }).join('\n\n');
 
     const fareStr = m.fareMissing ? `${m.fare}+ ج (في خط أجرته مش مسجلة)` : `${m.fare} ج`;
     const tagStr = m.tags.map(t => engine.TAG_LABEL[t]).join(' + ');
-    const header = `🎯 **${tagStr}** من (${oLabel}) إلى (${dLabel})`;
-    const summary = `⏱️ ~${m.minutes} دقيقة • 💰 ${fareStr} • 🔄 ${m.legs > 1 ? `${m.legs - 1} تبديل` : 'من غير تبديل'}`;
+    const header = ` **${tagStr}** من (${oLabel}) إلى (${dLabel})`;
+    const summary = `⏱️ ~${m.minutes} دقيقة • ${fareStr} • ${m.legs > 1 ? `${m.legs - 1} تبديل` : 'من غير تبديل'}`;
     const last = engine.byId.get(m.edges[m.edges.length - 1].to);
 
     const altLines = others.map(o => {
-      const names = [engine.byId.get(o.edges[0].from).name, ...o.edges.map(e => engine.byId.get(e.to).name)].join(' ⬅️ ');
-      return `• **${o.tags.map(t => engine.TAG_LABEL[t]).join(' + ')}:** ${names}\n   ⏱️ ~${o.minutes} د • 💰 ${o.fare}${o.fareMissing ? '+' : ''} ج`;
+      const names = [engine.byId.get(o.edges[0].from).name, ...o.edges.map(e => engine.byId.get(e.to).name)].join(' ');
+      return `• **${o.tags.map(t => engine.TAG_LABEL[t]).join(' + ')}:** ${names}\n ⏱️ ~${o.minutes} د • ${o.fare}${o.fareMissing ? '+' : ''} ج`;
     });
 
-    const text = `${header}\n${summary}\n\n${legsText}\n\n🏁 **هتوصل عند:** ${last.name}` +
-      (altLines.length ? `\n\n🔀 **بدائل تانية:**\n${altLines.join('\n')}` : '');
+    const text = `${header}\n${summary}\n\n${legsText}\n\n **هتوصل عند:** ${last.name}` +
+      (altLines.length ? `\n\n **بدائل تانية:**\n${altLines.join('\n')}` : '');
 
     const stationsOnPath = [engine.byId.get(m.edges[0].from), ...m.edges.map(e => engine.byId.get(e.to))].filter(Boolean);
     return { text, stations: stationsOnPath };
@@ -713,7 +713,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     const guideBlock = (() => {
       const hits = matchGuides(customGuides, queryText);
       if (!hits.length) return '';
-      return hits.slice(0, 2).map(g => `📌 **إرشاد معتمد${g.autoApproved ? ' (بتأييد المستخدمين)' : ' من الإدارة'} (${g.placeKeywords}):**\n${g.correctedInfo}`).join('\n\n');
+      return hits.slice(0, 2).map(g => ` **إرشاد معتمد${g.autoApproved ? ' (بتأييد المستخدمين)' : ' من الإدارة'} (${g.placeKeywords}):**\n${g.correctedInfo}`).join('\n\n');
     })();
     const withGuide = (r) => (guideBlock ? { ...r, text: `${r.text}\n\n${guideBlock}` } : r);
 
@@ -731,12 +731,12 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
         centerLabel = 'موقعك';
       }
       if (!center) {
-        return reply(`📍 ${locErrorText(locate.lastError)}\nاكتبلي أنت فين وأنا أطلعلك أقرب نقاط، مثلاً: **"أقرب موقف للدقي"**.`);
+        return reply(` ${locErrorText(locate.lastError)}\nاكتبلي أنت فين وأنا أطلعلك أقرب نقاط، مثلاً: **"أقرب موقف للدقي"**.`);
       }
       const near = engine.nearestTo(center, 5, 25);
       if (!near.length) return reply(`مفيش مواقف مسجلة قريبة من (${centerLabel}) في الداتا لسه.`);
       const lines = near.map(x => `• ${stationLine(x.st)} — ${x.d < 1 ? `${Math.round(x.d * 1000)} م` : `${x.d.toFixed(1)} كم`} (${x.st.location})`).join('\n');
-      return reply(`📍 **أقرب نقاط من (${centerLabel}):**\n\n${lines}`, {
+      return reply(` **أقرب نقاط من (${centerLabel}):**\n\n${lines}`, {
         matchedStations: near.slice(0, 4).map(x => x.st),
         suggestions: near.slice(0, 2).map(x => x.st.name)
       });
@@ -745,12 +745,12 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     // 2) "استخدم موقعي" (بعد ما بيسو يسأل عن مكانك)
     if (/^(استخدم|حدد|خد|خذ)\s*موقعي( الحالي)?$|^(موقعي|مكاني) الحالي$/.test(nq)) {
       const c = await ensureCoords(true);
-      if (!c) return reply(`😕 ${locErrorText(locate.lastError)}\nأو اكتبلي مكانك يدوي (مثال: **من الدقي**).`);
+      if (!c) return reply(` ${locErrorText(locate.lastError)}\nأو اكتبلي مكانك يدوي (مثال: **من الدقي**).`);
       if (ctx.pendingDest) {
         const dRes = ctx.pendingDest; ctx.pendingDest = null;
         return routeReply(await fromMyLocation(c), dRes, null);
       }
-      return reply(`تمام، حددت موقعك ✅ قولي رايح فين.`, { suggestions: ['أقرب موقف ليا 📍'] });
+      return reply(`تمام، حددت موقعك قولي رايح فين.`, { suggestions: ['أقرب موقف ليا '] });
     }
 
     // 3) النقاط التبادلية
@@ -759,10 +759,10 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       const hubs = approvedStations.filter(s => s.nodeType === 'hub')
         .sort((a, b) => engine.degree(b.id) - engine.degree(a.id));
       if (!hubs.length) {
-        return reply(`حالياً مفيش نقاط متصنفة كـ "نقطة تبادلية 🔄" في لوحة التحكم.`);
+        return reply(`حالياً مفيش نقاط متصنفة كـ "نقطة تبادلية " في لوحة التحكم.`);
       }
-      const txt = hubs.slice(0, 12).map((h, i) => `${i + 1}. **${h.name}** (${h.location}) — 🔗 ${engine.degree(h.id)} اتصال${h.transferHint ? `\n   💡 ${h.transferHint}` : ''}`).join('\n');
-      return reply(`🔄 **النقاط التبادلية مرتبة بعدد اتصالاتها (${hubs.length}):**\n\n${txt}${hubs.length > 12 ? `\n\n… و${hubs.length - 12} نقطة تانية.` : ''}`, { matchedStations: hubs.slice(0, 4) });
+      const txt = hubs.slice(0, 12).map((h, i) => `${i + 1}. **${h.name}** (${h.location}) — ${engine.degree(h.id)} اتصال${h.transferHint ? `\n ${h.transferHint}` : ''}`).join('\n');
+      return reply(` **النقاط التبادلية مرتبة بعدد اتصالاتها (${hubs.length}):**\n\n${txt}${hubs.length > 12 ? `\n\n… و${hubs.length - 12} نقطة تانية.` : ''}`, { matchedStations: hubs.slice(0, 4) });
     }
 
     // 4) الدردشة (بالمطابقة الكاملة للكلمة عشان "هايبر" ما تتفهمش "هاي")
@@ -826,8 +826,8 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
         return { ...r, text: `(افترضت إنك في **${engine.labelOf(areaRes)}** حسب بيانات حسابك)\n\n${r.text}` };
       }
       ctx.pendingDest = dest;
-      return reply(`تمام، رايح **(${engine.labelOf(dest)})** 🎯\nقولي هتركب منين؟ (مثال: **من الدقي**) أو اضغط تحت وأنا أستخدم موقعك.`, {
-        suggestions: ['استخدم موقعي 📍'],
+      return reply(`تمام، رايح **(${engine.labelOf(dest)})** \nقولي هتركب منين؟ (مثال: **من الدقي**) أو اضغط تحت وأنا أستخدم موقعك.`, {
+        suggestions: ['استخدم موقعي '],
         matchedStations: dest.candidates.slice(0, 3).map(c => c.st)
       });
     }
@@ -842,7 +842,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     if (origin && !dest) {
       ctx.pendingOrigin = origin;
       const info = describePlace(origin);
-      return withGuide(reply(`أنت في **(${engine.labelOf(origin)})** 👍\n\n${info.text}\n\nقولي بقى رايح فين عشان أحسبلك أسرع وأرخص طريق؟`, { matchedStations: info.stations }));
+      return withGuide(reply(`أنت في **(${engine.labelOf(origin)})** \n\n${info.text}\n\nقولي بقى رايح فين عشان أحسبلك أسرع وأرخص طريق؟`, { matchedStations: info.stations }));
     }
 
     // مسار كامل
@@ -857,15 +857,15 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
 
     if (guideBlock) return reply(guideBlock);
 
-    return reply(`مفهمتش قصدك 🤔 قولي أنت فين ورايح فين؟ مثلاً: **"من الصحراوي لأكتوبر"** أو **"من الدقي للحصري"**، أو اكتب اسم موقف أعرفك خطوطه.`, {
-      suggestions: ['من الدقي لأكتوبر', 'النقاط التبادلية 🔄']
+    return reply(`مفهمتش قصدك قولي أنت فين ورايح فين؟ مثلاً: **"من الصحراوي لأكتوبر"** أو **"من الدقي للحصري"**، أو اكتب اسم موقف أعرفك خطوطه.`, {
+      suggestions: ['من الدقي لأكتوبر', 'النقاط التبادلية ']
     });
 
     // ---- دوال مساعدة داخلية ----
     function didYouMean(text, res) {
       const sug = (res && res.suggestions) || [];
       const sugTxt = sug.length ? `\n\nقصدك واحد من دول؟\n${sug.map(s => `• **${s.name}**`).join('\n')}` : '';
-      return `مش لاقي مكان اسمه **(${text})** في خريطة المواقف 🧐${sugTxt}\n\nلو المكان ده موجود فعلاً قولي اسمه بشكل تاني، أو ضيفه من (خريطة GIS).`;
+      return `مش لاقي مكان اسمه **(${text})** في خريطة المواقف ${sugTxt}\n\nلو المكان ده موجود فعلاً قولي اسمه بشكل تاني، أو ضيفه من (خريطة GIS).`;
     }
   };
 
@@ -884,7 +884,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
   const routeReply = async (oRes, dRes, pref) => {
     const ctx = ctxRef.current;
     if (!oRes?.candidates?.length || !dRes?.candidates?.length) {
-      return { text: 'مقدرتش أحدد نقطة الانطلاق أو الوصول 🤔 جرب تكتب (من كذا لكذا).', queryContext: '' };
+      return { text: 'مقدرتش أحدد نقطة الانطلاق أو الوصول جرب تكتب (من كذا لكذا).', queryContext: '' };
     }
     const planResult = engine.plan(oRes, dRes);
     ctx.last = { o: oRes, d: dRes, pref: pref || (ctx.last && ctx.last.pref) || 'fast' };
@@ -894,13 +894,13 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       const c = oRes.candidates.find(x => x.st.id === startId);
       if (c) {
         const dist = c.dKm < 1 ? `${Math.round(c.dKm * 1000)} م` : `${c.dKm.toFixed(1)} كم`;
-        out.text = `📍 **من موقعك الحالي** — أقرب نقطة ليك: **${c.st.name}** (${dist}${c.extra ? ` • ~${c.extra} د مشي` : ''})\n\n${out.text}`;
+        out.text = ` **من موقعك الحالي** — أقرب نقطة ليك: **${c.st.name}** (${dist}${c.extra ? ` • ~${c.extra} د مشي` : ''})\n\n${out.text}`;
       }
     }
     const sugg = [];
     if (planResult.options.length > 1) {
-      if (!planResult.options[0].tags.includes('cheap') || !pref) sugg.push('💰 أرخص طريق');
-      sugg.push('⚡ أسرع طريق');
+      if (!planResult.options[0].tags.includes('cheap') || !pref) sugg.push(' أرخص طريق');
+      sugg.push(' أسرع طريق');
     }
     sugg.push('↔️ اعكس الاتجاه');
     return {
@@ -926,7 +926,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       }]);
     } catch (err) {
       console.error(err);
-      setMessages(prev => [...prev, { id: Date.now() + '_b', sender: 'beso', text: 'حصلت مشكلة وأنا بحسب الطريق 😅 جرب تكتب السؤال تاني.' }]);
+      setMessages(prev => [...prev, { id: Date.now() + '_b', sender: 'beso', text: 'حصلت مشكلة وأنا بحسب الطريق جرب تكتب السؤال تاني.' }]);
     } finally {
       setIsTyping(false);
     }
@@ -940,12 +940,12 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     try {
       const userIsAdmin = Boolean(isAdmin);
       const r = await submitGuideSuggestion({ guides: customGuides, user, isAdmin: userIsAdmin, placeKeywords: correctionPlace, info: correctionText });
-      if (r.status === 'approved') setCorrectionSuccessMsg(r.auto ? `اتفق ${r.votes} مستخدمين فاتعتمد الإرشاد تلقائياً في ذاكرة بيسو! ✅` : 'تم الحفظ والاعتماد في ذاكرة بيسو! ✅');
-      else if (r.status === 'voted') setCorrectionSuccessMsg(`سجلت تأييدك 🗳️ (${r.votes}/${AUTO_APPROVE_VOTES}) — لما يوصل ${AUTO_APPROVE_VOTES} مستخدمين هيتعتمد تلقائياً.`);
-      else if (r.status === 'already') setCorrectionSuccessMsg('انت أيدت الإرشاد ده قبل كده 👍');
+      if (r.status === 'approved') setCorrectionSuccessMsg(r.auto ? `اتفق ${r.votes} مستخدمين فاتعتمد الإرشاد تلقائياً في ذاكرة بيسو! ` : 'تم الحفظ والاعتماد في ذاكرة بيسو! ');
+      else if (r.status === 'voted') setCorrectionSuccessMsg(`سجلت تأييدك  (${r.votes}/${AUTO_APPROVE_VOTES}) — لما يوصل ${AUTO_APPROVE_VOTES} مستخدمين هيتعتمد تلقائياً.`);
+      else if (r.status === 'already') setCorrectionSuccessMsg('انت أيدت الإرشاد ده قبل كده ');
       else setCorrectionSuccessMsg('شكراً! اتسجل اقتراحك، ولو مستخدمين تانيين أيدوه هيتعتمد تلقائياً ⏳');
     } catch (err) {
-      setCorrectionSuccessMsg('تعذر الحفظ دلوقتي، جرب تاني ❌');
+      setCorrectionSuccessMsg('تعذر الحفظ دلوقتي، جرب تاني ');
     } finally {
       setIsSubmittingCorrection(false);
       setTimeout(() => {
@@ -979,7 +979,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
                 <span className="text-xs font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full flex items-center gap-0.5"><Sparkles size={9}/> Live GIS</span>
               </div>
               <p className="text-xs text-indigo-100 font-bold">
-                {locStatus === 'ok' ? '📍 شايف موقعك — اسألني رايح فين' : locStatus === 'loading' ? '⏳ بحدد موقعك...' : locStatus === 'denied' ? '📍 الموقع مقفول — اكتب مكانك' : `أسرع وأرخص طريق بين ${approvedStations.length} نقطة 🧠`}
+                {locStatus === 'ok' ? ' شايف موقعك — اسألني رايح فين' : locStatus === 'loading' ? '⏳ بحدد موقعك...' : locStatus === 'denied' ? ' الموقع مقفول — اكتب مكانك' : `أسرع وأرخص طريق بين ${approvedStations.length} نقطة `}
               </p>
             </div>
           </div>
@@ -989,7 +989,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
         {locStatus !== 'ok' && (
           <div className={`px-3 py-2 shrink-0 flex items-center justify-between gap-2 border-b text-xs font-bold ${isDarkMode ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
             <span className="leading-snug">
-              {locStatus === 'loading' ? '⏳ بحدد موقعك... وافق على الإذن لو ظهرلك.' : (locStatus === 'denied' ? locErrorText(locError) : '📍 فعّل الموقع عشان أحسبلك الطريق من مكانك.')}
+              {locStatus === 'loading' ? '⏳ بحدد موقعك... وافق على الإذن لو ظهرلك.' : (locStatus === 'denied' ? locErrorText(locError) : ' فعّل الموقع عشان أحسبلك الطريق من مكانك.')}
             </span>
             <button
               type="button"
@@ -997,7 +997,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
               onClick={() => ensureCoords(true)}
               className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-black"
             >
-              📍 فعّل الموقع
+               فعّل الموقع
             </button>
           </div>
         )}
@@ -1026,7 +1026,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
                             <div className="text-right">
                               <h4 className="text-xs font-black">{st.name}</h4>
                               <p className="text-xs text-slate-400 font-bold">
-                                {st.nodeType === 'hub' ? 'نقطة تبادلية 🔄' : (st.nodeType === 'stop' ? 'نقطة 📍' : 'موقف 🚏')} • {st.location}
+                                {st.nodeType === 'hub' ? 'نقطة تبادلية ' : (st.nodeType === 'stop' ? 'نقطة ' : 'موقف ')} • {st.location}
                               </p>
                             </div>
                           </div>
@@ -1060,7 +1060,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
                         isEditingThis ? 'bg-amber-500 text-slate-950 border-amber-400' : (isDarkMode ? 'bg-slate-800/80 border-slate-700 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700')
                       }`}
                     >
-                      <Edit3 size={11} /> {isEditingThis ? 'إغلاق التعديل' : '✏️ إضافة أو تعديل إرشاد مباشر لبيسو'}
+                      <Edit3 size={11} /> {isEditingThis ? 'إغلاق التعديل' : ' إضافة أو تعديل إرشاد مباشر لبيسو'}
                     </button>
                   )}
 

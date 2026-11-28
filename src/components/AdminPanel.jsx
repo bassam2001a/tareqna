@@ -188,7 +188,7 @@ const BAN_DURATIONS = [
   { label: '3 أيام', hours: 72 },
   { label: 'أسبوع (7 أيام)', hours: 168 },
   { label: 'شهر (30 يوم)', hours: 720 },
-  { label: 'حظر دائم ♾️', hours: 876000 }
+  { label: 'حظر دائم ', hours: 876000 }
 ];
 
 const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, openAdminChat, realTrips = [], onOpenPublicProfile }) => {
@@ -330,10 +330,10 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
         await batch.commit();
       }
 
-      triggerToast(`تم مسح ${toDeleteIds.size} نقطة قديمة، وإضافة ${addedStationsCount} نقطة وربط ${linkedCount} مسار 🎉🗺️`);
+      triggerToast(`تم مسح ${toDeleteIds.size} نقطة قديمة، وإضافة ${addedStationsCount} نقطة وربط ${linkedCount} مسار `);
     } catch (e) {
       console.error(e);
-      triggerToast('حدث خطأ أثناء استيراد وربط الداتا ❌');
+      triggerToast('حدث خطأ أثناء استيراد وربط الداتا ');
     } finally {
       setIsSeedingData(false);
     }
@@ -353,9 +353,9 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
           await batch.commit();
         }
       }
-      triggerToast('تم حفظ التعديلات وتطبيقها بنجاح ✅');
+      triggerToast('تم حفظ التعديلات وتطبيقها بنجاح ');
     } catch (e) {
-      triggerToast('حدث خطأ أثناء التحديث ❌');
+      triggerToast('حدث خطأ أثناء التحديث ');
     } finally {
       setIsUpdatingUser(false);
     }
@@ -398,7 +398,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
         otherPersonName: 'الإدارة (الدعم الفني)', 
         otherPersonPhoto: appSettings?.logo || null, 
         otherPersonVerified: true,
-        tripInfo: 'الدعم الفني / الإدارة 🛡️',
+        tripInfo: 'الدعم الفني / الإدارة ',
         requestStatus: 'none',
         lastMessage: text, 
         lastSenderId: 'admin_support', 
@@ -423,11 +423,11 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
     );
 
     if (newVerified) {
-      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، تم مراجعة مستنداتك وتوثيق حسابك بنجاح ✅. نتمنى لك رحلات آمنة موفقة!`);
+      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، تم مراجعة مستنداتك وتوثيق حسابك بنجاح . نتمنى لك رحلات آمنة موفقة!`);
     } else if (forceState === false) {
-      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، نأسف لإبلاغك بأنه تم رفض مستندات التوثيق الخاصة بك ❌. يرجى رفع مستندات واضحة مرة أخرى أو الرد هنا للاستفسار.`);
+      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، نأسف لإبلاغك بأنه تم رفض مستندات التوثيق الخاصة بك . يرجى رفع مستندات واضحة مرة أخرى أو الرد هنا للاستفسار.`);
     } else if (!newVerified && forceState === null) {
-      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، نلفت انتباهك إلى أنه تم سحب علامة التوثيق من حسابك ❌. يرجى الرد هنا لمعرفة الأسباب.`);
+      await sendAutomatedMessage(targetUser.id, `مرحباً ${targetUser.name?.split(' ')[0]}، نلفت انتباهك إلى أنه تم سحب علامة التوثيق من حسابك . يرجى الرد هنا لمعرفة الأسباب.`);
     }
   };
 
@@ -439,7 +439,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
     );
 
     if (badgeTitle) {
-      await sendAutomatedMessage(targetUser.id, `تهانينا! 🎉 تم منحك شارة (${badgeTitle}) تقديراً لنشاطك وتميزك في التطبيق. استمر في التألق! 🌟`);
+      await sendAutomatedMessage(targetUser.id, `تهانينا!  تم منحك شارة (${badgeTitle}) تقديراً لنشاطك وتميزك في التطبيق. استمر في التألق! `);
     }
   };
 
@@ -453,7 +453,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
         { customBadge: requestedBadge, pendingBadgeClaim: null },
         { userBadge: requestedBadge }
       );
-      await sendAutomatedMessage(targetUser.id, `مبارك لك يا ${targetUser.name?.split(' ')[0]}! 🎉 تمت الموافقة على مطالبتك بالبونص وتفعيل شارة (${requestedBadge}) على حسابك وجميع رحلاتك بنجاح! 🏆`);
+      await sendAutomatedMessage(targetUser.id, `مبارك لك يا ${targetUser.name?.split(' ')[0]}!  تمت الموافقة على مطالبتك بالبونص وتفعيل شارة (${requestedBadge}) على حسابك وجميع رحلاتك بنجاح! `);
     } else {
       const updatedClaims = (targetUser.claimedBadges || []).filter(b => b !== requestedBadge);
       await updateDoc(doc(db, USERS_COLLECTION, targetUser.id), {
@@ -502,7 +502,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
     if (!window.confirm('هل أنت متأكد من حذف هذه الرحلة نهائياً؟')) return;
     try {
       await deleteDoc(doc(db, APP_COLLECTION_NAME, tripId));
-      triggerToast('تم حذف الرحلة بنجاح 🗑️');
+      triggerToast('تم حذف الرحلة بنجاح ');
     } catch (e) {
       triggerToast('حدث خطأ أثناء حذف الرحلة');
     }
@@ -515,7 +515,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
   const formatRemainingBan = (timestamp) => {
     if (!timestamp || Number(timestamp) <= Date.now()) return null;
     const diffHours = Math.ceil((Number(timestamp) - Date.now()) / (1000 * 3600));
-    if (diffHours > 80000) return 'حظر دائم ♾️';
+    if (diffHours > 80000) return 'حظر دائم ';
     if (diffHours >= 24) return `متبقي ${Math.ceil(diffHours / 24)} يوم`;
     return `متبقي ${diffHours} ساعة`;
   };
@@ -523,7 +523,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
   const handleApproveStation = async (stationId) => {
     try {
       await updateDoc(doc(db, STATIONS_COLLECTION, stationId), { status: 'approved' });
-      triggerToast('تم اعتماد النقطة/الموقف بنجاح ✅');
+      triggerToast('تم اعتماد النقطة/الموقف بنجاح ');
     } catch (e) {
       triggerToast('تعذر الاعتماد');
     }
@@ -538,7 +538,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
         updatedRoutes[routeIndex].editRequest = null;
       }
       await updateDoc(doc(db, STATIONS_COLLECTION, station.id), { routes: updatedRoutes });
-      triggerToast('تم اعتماد خط السير / التعديل ✅');
+      triggerToast('تم اعتماد خط السير / التعديل ');
     } catch (e) {
       triggerToast('حدث خطأ');
     }
@@ -552,7 +552,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
         banners,
         logo
       }, { merge: true });
-      triggerToast('تم حفظ إعدادات التطبيق بنجاح 🎉');
+      triggerToast('تم حفظ إعدادات التطبيق بنجاح ');
     } catch (e) {
       triggerToast('حدث خطأ أثناء حفظ الإعدادات');
     } finally {
@@ -750,7 +750,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
               {pendingBonusClaims.length === 0 ? (
                 <div className="text-center py-16 text-slate-400">
                   <Gift size={48} className="mx-auto mb-3 opacity-30 text-amber-500"/>
-                  <p className="font-black text-base">لا توجد مطالبات بونص معلقة حالياً 🎁</p>
+                  <p className="font-black text-base">لا توجد مطالبات بونص معلقة حالياً </p>
                   <p className="text-xs mt-1">عندما يكمل أي عضو عدد الرحلات المطلوب ويضغط (مطالبة الإدارة) سيظهر طلبه هنا فوراً</p>
                 </div>
               ) : (
@@ -773,7 +773,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                             <h4 className={`font-black text-sm hover:underline ${textPrimary}`}>{u.name}</h4>
                             <p className={`text-xs font-bold ${textSecondary}`} dir="ltr">{u.phone || u.email}</p>
                             <span className="inline-block mt-1 text-xs font-black bg-emerald-500/15 text-emerald-500 px-2 py-0.5 rounded-md">
-                              أكمل {u.completedTripsCount || 0} رحلة بنجاح ✅
+                              أكمل {u.completedTripsCount || 0} رحلة بنجاح 
                             </span>
                           </div>
                         </div>
@@ -782,7 +782,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                           onClick={() => openAdminChat(u)}
                           className="px-2.5 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-500 text-xs font-black"
                         >
-                          مراسلة 💬
+                          مراسلة 
                         </button>
                       </div>
 
@@ -853,7 +853,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                   {[
                     { id: 'active', label: `الشغالة حالياً (${activeRunningTrips.length})` },
                     { id: 'completed', label: `المكتملة (${completedTripsAll.length})` },
-                    { id: 'parcel', label: 'التوصيل 📦' },
+                    { id: 'parcel', label: 'التوصيل ' },
                     { id: 'all', label: 'الكل' }
                   ].map(f => (
                     <button
@@ -892,7 +892,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                             <span className="text-xs font-black text-emerald-500">{trip.cost || trip.price} ج</span>
                           </div>
                           <h4 className={`font-black text-sm mt-1.5 ${textPrimary}`}>
-                            {trip.from} ⬅️ {trip.to}
+                            {trip.from} {trip.to}
                           </h4>
                           <p className={`text-xs font-bold mt-0.5 ${textSecondary}`}>
                             بواسطة: {trip.userName || 'مستخدم'} • {formatTripDateTime(trip.date, trip.time)}
@@ -1011,7 +1011,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                                   رحلات: {u.completedTripsCount || 0}
                                 </span>
                                 <span className="text-xs font-bold bg-amber-50 dark:bg-amber-900/20 text-amber-600 px-2 py-0.5 rounded-md">
-                                  <span className="text-amber-500">★</span> {Number(u.rating || 0).toFixed(1)} ({u.reviews?.length || u.ratingsCount || 0})
+                                  <span className="text-amber-500"></span> {Number(u.rating || 0).toFixed(1)} ({u.reviews?.length || u.ratingsCount || 0})
                                 </span>
                                 {u.pendingBadgeClaim && (
                                   <span className="text-xs font-black bg-rose-500 text-white px-2 py-0.5 rounded-md">
@@ -1033,7 +1033,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                               onClick={() => setSelectedUser(u)}
                               className="px-2 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm transition-transform active:scale-95"
                             >
-                              تحكم ⚙️
+                              تحكم 
                             </button>
                           </div>
                         </div>
@@ -1121,7 +1121,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                       )}
                       {(u.licenseImage || u.licensePath) && (
                         <div className="space-y-1">
-                          <span className="text-xs font-bold text-indigo-400">رخصة القيادة 🚗</span>
+                          <span className="text-xs font-bold text-indigo-400">رخصة القيادة </span>
                           <VerificationImage path={u.licensePath} legacySrc={u.licenseImage} onOpen={setPreviewImage} className="w-full h-36 object-cover rounded-xl border-2 border-emerald-500/40 cursor-pointer hover:opacity-90" alt="License"/>
                         </div>
                       )}
@@ -1129,10 +1129,10 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
 
                     <div className="flex gap-3 pt-2">
                       <button onClick={() => handleToggleVerify(u, true)} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md">
-                        <CheckCircle2 size={16}/> قبول وتفعيل شارة التوثيق ✅
+                        <CheckCircle2 size={16}/> قبول وتفعيل شارة التوثيق 
                       </button>
                       <button onClick={() => handleToggleVerify(u, false)} className="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-md">
-                        <XCircle size={16}/> رفض المستندات ❌
+                        <XCircle size={16}/> رفض المستندات 
                       </button>
                     </div>
                   </div>
@@ -1144,7 +1144,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
           {activeTab === 'stations' && (
             <div className="space-y-4">
               {pendingStations.length === 0 ? (
-                <div className="text-center py-16 text-slate-400 font-bold">لا توجد مواقف أو نقاط تبادلية معلقة للمراجعة 🚏</div>
+                <div className="text-center py-16 text-slate-400 font-bold">لا توجد مواقف أو نقاط تبادلية معلقة للمراجعة </div>
               ) : (
                 pendingStations.map(st => {
                   const nTypeObj = NODE_TYPES.find(t => t.id === (st.nodeType || 'station')) || NODE_TYPES[0];
@@ -1160,7 +1160,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                         </div>
                         {st.status === 'pending' && (
                           <button onClick={() => handleApproveStation(st.id)} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-black">
-                            اعتماد النقطة ✅
+                            اعتماد النقطة 
                           </button>
                         )}
                       </div>
@@ -1176,7 +1176,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                               </p>
                             </div>
                             <button onClick={() => handleApproveRoute(st, idx)} className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">
-                              موافقة 👍
+                              موافقة 
                             </button>
                           </div>
                         );
@@ -1197,7 +1197,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                   type="text" 
                   value={bannerText} 
                   onChange={(e) => setBannerText(e.target.value)}
-                  placeholder="مثال: شارك طريقك ووفر مصاريف مشوارك بأمان 🚗"
+                  placeholder="مثال: شارك طريقك ووفر مصاريف مشوارك بأمان "
                   className={`w-full p-3.5 rounded-xl border text-sm font-bold outline-none ${bgInput}`}
                 />
               </div>
@@ -1234,7 +1234,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
               </div>
 
               <button onClick={handleSaveAppSettings} disabled={isSavingSettings} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-black text-sm shadow-lg flex justify-center items-center gap-2">
-                {isSavingSettings ? <Loader2 className="animate-spin" size={18}/> : 'حفظ إعدادات الواجهة ✅'}
+                {isSavingSettings ? <Loader2 className="animate-spin" size={18}/> : 'حفظ إعدادات الواجهة '}
               </button>
             </div>
           )}
@@ -1274,7 +1274,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                       selectedUser.isVerified ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'
                     }`}
                   >
-                    {selectedUser.isVerified ? 'سحب علامة التوثيق ❌' : 'منح علامة التوثيق ✅'}
+                    {selectedUser.isVerified ? 'سحب علامة التوثيق ' : 'منح علامة التوثيق '}
                   </button>
                 </div>
 
@@ -1328,14 +1328,14 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                   </span>
                   {(selectedUser.isBanned || isRestrictionActive(selectedUser.fullBanUntil) || isRestrictionActive(selectedUser.tripBanUntil) || isRestrictionActive(selectedUser.chatBanUntil)) && (
                     <button onClick={() => handleApplyRestriction(selectedUser, 'unban_all', 0)} className="px-3 py-1 bg-emerald-600 text-white rounded-lg text-xs font-black shadow-sm">
-                      فك جميع القيود فوراً 🔓
+                      فك جميع القيود فوراً 
                     </button>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className={textPrimary}>🚗 منع من إضافة رحلات جديدة:</span>
+                    <span className={textPrimary}> منع من إضافة رحلات جديدة:</span>
                     <span className="text-rose-500">{formatRemainingBan(selectedUser.tripBanUntil) || 'غير محظور'}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1349,7 +1349,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
 
                 <div className="space-y-1.5 pt-2 border-t border-rose-200/50 dark:border-rose-800/40">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className={textPrimary}>💬 منع من التواصل مع العملاء:</span>
+                    <span className={textPrimary}> منع من التواصل مع العملاء:</span>
                     <span className="text-rose-500">{formatRemainingBan(selectedUser.chatBanUntil) || 'غير محظور'}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1363,7 +1363,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
 
                 <div className="space-y-1.5 pt-2 border-t border-rose-200/50 dark:border-rose-800/40">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-rose-600 dark:text-rose-400 font-black">🚫 تجميد شامل للحساب:</span>
+                    <span className="text-rose-600 dark:text-rose-400 font-black"> تجميد شامل للحساب:</span>
                     <span className="text-rose-600 font-black">{formatRemainingBan(selectedUser.fullBanUntil) || (selectedUser.isBanned ? 'موقوف' : 'غير محظور')}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
