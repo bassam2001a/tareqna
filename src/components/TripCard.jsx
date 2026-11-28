@@ -76,8 +76,8 @@ const TripCard = ({
 
   const contactMethod = trip?.contactMethod || (trip?.allowPhoneContact === false ? 'chat' : 'both');
   const hasValidPhone = Boolean(contactPhone && String(contactPhone).trim());
-  const canCall = hasValidPhone && (contactMethod === 'both' || contactMethod === 'phone');
-  const canWhatsapp = hasValidPhone && (contactMethod === 'both' || contactMethod === 'whatsapp');
+  const canCall = false && hasValidPhone && (contactMethod === 'both' || contactMethod === 'phone');
+  const canWhatsapp = false && hasValidPhone && (contactMethod === 'both' || contactMethod === 'whatsapp');
 
   const getWhatsAppUrl = (rawPhone) => {
     const clean = String(rawPhone).replace(/\D/g, '');
@@ -131,7 +131,7 @@ const TripCard = ({
   const routeAreas = Array.isArray(trip?.routeAreas) ? trip.routeAreas : [];
 
   const accentText = isFemalesOnly ? 'text-pink-500' : 'text-indigo-500';
-  const accentSolid = isFemalesOnly ? 'bg-pink-600 hover:bg-pink-700' : 'bg-indigo-600 hover:bg-indigo-700';
+  const accentSolid = isFemalesOnly ? 'bg-pink-600 hover:bg-pink-700' : 'bg-emerald-600 hover:bg-emerald-700';
   const stripe = (isCompleted || isFull)
     ? 'border-r-slate-300 dark:border-r-slate-700'
     : isFemalesOnly ? 'border-r-pink-500' : 'border-r-indigo-500';
@@ -155,55 +155,44 @@ const TripCard = ({
       tabIndex={canOpen ? 0 : undefined}
       onClick={openChat}
       onKeyDown={(e) => { if (canOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openChat(); } }}
-      className={`relative flex flex-col p-3 gap-2 rounded-2xl border border-r-4 ${stripe} ${surface} shadow-sm transition-shadow hover:shadow-md ${canOpen ? 'cursor-pointer' : ''} ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
+      className={`relative flex flex-col p-3.5 gap-2.5 rounded-2xl border ${surface} shadow-sm transition-shadow hover:shadow-md ${canOpen ? 'cursor-pointer' : ''} ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
     >
-      {/* 1) صف الهيدر المدمج: الكابتن + السعر */}
-      <header className="flex items-center justify-between gap-2">
+      <header className="flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); if (onOpenPublicProfile && trip?.userId) onOpenPublicProfile(trip.userId); }}
           aria-label="عرض البروفايل"
-          className="flex items-center gap-2 min-w-0 text-right"
+          className="flex items-center gap-3 min-w-0 text-right flex-1"
         >
-          <span className="relative shrink-0">
-            {trip?.userPhoto ? (
-              <img src={trip.userPhoto} alt="" className="w-8 h-8 rounded-full object-cover" />
-            ) : (
-              <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ${isFemalesOnly ? 'bg-pink-100 text-pink-700' : 'bg-indigo-100 text-indigo-700'}`}>
-                {(trip?.userName || 'م').charAt(0)}
+          {trip?.userPhoto ? (
+            <img src={trip.userPhoto} alt="" className="w-12 h-12 rounded-2xl object-cover shrink-0" />
+          ) : (
+            <span className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 ${isFemalesOnly ? 'bg-pink-100 text-pink-700' : 'bg-emerald-50 text-emerald-700'}`}>
+              {(trip?.userName || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ')}
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 flex-wrap">
+              <span className={`text-base font-black truncate max-w-[130px] ${textPrimary}`}>{trip?.userName?.split(' ').slice(0, 2).join(' ') || 'مستخدم'}</span>
+              <span className={`inline-flex items-center gap-0.5 text-xs font-black ${textSecondary}`}>
+                <Star size={11} className="fill-amber-400 text-amber-400" />
+                {liveRating > 0 ? liveRating.toFixed(1) : 'جديد'}
               </span>
-            )}
-            {liveVerified && (
-              <span className="absolute -bottom-0.5 -left-0.5 bg-emerald-500 text-white p-0.5 rounded-full ring-2 ring-white dark:ring-slate-900">
-                <ShieldCheck size={9} />
-              </span>
-            )}
-          </span>
-
-          <span className="min-w-0">
-            <span className="flex items-center gap-1 flex-wrap">
-              <span className={`text-xs font-black truncate max-w-[125px] ${textPrimary}`}>
-                {trip?.userName?.split(' ').slice(0, 2).join(' ') || 'مستخدم'}
-              </span>
-              <span className={`inline-flex items-center gap-0.5 text-xs font-bold ${textSecondary}`}>
-                <Star size={10} className="fill-amber-400 text-amber-400" />
-                {liveRating > 0 ? liveRating.toFixed(1) : 'جديد'}{liveRating > 0 && liveReviewsCount > 0 ? ` (${liveReviewsCount})` : ''}
-              </span>
-              {liveBadge && (
-                <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-600 dark:text-amber-400 shrink-0">
-                  {liveBadge}
-                </span>
+              {liveVerified && (
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><ShieldCheck size={11} /> موثّق</span>
               )}
+              {liveBadge && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-600">{liveBadge}</span>}
+            </span>
+            <span className={`block text-xs font-bold truncate mt-0.5 ${textSecondary}`}>
+              {liveCarModel ? `${liveCarModel}${liveCarColor ? ` · ${liveCarColor}` : ''}` : `${trip?.from || ''} ← ${trip?.to || ''}`}
             </span>
           </span>
         </button>
-
-        <div className="flex items-baseline gap-1 shrink-0 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-xl">
+        <div className="text-center shrink-0">
           {price ? (
             <>
-              <span className="text-base font-black text-emerald-600 dark:text-emerald-400">{price}</span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">ج</span>
-              <span className={`text-xs ${textSecondary}`}>/{trip?.category === 'parcel' ? 'طرد' : 'فرد'}</span>
+              <div className="leading-none"><span className="text-2xl font-black text-slate-900 dark:text-white">{price}</span><span className="text-[11px] font-bold text-slate-500 mr-0.5"> ج.م</span></div>
+              <div className={`text-[11px] font-bold mt-1 ${textSecondary}`}>{trip?.category === 'parcel' ? 'للطرد' : 'للفرد'}</div>
             </>
           ) : (
             <span className={`text-xs font-bold ${textSecondary}`}>غير محدد</span>
@@ -211,80 +200,27 @@ const TripCard = ({
         </div>
       </header>
 
-      {/* 2) المسار الأفقي المدمج (من ⬅️ إلى في سطر واحد) */}
-      <div className={`px-2.5 py-2 rounded-xl border flex items-center justify-between gap-2 ${isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200/70'}`}>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full border-2 shrink-0 ${isFemalesOnly ? 'border-pink-500' : 'border-indigo-500'}`} />
-            <p className={`text-sm font-black truncate ${textPrimary}`}>{trip?.from || 'غير محدد'}</p>
-          </div>
-          {trip?.fromDetails && <p className={`text-xs truncate pr-3.5 ${textSecondary}`}>{trip.fromDetails}</p>}
-        </div>
-
-        <div className="flex flex-col items-center shrink-0 px-1">
-          <ArrowLeft size={15} className={accentText} />
-        </div>
-
-        <div className="flex-1 min-w-0 text-left">
-          <div className="flex items-center justify-end gap-1.5">
-            <p className={`text-sm font-black truncate ${textPrimary}`}>{trip?.to || 'غير محدد'}</p>
-            <span className={`w-2 h-2 rounded-full shrink-0 ${isFemalesOnly ? 'bg-pink-500' : 'bg-indigo-500'}`} />
-          </div>
-          {trip?.toDetails && <p className={`text-xs truncate pl-3.5 ${textSecondary}`}>{trip.toDetails}</p>}
-        </div>
+      <div className={`px-3 py-2 rounded-xl flex items-center gap-2 ${isDarkMode ? 'bg-slate-950/60' : 'bg-slate-50'}`}>
+        <span className="w-2.5 h-2.5 rounded-full border-2 border-emerald-600 shrink-0" />
+        <span className={`text-sm font-black truncate ${textPrimary}`}>{trip?.from || 'غير محدد'}</span>
+        <ArrowLeft size={14} className="text-emerald-600 shrink-0" />
+        <span className={`text-sm font-black truncate ${textPrimary}`}>{trip?.to || 'غير محدد'}</span>
+        <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
       </div>
 
-      {/* 3) الموعد والمقاعد والشارات في سطر واحد متناسق */}
-      <div className="flex items-center justify-between gap-1.5 flex-wrap">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className={`inline-flex items-center gap-1 text-xs font-bold ${textPrimary}`}>
-            <Clock size={12} className={accentText} />
-            {formatTripDateTime(trip?.date, trip?.time)}
-          </span>
-
-          <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : isRequest ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : chip}`}>
-            {trip?.category === 'parcel' ? <Package size={11} /> : <Car size={11} />}
-            {isFull ? 'مكتمل' : getSeatsText(trip?.seats, trip?.category)}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1 flex-wrap">
-          {countdown && (
-            <span className={`inline-flex items-center gap-0.5 text-xs font-black px-2 py-0.5 rounded-full ${countdown.urgent ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'}`}>
-              {countdown.urgent && <Flame size={11} />} {countdown.text}
-            </span>
-          )}
-          {isFemalesOnly && (
-            <span className="text-xs font-black px-2 py-0.5 rounded-full bg-pink-600 text-white">بنات فقط</span>
-          )}
-          {matchBadge && (
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${/قريباً/.test(matchBadge) ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'}`}>
-              {matchBadge}
-            </span>
-          )}
-        </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className={`inline-flex items-center gap-1 text-xs font-bold ${textPrimary}`}>
+          <Clock size={13} className="text-emerald-600" /> {formatTripDateTime(trip?.date, trip?.time)}
+        </span>
+        <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600' : chip}`}>
+          {trip?.category === 'parcel' ? <Package size={11} /> : <Users size={11} />}
+          {isFull ? 'مكتمل' : getSeatsText(trip?.seats, trip?.category)}
+        </span>
+        {trip?.recurring && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">متكررة</span>}
+        {countdown && <span className={`inline-flex items-center gap-0.5 text-xs font-black px-2 py-0.5 rounded-full ${countdown.urgent ? 'bg-rose-500/15 text-rose-600' : 'bg-amber-500/15 text-amber-700'}`}>{countdown.urgent && <Flame size={11} />} {countdown.text}</span>}
+        {isFemalesOnly && <span className="text-xs font-black px-2 py-0.5 rounded-full bg-pink-600 text-white">بنات فقط</span>}
+        {matchBadge && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">{matchBadge}</span>}
       </div>
-
-      {/* 4) خط السير والسيارة والتفضيلات (شريط أفقي مضغوط بدون زحمة) */}
-      {(routeAreas.length > 0 || liveCarModel || activePreferences.length > 0) && (
-        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden">
-          {routeAreas.length > 0 && (
-            <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${chip}`}>
-              <Route size={11} className="text-indigo-500" /> يمر بـ: {routeAreas.slice(0, 3).join(' • ')}{routeAreas.length > 3 ? ` +${routeAreas.length - 3}` : ''}
-            </span>
-          )}
-          {liveCarModel && (
-            <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${chip}`}>
-              <Car size={11} /> {liveCarModel}{liveCarColor ? ` (${liveCarColor})` : ''}
-            </span>
-          )}
-          {activePreferences.map((key) => (
-            <span key={key} className={`text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${chip}`}>
-              {PREFERENCE_LABELS[key]}
-            </span>
-          ))}
-        </div>
-      )}
 
       {joinedMembers.length > 0 && (
         <p className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 truncate">
@@ -295,7 +231,7 @@ const TripCard = ({
 
       {trip?.notes && (
         <p className={`text-xs truncate ${textSecondary}`} title={trip.notes}>
-          💬 {trip.notes}
+          {trip.notes}
         </p>
       )}
 
@@ -330,7 +266,7 @@ const TripCard = ({
               onClick={(e) => { e.stopPropagation(); openChatFromTrip(trip); }}
               className={`flex-1 h-9 rounded-xl text-xs font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 ${accentSolid}`}
             >
-              <MessageCircle size={15} /> تواصل
+              <MessageCircle size={15} /> احجز مقعد
             </button>
 
             <button
