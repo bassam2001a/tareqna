@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import TripCard from './TripCard';
 import BesoAssistantModal from './BesoAssistantModal';
+import { collection, addDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { SUPPORTED_AREAS, normalizeArabic } from '../App';
 
 const toTs = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
@@ -107,6 +109,13 @@ const RiderHome = ({
 
   const tapPlace = (v) => { if (!from) setFrom(v); else if (!to && v !== from) setTo(v); else { setFrom(v); setTo(''); } };
   const go = () => { setScreen('results'); };
+  const setAlert = async () => {
+    if (isGuest || !user) return triggerToast('سجل دخولك الأول علشان التنبيهات تشتغل');
+    const f = from || userAreas[0];
+    if (!f || !to) return triggerToast('اختار من فين ورايح فين الأول');
+    try { await addDoc(collection(db, 'trip_alerts'), { userId: user.uid, userName: user.displayName || userData?.name || 'مستخدم', from: f, to, category: 'travel', createdAt: new Date(), active: true }); triggerToast('تمام، هنبلغك أول ما رحلة تظهر على الخط ده'); }
+    catch (e) { triggerToast('حصل خطأ أثناء تفعيل التنبيه'); }
+  };
   const swap = () => { setFrom(to); setTo(from); };
 
   const Header = (
@@ -182,6 +191,7 @@ const RiderHome = ({
               <p className="text-xs font-bold text-slate-500 mt-1">جرب تغيّر المكان أو الوقت، أو اسأل بيسو عن خط مواصلات بديل.</p>
               <div className="flex gap-2 justify-center mt-4">
                 <button onClick={() => setBeso(true)} className="px-4 h-10 rounded-xl bg-[#0b6b52] text-white text-sm font-black">اسأل بيسو</button>
+                <button onClick={setAlert} className="px-4 h-10 rounded-xl bg-white border border-slate-300 text-sm font-black flex items-center gap-1"><Bell size={13} /> بلّغني</button>
                 {!isGuest && <button onClick={() => onPost && onPost('request', from, to)} className="px-4 h-10 rounded-xl bg-white border border-slate-300 text-sm font-black">اطلب رحلة</button>}
               </div>
             </div>
