@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
+import RequestsScreen from './components/RequestsScreen';
 import { Loader2, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
@@ -1238,7 +1239,7 @@ export default function App() {
         <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[200] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto">
           <div className={`${bgCard} w-full sm:max-w-md max-h-[90vh] sm:max-h-[85vh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
             <div className="p-3.5 sm:p-4 border-b flex justify-between items-center bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
-              <h2 className="text-base sm:text-lg font-black flex items-center gap-2"><Car className="text-indigo-500"/> إضافة إعلان</h2>
+              <div><h2 className="text-xl font-black">رحلة جديدة</h2><p className="text-xs font-bold text-slate-500">انشر رحلتك في نص دقيقة</p></div>
               <button aria-label="إغلاق" onClick={() => setShowAddModal(false)} className="p-2.5 bg-slate-200 dark:bg-slate-700 rounded-full"><X size={18}/></button>
             </div>
             
@@ -1258,6 +1259,13 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              {newTrip.type === 'offer' && newTrip.category === 'travel' && (
+                <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+                  <button type="button" onClick={() => setNewTrip({ ...newTrip, recurring: false })} className={`flex-1 py-2.5 rounded-xl text-sm font-black transition-all ${!newTrip.recurring ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}>رحلة واحدة</button>
+                  <button type="button" onClick={() => setNewTrip({ ...newTrip, recurring: true })} className={`flex-1 py-2.5 rounded-xl text-sm font-black transition-all ${newTrip.recurring ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}>رحلات متكررة</button>
+                </div>
+              )}
 
               <form id="addTripForm" onSubmit={handleAddTrip} className="space-y-3">
                 <div className="space-y-1.5">
@@ -1359,13 +1367,20 @@ export default function App() {
                     <label className="text-xs font-bold text-slate-500 px-1">وقت التحرك *</label>
                     <input type="time" required value={newTrip.time} onChange={e => setNewTrip({...newTrip, time: e.target.value})} className={`w-full p-2.5 rounded-xl border font-bold text-xs outline-none ${bgInput}`}/>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-500 px-1">{newTrip.category === 'parcel' ? 'عدد الطرود' : 'عدد المقاعد'}</label>
-                    <input type="number" min="1" required placeholder="العدد" value={newTrip.seats} onChange={e => setNewTrip({...newTrip, seats: e.target.value})} className={`w-full p-2.5 rounded-xl border font-bold text-xs outline-none ${bgInput}`}/>
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 bg-white dark:bg-slate-900">
+                    <label className="text-[11px] font-bold text-slate-500">{newTrip.category === 'parcel' ? 'عدد الطرود' : 'كراسي فاضية'}</label>
+                    <div className="flex items-center justify-between mt-1.5 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                      <button type="button" aria-label="زيادة" onClick={() => setNewTrip({...newTrip, seats: Math.min(8, Number(newTrip.seats || 1) + 1)})} className="w-11 h-10 text-lg font-black text-emerald-700">+</button>
+                      <span className="text-xl font-black">{newTrip.seats || 1}</span>
+                      <button type="button" aria-label="نقص" onClick={() => setNewTrip({...newTrip, seats: Math.max(1, Number(newTrip.seats || 1) - 1)})} className="w-11 h-10 text-lg font-black text-slate-500">-</button>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-500 px-1">التكلفة للمقعد (جنيه) *</label>
-                    <input type="number" required placeholder="التكلفة (ج)" value={newTrip.cost} onChange={e => setNewTrip({...newTrip, cost: e.target.value})} className={`w-full p-2.5 rounded-xl border font-bold text-xs outline-none ${bgInput}`}/>
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 bg-white dark:bg-slate-900">
+                    <label className="text-[11px] font-bold text-slate-500">{newTrip.category === 'parcel' ? 'التكلفة للطرد' : 'السعر للفرد'}</label>
+                    <div className="flex items-baseline gap-1 mt-1.5 h-10">
+                      <input type="number" inputMode="numeric" required placeholder="0" value={newTrip.cost} onChange={e => setNewTrip({...newTrip, cost: e.target.value})} className="w-full bg-transparent text-2xl font-black outline-none" />
+                      <span className="text-xs font-bold text-slate-500 shrink-0">ج.م</span>
+                    </div>
                   </div>
                 </div>
 
@@ -1374,9 +1389,7 @@ export default function App() {
                 </div>
                 {newTrip.type === 'offer' && newTrip.category === 'travel' && (
                   <div className="space-y-2 pt-1">
-                    <button type="button" onClick={() => setNewTrip({ ...newTrip, recurring: !newTrip.recurring })} className={`w-full p-2.5 rounded-xl border text-xs font-black flex items-center justify-between transition-all ${newTrip.recurring ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}>
-                      <span>رحلة متكررة (أسبوعين قدام)</span><span>{newTrip.recurring ? 'مفعّلة' : 'غير مفعّلة'}</span>
-                    </button>
+
                     {newTrip.recurring && (
                       <div className="grid grid-cols-7 gap-1">
                         {[['ح',0],['ن',1],['ث',2],['ر',3],['خ',4],['ج',5],['س',6]].map(([l,d]) => (
@@ -1450,7 +1463,7 @@ export default function App() {
             </div>
             <div className="p-3.5 border-t bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
                <button type="submit" form="addTripForm" disabled={isSubmitting} className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-sm shadow-lg hover:bg-indigo-700 active:scale-95 flex justify-center items-center gap-2">
-                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'نشر الإعلان الآن '}
+                 {isSubmitting ? <Loader2 className="animate-spin" size={20}/> : 'انشر الرحلة '}
                </button>
             </div>
           </div>
@@ -1521,82 +1534,7 @@ export default function App() {
       )}
 
       {activeTab === 'inbox' && (
-        <div className="pb-[100px] flex-1 w-full max-w-4xl mx-auto px-4 py-6 mt-4 relative z-10 animate-fade-in-up">
-          <div className={`rounded-3xl shadow-sm border min-h-[500px] flex flex-col ${bgCard}`}>
-            {!isGuest ? (
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-                <h2 className="font-black text-xl mb-4 p-2 text-slate-800 dark:text-white">رحلاتي وطلباتي</h2>
-                {myInbox.length === 0 ? (
-                  <div className="text-center text-slate-500 mt-24"><MessageCircle size={48} className="mx-auto mb-4 opacity-50"/><h3 className="font-bold text-lg">لا توجد رسائل</h3></div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {myInbox.map(chat => {
-                      const isSupport = Boolean(chat.isSupportChat || String(chat.chatId).startsWith('support_'));
-                      const reqStatus = chat?.requestStatus || 'none';
-                      const sentTimeText = formatShortSentTime(chat?.requestSentAt);
-
-                      return (
-                        <div key={chat.chatId} onClick={() => setActiveChat(chat)} className={`p-4 rounded-2xl shadow-sm cursor-pointer border hover:border-indigo-500 transition-colors ${isSupport ? (isDarkMode ? 'bg-indigo-950/30 border-indigo-700/60' : 'bg-indigo-50/70 border-indigo-200') : (isDarkMode ? 'bg-slate-800' : 'bg-slate-50')}`}>
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-3.5 overflow-hidden">
-                               {chat.otherPersonPhoto ? ( 
-                                 <img src={chat.otherPersonPhoto} className="w-12 h-12 rounded-full object-cover shrink-0" alt="avatar" /> 
-                               ) : ( 
-                                 <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl shrink-0 ${isSupport ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-500'}`}>
-                                   {isSupport ? '' : (chat?.otherPersonName || 'م').charAt(0)}
-                                 </div> 
-                               )}
-                               <div className="flex-1 overflow-hidden">
-                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                   <h4 className={`font-black text-sm truncate ${textPrimary}`}>{chat?.otherPersonName}</h4>
-                                   {isSupport && <span className="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full">رسمي</span>}
-                                   {reqStatus === 'pending' && (
-                                     <span className="text-xs font-black bg-amber-600 text-white px-2 py-0.5 rounded-full">
-                                       {chat.requestSenderId === user.uid ? 'طلب مرسل ⏳' : `طلب من ${chat.requestSenderName?.split(' ')[0] || chat.otherPersonName?.split(' ')[0]} `}
-                                     </span>
-                                   )}
-                                   {['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(reqStatus) && (
-                                     <span className="text-xs font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full">
-                                       رحلة جارية 
-                                     </span>
-                                   )}
-                                 </div>
-                                 {chat?.tripInfo && !isSupport && (
-                                   <div className="flex items-center gap-2 mt-0.5 text-xs font-bold text-indigo-500 dark:text-indigo-400">
-                                     <span className="truncate">{chat.tripInfo}</span>
-                                     {sentTimeText && (
-                                       <span className="flex items-center gap-0.5 text-slate-400 shrink-0">
-                                         <Clock size={10} /> {sentTimeText}
-                                       </span>
-                                     )}
-                                   </div>
-                                 )}
-                                 <p className={`text-xs mt-1 truncate ${textSecondary}`}>{chat?.lastMessage || '...'}</p>
-                               </div>
-                            </div>
-
-                            {!isSupport && chat.otherPersonId && chat.otherPersonId !== 'system' && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setPublicProfileUserId(chat.otherPersonId);
-                                }}
-                                className="px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-xs font-black shrink-0 hover:bg-indigo-600 hover:text-white transition-colors"
-                              >
-                                البروفايل
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ) : (<div className="flex-1 flex flex-col items-center justify-center"><Lock size={48} className="text-slate-300 mb-4"/><button onClick={forceSignUpScreen} className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold">تسجيل الدخول للمتابعة</button></div>)}
-          </div>
-        </div>
+        <RequestsScreen trips={realTrips} myInbox={myInbox} user={user} isDarkMode={isDarkMode} isGuest={isGuest} handleTripAction={handleTripAction} setActiveChat={setActiveChat} setPublicProfileUserId={setPublicProfileUserId} formatShortSentTime={formatShortSentTime} onLogin={forceSignUpScreen} />
       )}
 
       {!isGuest && activeTrackers.length > 0 && (!activeChat || activeChat.chatId !== (activeTrackers[0]?.type === 'normal' ? activeTrackers[0].data.chatId : activeTrackers[0]?.data.id)) && (
