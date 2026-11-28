@@ -1,10 +1,12 @@
 import React, { useState, useEffect, memo } from 'react';
+import { createPortal } from 'react-dom';
 import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 import {
   Trash2, Share2, ShieldCheck, Star, Clock, Car, Package, CheckCircle2,
   Phone, MessageCircle, Route, Handshake, Users, Flame, Lock, ArrowLeft
 } from 'lucide-react';
 import { db, APP_COLLECTION_NAME, USERS_COLLECTION } from '../firebase';
+import TripDetails from './TripDetails';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
 
 // كاش بسيط لبيانات الكباتن: لو 20 رحلة لنفس الكابتن بنقرأ بياناته مرة واحدة بدل 20 مرة
@@ -38,6 +40,7 @@ const TripCard = ({
   const isRequest = trip?.type === 'request';
   const joinedMembers = Array.isArray(trip?.joinedMembers) ? trip.joinedMembers : [];
 
+  const [showDetails, setShowDetails] = useState(false);
   const [contactPhone, setContactPhone] = useState(trip?.userPhone || '');
   const [liveVerified, setLiveVerified] = useState(Boolean(trip?.verified));
   const [liveBadge, setLiveBadge] = useState(trip?.userBadge || null);
@@ -147,15 +150,15 @@ const TripCard = ({
     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200';
 
   const canOpen = !isOwner && !isCompleted && !isFull;
-  const openChat = () => canOpen && openChatFromTrip(trip);
+  const openChat = () => setShowDetails(true);
 
   return (
     <article
-      role={canOpen ? 'button' : undefined}
-      tabIndex={canOpen ? 0 : undefined}
+      role="button"
+      tabIndex={0}
       onClick={openChat}
-      onKeyDown={(e) => { if (canOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openChat(); } }}
-      className={`relative flex flex-col p-3.5 gap-2.5 rounded-2xl border ${surface} shadow-sm transition-shadow hover:shadow-md ${canOpen ? 'cursor-pointer' : ''} ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } }}
+      className={`relative flex flex-col p-3.5 gap-2.5 rounded-2xl border ${surface} shadow-sm transition-shadow hover:shadow-md cursor-pointer ${(isCompleted || isFull) ? 'opacity-70' : ''}`}
     >
       <header className="flex items-center justify-between gap-3">
         <button
@@ -317,6 +320,16 @@ const TripCard = ({
           </div>
         )}
       </footer>
+      {showDetails && createPortal(
+        <TripDetails
+          trip={trip} isDarkMode={isDarkMode} isOwner={isOwner}
+          liveRating={liveRating} liveVerified={liveVerified} liveCarModel={liveCarModel} liveCarColor={liveCarColor}
+          onClose={() => setShowDetails(false)}
+          onRequest={() => { setShowDetails(false); openChatFromTrip(trip); }}
+          onOpenProfile={() => { if (onOpenPublicProfile && trip?.userId) onOpenPublicProfile(trip.userId); }}
+          onShare={handleShare}
+        />, document.body
+      )}
     </article>
   );
 };
