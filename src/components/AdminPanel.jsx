@@ -3,7 +3,7 @@ import {
   collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, where, getDocs, writeBatch, addDoc, serverTimestamp 
 } from 'firebase/firestore';
 import { 
-  X, ShieldCheck, Users, BusFront, Settings, Search, CheckCircle2, 
+  X, MessageSquare, ShieldCheck, Users, BusFront, Settings, Search, CheckCircle2, 
   XCircle, Ban, Award, Crown, Eye, Plus, Trash2, Check, Loader2, Lock, MessageSquareOff, Car, Activity, Gift, MapPinned, MapPin, Route, Navigation 
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME, STATIONS_COLLECTION, LINKS_COLLECTION } from '../firebase';
@@ -657,14 +657,14 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
             onClick={() => setActiveTab('tfc')} 
             className={`flex-1 min-w-[115px] py-2.5 px-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all ${activeTab === 'tfc' ? 'bg-emerald-600 text-white shadow-md' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}
           >
-            🚌 شبكة TfC
+            <BusFront size={15}/> شبكة TfC
           </button>
 
           <button 
             onClick={() => setActiveTab('gis_map')} 
             className={`flex-1 min-w-[125px] py-2.5 px-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all ${activeTab === 'gis_map' ? 'bg-emerald-600 text-white shadow-md' : textSecondary}`}
           >
-            <MapPinned size={15}/> خريطة GIS 🗺️
+            <MapPinned size={15}/> خريطة GIS
             <span className="bg-white/20 text-xs px-1.5 py-0.5 rounded-full">
               {stationsList.length}
             </span>
@@ -887,7 +887,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                                 ? 'bg-amber-500/15 text-amber-500'
                                 : 'bg-indigo-500/15 text-indigo-500'
                             }`}>
-                              {trip.status === 'completed' ? 'مكتملة ✅' : trip.status === 'full' ? 'مكتملة العدد 🔒' : 'شغالة الآن 🟢'}
+                              {trip.status === 'completed' ? 'مكتملة' : trip.status === 'full' ? 'مكتملة العدد' : 'شغالة الآن'}
                             </span>
                             <span className="text-xs font-black text-emerald-500">{trip.cost || trip.price} ج</span>
                           </div>
@@ -942,9 +942,9 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                 <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                   {[
                     { id: 'all', label: 'الكل' },
-                    { id: 'verified', label: 'الموثقين ✅' },
-                    { id: 'badged', label: 'حاملي الشارات 🏆' },
-                    { id: 'restricted', label: 'المحظورين 🚫' }
+                    { id: 'verified', label: <span className="inline-flex items-center gap-1"><CheckCircle2 size={13}/> الموثقين</span> },
+                    { id: 'badged', label: <span className="inline-flex items-center gap-1"><Award size={13}/> حاملي الشارات</span> },
+                    { id: 'restricted', label: <span className="inline-flex items-center gap-1"><Ban size={13}/> المحظورين</span> }
                   ].map(f => (
                     <button
                       key={f.id}
@@ -1011,7 +1011,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                                   رحلات: {u.completedTripsCount || 0}
                                 </span>
                                 <span className="text-xs font-bold bg-amber-50 dark:bg-amber-900/20 text-amber-600 px-2 py-0.5 rounded-md">
-                                  ⭐ {Number(u.rating || 0).toFixed(1)} ({u.reviews?.length || u.ratingsCount || 0})
+                                  <span className="text-amber-500">★</span> {Number(u.rating || 0).toFixed(1)} ({u.reviews?.length || u.ratingsCount || 0})
                                 </span>
                                 {u.pendingBadgeClaim && (
                                   <span className="text-xs font-black bg-rose-500 text-white px-2 py-0.5 rounded-md">
@@ -1027,7 +1027,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                               onClick={() => openAdminChat(u)}
                               className="px-2 py-1.5 bg-indigo-50 dark:bg-indigo-900/40 hover:bg-indigo-100 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-black shadow-sm transition-transform active:scale-95 border border-indigo-200 dark:border-indigo-700"
                             >
-                              مراسلة كإدارة 💬
+                              <span className="inline-flex items-center gap-1"><MessageSquare size={13}/> مراسلة كإدارة</span>
                             </button>
                             <button 
                               onClick={() => setSelectedUser(u)}
@@ -1068,7 +1068,7 @@ const AdminPanel = ({ isDarkMode, onClose, triggerToast, appSettings, user, open
                             }`}
                           >
                             <ShieldCheck size={13}/>
-                            {u.isVerified ? 'سحب التوثيق' : 'توثيق فوري ✅'}
+                            {u.isVerified ? 'سحب التوثيق' : <span className="inline-flex items-center gap-1"><ShieldCheck size={14}/> توثيق فوري</span>}
                           </button>
 
                           {hasVerificationDocs(u) && (
