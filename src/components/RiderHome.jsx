@@ -287,7 +287,8 @@ const RiderHome = ({
         {onOpenGroups && !isGuest && <button onClick={onOpenGroups} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Users size={13} /> المجموعات</button>}
       </div>
 
-      {!isGuest && (
+      {/* أماكنك المحفوظة مخفية من الرئيسية بطلب بسام، والبيانات والتعديل لسه من الحساب */}
+      {false && !isGuest && (
         <>
           <div className="flex items-center justify-between mt-5 mb-2">
             <button onClick={onOpenProfile} className="text-xs font-black text-emerald-800">تعديل</button>
