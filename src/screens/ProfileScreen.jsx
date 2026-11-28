@@ -77,8 +77,8 @@ const ProfileScreen = ({
     try {
       if (!pushSupported()) { triggerToast(isIosNotInstalled() ? 'على الآيفون ثبّت التطبيق على الشاشة الرئيسية الأول' : 'المتصفح ده مش بيدعم الإشعارات'); return; }
       if (isIosNotInstalled()) { triggerToast('على الآيفون ثبّت التطبيق على الشاشة الرئيسية الأول (مشاركة ← إضافة للشاشة الرئيسية)'); return; }
-      if (pushOn) { await disablePush(user.uid); setUserData(p => { const n = { ...p, pushAreas: [] }; delete n.pushSub; return n; }); triggerToast('اتقفلت إشعارات الجهاز'); }
-      else { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); triggerToast('الإشعارات اتفعلت'); }
+      if (pushOn) { await disablePush(user.uid); setUserData(p => { const n = { ...p, pushAreas: [] }; delete n.pushSub; return n; }); setAlertsOn(false); try { localStorage.setItem('tareqna_alerts_off', '1'); } catch {} triggerToast('اتقفلت الإشعارات'); }
+      else { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); setAlertsOn(true); try { localStorage.removeItem('tareqna_alerts_off'); } catch {} triggerToast('الإشعارات اتفعلت'); }
     } catch (e) { triggerToast(e && e.message === 'denied' ? 'الإذن مرفوض: فعّله من إعدادات المتصفح' : 'تعذر تفعيل الإشعارات'); }
   };
   const toggleAreaAlerts = async () => {
@@ -340,6 +340,7 @@ const ProfileScreen = ({
             </div>
           </div>
 
+          {isDriverMode && (
           <button type="button" onClick={verifyState === 'none' ? () => setShowVerifyModal(true) : undefined} className={`w-full p-4 rounded-3xl border text-right ${verifyState === 'verified' ? 'bg-emerald-50/70 border-emerald-200' : bgCard}`}>
             <span className="flex items-center justify-between gap-3">
               <span className={`text-xs font-black px-3 py-1 rounded-full ${verifyState === 'verified' ? 'bg-emerald-100 text-emerald-800' : verifyState === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>{verifyState === 'verified' ? 'مكتمل' : verifyState === 'pending' ? 'قيد المراجعة' : 'غير مكتمل'}</span>
@@ -349,28 +350,7 @@ const ProfileScreen = ({
               {['البطاقة', 'رخصة القيادة'].map(l => <span key={l} className="flex items-center gap-1">{verifyState === 'verified' ? <Check size={13} /> : verifyState === 'pending' ? <Clock size={13} /> : <Lock size={12} className="text-slate-400" />} <span className={verifyState === 'none' ? 'text-slate-500' : ''}>{l}</span></span>)}
             </span>
           </button>
-
-          <MenuSection title="" bgCard={bgCard} isDarkMode={isDarkMode}>
-            <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
-              subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك'} onClick={() => setActiveModal('settings')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
-              subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
-              subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="تنبيهات وهو مفتوح" subtitle="صوت وإشعار لما التطبيق شغال"
-              onClick={toggleAlerts} checked={alertsOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${alertsOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: alertsOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="إشعارات والتطبيق مقفول" subtitle="طلبات الانضمام والقبول والرسائل"
-              onClick={togglePush} checked={pushOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${pushOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: pushOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
-              onClick={toggleAreaAlerts} checked={areaOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={MapPin} tint="bg-emerald-500/10 text-emerald-500" title="الموقع" subtitle="لتحديد مكانك والرحلات القريبة"
-              onClick={toggleLoc} checked={locOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${locOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: locOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
-          </MenuSection>
+          )}
 
           {/* switch */}
           <div className={`p-4 rounded-2xl border ${bgCard}`}>
@@ -403,6 +383,23 @@ const ProfileScreen = ({
               </div>
             )}
           </div>
+          <MenuSection title="" bgCard={bgCard} isDarkMode={isDarkMode}>
+            <MenuRow isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
+              subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
+              subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="الإشعارات" subtitle="طلبات الانضمام والقبول والرسائل، حتى والتطبيق مقفول"
+              onClick={togglePush} checked={pushOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${pushOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: pushOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
+              onClick={toggleAreaAlerts} checked={areaOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={MapPin} tint="bg-emerald-500/10 text-emerald-500" title="الموقع" subtitle="لتحديد مكانك والرحلات القريبة"
+              onClick={toggleLoc} checked={locOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${locOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: locOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
+          </MenuSection>
+
           {/* بطاقة شريط التقدم نحو شارة البونص التالية (تملأ الفراغ على اللابتوب بشكل رائع) */}
           <div 
             onClick={() => setActiveModal('bonus')}
@@ -450,7 +447,7 @@ const ProfileScreen = ({
           <MenuSection title="حسابي" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow
               isDarkMode={isDarkMode} icon={Settings} tint="bg-emerald-500/10 text-emerald-500"
-              title="إعدادات الحساب" subtitle="الاسم، الهاتف، نوع الحساب، السيارة"
+              title="إعدادات الحساب" subtitle={hasCar ? `الاسم، الهاتف، السيارة: ${userData.carModel}` : 'الاسم، الهاتف، وبيانات عربيتك'}
               onClick={() => setActiveModal('settings')}
             />
             <MenuRow
