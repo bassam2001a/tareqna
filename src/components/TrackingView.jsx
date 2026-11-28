@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { doc, onSnapshot, updateDoc, getDoc } from 'firebase/firestore';
 import { X, ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, Star, BadgeCheck } from 'lucide-react';
 import { db, APP_COLLECTION_NAME, USERS_COLLECTION } from '../firebase';
+import { locState, LOC_HELP } from '../utils/perm';
 import { ensureSoftTiles, resolvePlace, cacheGet, cacheSet } from './TripRouteMap';
 
 const useLeaflet = () => {
@@ -42,6 +43,30 @@ export const useLivePublisher = (enabled, tripId) => {
   }, [enabled, tripId]);
 };
 
+// موقع المستخدم نفسه (الراكب بيتابع): watchPosition حقيقي يطلب إذن المتصفح، وبيتجدد لما التطبيق يرجع للواجهة
+export const useMyLocation = (enabled) => {
+  const [me, setMe] = useState(null);
+  const [state, setState] = useState('prompt');
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    const on = () => { if (document.visibilityState === 'visible') setNonce(n => n + 1); };
+    document.addEventListener('visibilitychange', on); window.addEventListener('focus', on);
+    return () => { document.removeEventListener('visibilitychange', on); window.removeEventListener('focus', on); };
+  }, []);
+  useEffect(() => {
+    if (!enabled || !navigator.geolocation) { if (!navigator.geolocation) setState('unsupported'); return undefined; }
+    let dead = false;
+    locState().then(s => { if (!dead) setState(s); });
+    const id = navigator.geolocation.watchPosition(
+      (pos) => { if (dead) return; setState('granted'); setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy }); },
+      (err) => { if (dead) return; if (err && err.code === 1) setState('denied'); },
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 }
+    );
+    return () => { dead = true; navigator.geolocation.clearWatch(id); };
+  }, [enabled, nonce]);
+  return { me, state, retry: () => setNonce(n => n + 1) };
+};
+
 const driverLabel = { accepted: 'تم القبول، بانتظار التحرك', moving: 'السواق في الطريق إليك', arrived: 'السواق وصل نقطة الالتقاء', in_progress_trip: 'الرحلة جارية' };
 const selfLabel = { accepted: 'تم القبول، ابدأ لما تتحرك', moving: 'إنت في الطريق للراكب', arrived: 'إنت وصلت نقطة الالتقاء', in_progress_trip: 'الرحلة جارية' };
 const primaryFor = (isDriver, st) => {
@@ -66,6 +91,8 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const [busy, setBusy] = useState(false);
   const ecs = (() => { try { return JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('tareqna_ec_')) || 'x') || '[]'); } catch { return []; } })();
   const st = data?.requestStatus;
+  const { me, state: meState, retry: meRetry } = useMyLocation(!isActualDriver);
+  const meMarker = useRef(null);
 
   useEffect(() => {
     if (!data?.tripId || data.tripId === 'system') return undefined;
@@ -132,6 +159,15 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
     else if (!map.current.getBounds().pad(-0.1).contains(pos)) map.current.panTo(pos);
   }, [ready, loc]);
 
+  useEffect(() => {
+    if (!ready || !map.current || !me) return;
+    const L = window.L;
+    const icon = L.divIcon({ className: '', html: '<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.2),0 2px 6px rgba(0,0,0,.35)"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+    if (!meMarker.current) { meMarker.current = L.marker([me.lat, me.lng], { icon, zIndexOffset: 500 }).addTo(map.current); if (!loc) map.current.setView([me.lat, me.lng], 15); }
+    else meMarker.current.setLatLng([me.lat, me.lng]);
+  }, [ready, me]);
+  useEffect(() => () => { meMarker.current = null; }, [ready]);
+
   // وقت الوصول الحقيقي من موقع السواق للنقطة الجاية (مسار OSRM). لو مفيش موقع مفيش رقم.
   const lastEta = useRef(0);
   useEffect(() => {
@@ -161,6 +197,12 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
       <div className="relative flex-1">
         <div ref={mapEl} className="absolute inset-0" />
         {!ready && <div className="absolute inset-0 flex items-center justify-center bg-slate-100"><Loader2 className="animate-spin text-emerald-600" /></div>}
+        {!isActualDriver && (
+          <button onClick={() => { if (me && map.current) map.current.setView([me.lat, me.lng], Math.max(map.current.getZoom(), 15)); else meRetry(); }} aria-label="موقعي" className="absolute bottom-6 left-4 z-[500] h-11 px-4 rounded-2xl bg-white shadow-lg text-xs font-black text-blue-700 flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-blue-600" /> موقعي</button>
+        )}
+        {!isActualDriver && (meState === 'denied' || meState === 'unsupported') && (
+          <div className="absolute top-[150px] inset-x-4 z-[500] rounded-2xl bg-amber-50 border border-amber-200 p-3 text-right"><p className="text-xs font-black text-amber-900">{LOC_HELP}</p></div>
+        )}
         <button onClick={onClose} aria-label="رجوع" className="absolute top-4 right-4 z-[500] w-11 h-11 rounded-2xl bg-white shadow-lg flex items-center justify-center"><ChevronRight size={20} /></button>
         {eta && <span className="absolute top-4 left-4 z-[500] h-11 px-4 rounded-2xl bg-[#0b4f3c] text-white font-black text-sm shadow-lg flex items-center gap-2"><Clock size={15} /> وصول {fmtClock(eta.at)}</span>}
         <div className="absolute top-[68px] inset-x-4 z-[500] rounded-2xl bg-white shadow-lg p-3 flex items-center gap-3">

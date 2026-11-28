@@ -210,10 +210,14 @@ export default function App() {
   }, [user, isGuest, userData]);
   const runPermFlow = async () => {
     setPermBusy(true);
-    // الأول الإشعارات، وبعدها الموقع
-    try { if (pushSupported() && !isIosNotInstalled()) { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); } } catch (e) { /* ignore */ }
+    // كله جوه لمسة المستخدم: الأول طلب إذن الإشعارات الحقيقي، وبعده مباشرة طلب الموقع الحقيقي (navigator.geolocation)
     let r = { ok: false };
-    try { r = await askLocation(); } catch (e) { /* ignore */ }
+    try {
+      if (pushSupported() && !isIosNotInstalled() && typeof Notification !== 'undefined' && Notification.permission === 'default') { await Notification.requestPermission(); }
+    } catch (e) { /* ignore */ }
+    const locP = askLocation();
+    try { if (pushSupported() && !isIosNotInstalled() && Notification.permission === 'granted') { await enablePush(user.uid); setUserData(p => ({ ...p, pushSub: 'on' })); } } catch (e) { /* ignore */ }
+    try { r = await locP; } catch (e) { /* ignore */ }
     markPermAsked(user.uid); setPermBusy(false); setShowPerm(false);
     triggerToast(r.ok ? 'تم تحديد موقعك' : 'الموقع مش متاح، تقدر تفعله من إعدادات الجهاز');
   };
@@ -559,7 +563,6 @@ export default function App() {
     e.preventDefault();
     if (!user || isGuest) return forceSignUpScreen();
     if (checkUserRestriction('trip')) return;
-    if (newTrip.type === 'offer' && newTrip.category === 'travel' && !driverReady) { setShowAddModal(false); setShowDriverGate(true); return; }
     if (!newTrip.from || !newTrip.to) return triggerToast('برجاء تحديد مكان التحرك والوصول');
     setIsSubmitting(true);
     try {
@@ -1295,7 +1298,7 @@ export default function App() {
             onClick={() => {
               if (riderHomeActive) { setShowRiderSheet(true); return; }
               if (checkUserRestriction('trip')) return;
-              if (!driverReady) { setShowDriverGate(true); return; }
+              if (!driverReady && !sessionStorage.getItem('tq_unv')) { setShowDriverGate(true); return; }
               setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
               setShowAddModal(true);
             }}
@@ -1325,10 +1328,10 @@ export default function App() {
         <div className="fixed inset-0 z-[210] flex items-end justify-center bg-slate-900/60" onClick={() => setShowDriverGate(false)} dir="rtl">
           <div className="w-full max-w-md bg-white rounded-t-3xl p-6 pb-8 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><Car size={24} /></div>
-            <h3 className="font-black text-xl text-slate-900">كمّل بيانات السواق الأول</h3>
-            <p className="text-sm font-bold text-slate-500 leading-relaxed">عشان الركاب يثقوا فيك، محتاجين بيانات عربيتك وتوثيق الهوية والرخصة قبل ما تنشر رحلة. بياخد دقايق.{userData?.verificationStatus === 'pending' ? ' توثيقك قيد المراجعة دلوقتي.' : ''}</p>
-            <button onClick={() => { setShowDriverGate(false); setActiveTab('profile'); }} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg">كمّل بياناتي</button>
-            <button onClick={() => setShowDriverGate(false)} className="w-full text-sm font-black text-slate-400 py-1">بعدين</button>
+            <h3 className="font-black text-xl text-slate-900">تقدر تنشر دلوقتي، بس وثّق حسابك</h3>
+            <p className="text-sm font-bold text-slate-500 leading-relaxed">السواق غير الموثق بيوصله طلبات أقل، لأن الركاب بيفضلوا الموثقين. التوثيق بياخد دقايق (بطاقة ورخصة){userData?.verificationStatus === 'pending' ? '، وطلبك قيد المراجعة دلوقتي' : ''}، وبياخد مراجعة من الإدارة.</p>
+            <button onClick={() => { setShowDriverGate(false); setActiveTab('profile'); }} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg">وثّق حسابي</button>
+            <button onClick={() => { try { sessionStorage.setItem('tq_unv', '1'); } catch (e) { /* ignore */ } setShowDriverGate(false); setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' })); setShowAddModal(true); }} className="w-full text-sm font-black text-slate-500 py-1">كمّل النشر من غير توثيق</button>
           </div>
         </div>
       )}
@@ -1360,16 +1363,19 @@ export default function App() {
         <MapPicker title={mapPick === 'from' ? 'حدد نقطة الانطلاق' : 'حدد نقطة الوصول'}
           onClose={() => setMapPick(null)}
           onConfirm={(pin) => {
-            const hay = `${pin.city} ${pin.state} ${pin.label}`;
+            const hay = `${pin.city} ${pin.district || ''} ${pin.state} ${pin.label}`;
             let area = allAreas.find(a => a && hay.includes(a));
             if (!area) {
-              let best = null, bd = 25;
+              let best = null, bd = 10;
               allAreas.forEach(a => { const c = ALL_PLACES_COORDS[a]; if (!c) return; const dy = (c[0] - pin.lat) * 111, dx = (c[1] - pin.lng) * 96; const d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = a; } });
               area = best;
             }
+            // مكان بره المناطق الجاهزة: بنسجل المنطقة والمحافظة اللي اتجابوا من العنوان
+            if (!area) area = (pin.city || pin.district || pin.state || '').replace(/^محافظة /, '');
+            const geo = mapPick === 'from' ? { fromLat: pin.lat, fromLng: pin.lng, fromGov: pin.state || '' } : { toLat: pin.lat, toLng: pin.lng, toGov: pin.state || '' };
             setNewTrip(n => mapPick === 'from'
-              ? ({ ...n, from: area || n.from, fromDetails: pin.label || n.fromDetails })
-              : ({ ...n, to: area || n.to, toDetails: pin.label || n.toDetails }));
+              ? ({ ...n, ...geo, from: area || n.from, fromDetails: pin.label || n.fromDetails })
+              : ({ ...n, ...geo, to: area || n.to, toDetails: pin.label || n.toDetails }));
             setMapPick(null);
           }} />
       )}
@@ -1420,6 +1426,7 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.from} onChange={e => setNewTrip({...newTrip, from: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>المنطقة / المحافظة *</option>
+                      {newTrip.from && !allAreas.includes(newTrip.from) && <option value={newTrip.from}>{newTrip.from}</option>}
                       {allAreas.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <input type="text" placeholder="تفصيل التحرك (اختياري: أمام مول العرب)" value={newTrip.fromDetails} onChange={e => setNewTrip({...newTrip, fromDetails: e.target.value})} className={`w-full p-3 rounded-xl border font-medium text-xs outline-none ${bgInput}`}/>
@@ -1434,6 +1441,7 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.to} onChange={e => setNewTrip({...newTrip, to: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>الوجهة / المحافظة *</option>
+                      {newTrip.to && !allAreas.includes(newTrip.to) && <option value={newTrip.to}>{newTrip.to}</option>}
                       {allAreas.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <input type="text" placeholder="تفصيل الوصول (اختياري)" value={newTrip.toDetails} onChange={e => setNewTrip({...newTrip, toDetails: e.target.value})} className={`w-full p-3 rounded-xl border font-medium text-xs outline-none ${bgInput}`}/>

@@ -24,7 +24,7 @@ export default function MapPicker({ title, initial, onConfirm, onClose }) {
       const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=default`);
       const j = await r.json();
       const p = j?.features?.[0]?.properties || {};
-      setPin({ lat, lng, label: labelOf(p), city: p.city || p.county || '', state: p.state || '' });
+      setPin({ lat, lng, label: labelOf(p), city: p.city || p.county || '', district: p.district || p.locality || '', state: p.state || '' });
     } catch { /* ignore */ }
     setNaming(false);
   };
@@ -61,7 +61,7 @@ export default function MapPicker({ title, initial, onConfirm, onClose }) {
     try {
       const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + ' مصر')}&limit=6&${BBOX}`);
       const j = await r.json();
-      setResults((j.features || []).map((f) => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: labelOf(f.properties), city: f.properties.city || f.properties.county || '', state: f.properties.state || '' })));
+      setResults((j.features || []).map((f) => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: labelOf(f.properties), city: f.properties.city || f.properties.county || '', district: f.properties.district || f.properties.locality || '', state: f.properties.state || '' })));
     } catch { setResults([]); }
     setBusy(false);
   };

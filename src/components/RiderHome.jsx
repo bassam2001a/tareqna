@@ -40,9 +40,19 @@ const AreaPicker = ({ title, value, onPick, onClose, onNoArea }) => {
   const [mapOn, setMapOn] = useState(false);
   const [locating, setLocating] = useState(false);
   const list = SUPPORTED_AREAS.filter(a => !q || normalizeArabic(a).includes(normalizeArabic(q)));
-  const pickLL = (lat, lng, label) => {
+  const pickLL = async (lat, lng, label, pin) => {
     const a = nearestArea(lat, lng);
-    if (a) onPick(a); else { onNoArea && onNoArea(label); onClose(); }
+    if (a) { onPick(a); return; }
+    // أي مكان بره المناطق الجاهزة: بنجيب المنطقة والمحافظة من العنوان تلقائي (خدمة مجانية)
+    let name = pin ? (pin.district || pin.city || pin.state) : '';
+    if (!name) {
+      try {
+        const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=default`);
+        const pr = (await r.json())?.features?.[0]?.properties || {};
+        name = pr.district || pr.locality || pr.city || pr.county || pr.state || '';
+      } catch { /* ignore */ }
+    }
+    if (name) onPick(name); else { onNoArea && onNoArea(label); onClose(); }
   };
   useEffect(() => {
     if (q.trim().length < 3) { setSugg([]); return; }
@@ -85,7 +95,7 @@ const AreaPicker = ({ title, value, onPick, onClose, onNoArea }) => {
           ))}
         </div>
       </div>
-      {mapOn && <div onClick={e => e.stopPropagation()}><MapPicker title={title} onClose={() => setMapOn(false)} onConfirm={(pin) => { setMapOn(false); pickLL(pin.lat, pin.lng, pin.label); }} /></div>}
+      {mapOn && <div onClick={e => e.stopPropagation()}><MapPicker title={title} onClose={() => setMapOn(false)} onConfirm={(pin) => { setMapOn(false); pickLL(pin.lat, pin.lng, pin.label, pin); }} /></div>}
     </div>
   );
 };

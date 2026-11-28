@@ -4,6 +4,7 @@ import {
   User, ShieldCheck, Star, Car, Package, Settings, Award, Info, LogOut, 
   Moon, Sun, Camera, CheckCircle2, Clock, Gift, ChevronLeft, Eye, Crown, 
   Bell, Home, Briefcase, Phone, MapPin, Users, X, Check, HeartHandshake, Bot, Lock, MessageSquareQuote 
+  , MoreVertical
 } from 'lucide-react';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { locState, watchLocState, askLocation, LOC_HELP } from '../utils/perm';
@@ -64,6 +65,7 @@ const ProfileScreen = ({
   setShowAdminPanel, forceSignUpScreen, realTrips = [], openChatFromTrip, userAreas = [],
   triggerToast, onOpenPublicProfile, onOpenGroups
 }) => {
+  const [moreOpen, setMoreOpen] = useState(false);
   const [activeModal, setActiveModal] = useState(null); // 'settings' | 'bonus' | 'about' | 'my_trips'
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -276,10 +278,6 @@ const ProfileScreen = ({
     { label: 'توثيق الهوية والرخصة', sub: verifyState === 'verified' ? 'تم التوثيق' : verifyState === 'pending' ? 'قيد المراجعة' : 'ارفع بطاقتك ورخصتك للمراجعة', done: verifyState === 'verified', pending: verifyState === 'pending', onClick: verifyState === 'none' ? () => setShowVerifyModal(true) : undefined },
   ];
   const switchMode = async (mode) => {
-    if (mode === 'driver' && !isAdmin && !(hasCar && verifyState === 'verified')) {
-      triggerToast(!hasCar ? 'ضيف بيانات عربيتك الأول' : 'لازم التوثيق يتراجع الأول عشان تفتح وضع السواق');
-      return;
-    }
     if ((mode === 'driver') === isDriverMode) return;
     try {
       await updateDoc(doc(db, USERS_COLLECTION, user.uid), { accountRole: mode });
@@ -294,7 +292,7 @@ const ProfileScreen = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
         {/* العمود الأيمن: كارت الهوية + بطاقة تقدم البونص السريعة + لوحة الأدمن (متوازن تماماً على اللابتوب) */}
-        <div className="lg:col-span-12"><h1 className={`text-2xl font-black ${textPrimary}`}>حسابي</h1><p className={`text-xs font-bold ${textSecondary}`}>الراكب والسواق في حساب واحد</p></div>
+        <div className="lg:col-span-12 flex items-start justify-between"><div><h1 className={`text-2xl font-black ${textPrimary}`}>حسابي</h1><p className={`text-xs font-bold ${textSecondary}`}>الراكب والسواق في حساب واحد</p></div><button type="button" aria-label="المزيد" onClick={() => setMoreOpen(true)} className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${bgCard} ${textPrimary}`}><MoreVertical size={18} /></button></div>
         <div className="lg:col-span-5 space-y-3.5">
 
           <div className={`p-5 sm:p-6 rounded-3xl border shadow-sm relative overflow-hidden ${bgCard}`}>
@@ -323,6 +321,11 @@ const ProfileScreen = ({
                   <Star size={11} className="inline fill-amber-400 text-amber-400 -mt-0.5" /> {Number(userData?.rating || 0).toFixed(1)} · {userData?.accountRole === 'driver' ? 'سواق' : 'راكب'}
                 </p>
                 {userData?.customBadge && <span className="inline-block mt-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">{userData.customBadge}</span>}
+                <div className="inline-grid grid-cols-2 mt-2 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                  {[{ id: 'passenger', label: 'راكب' }, { id: 'driver', label: 'سواق' }].map(m => (
+                    <button key={m.id} type="button" onClick={() => switchMode(m.id)} className={`px-4 h-8 rounded-lg text-xs font-black transition-all ${(isDriverMode ? 'driver' : 'passenger') === m.id ? 'bg-emerald-600 text-white shadow' : textSecondary}`}>{m.label}</button>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="relative z-10 mt-4">
@@ -347,7 +350,7 @@ const ProfileScreen = ({
             </div>
           </div>
 
-          {isDriverMode && (
+          {(
           <button type="button" onClick={verifyState === 'none' ? () => setShowVerifyModal(true) : undefined} className={`w-full p-4 rounded-3xl border text-right ${verifyState === 'verified' ? 'bg-emerald-50/70 border-emerald-200' : bgCard}`}>
             <span className="flex items-center justify-between gap-3">
               <span className={`text-xs font-black px-3 py-1 rounded-full ${verifyState === 'verified' ? 'bg-emerald-100 text-emerald-800' : verifyState === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>{verifyState === 'verified' ? 'مكتمل' : verifyState === 'pending' ? 'قيد المراجعة' : 'غير مكتمل'}</span>
@@ -359,79 +362,18 @@ const ProfileScreen = ({
           </button>
           )}
 
-          {/* switch */}
-          <div className={`p-4 rounded-2xl border ${bgCard}`}>
-            <div className={`grid grid-cols-2 p-1 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
-              {[{ id: 'passenger', label: 'راكب' }, { id: 'driver', label: 'سواق' }].map(m => (
-                <button key={m.id} type="button" onClick={() => switchMode(m.id)}
-                  className={`h-11 rounded-xl text-sm font-black transition-all ${(isDriverMode ? 'driver' : 'passenger') === m.id ? 'bg-emerald-600 text-white shadow' : textSecondary}`}>
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
-              {isDriverMode ? 'وضع السواق شغال: تقدر تنشر رحلات وتستقبل طلبات.' : 'حساب واحد للكل. افتح وضع السواق بعد بيانات العربية والتوثيق.'}
-            </p>
-            {!isDriverMode && (
-              <div className="mt-3 space-y-2">
-                {checklist.map(c => (
-                  <button key={c.label} type="button" onClick={c.onClick} disabled={!c.onClick}
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-right ${c.done ? 'border-emerald-200 bg-emerald-50/60' : isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
-                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${c.done ? 'bg-emerald-600 text-white' : c.pending ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                      {c.done ? <Check size={14} /> : c.pending ? <Clock size={14} /> : <Lock size={13} />}
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className={`block text-sm font-black ${textPrimary}`}>{c.label}</span>
-                      <span className={`block text-xs font-bold ${textSecondary}`}>{c.sub}</span>
-                    </span>
-                    {c.onClick && <ChevronLeft size={16} className="text-slate-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <MenuSection title="" bgCard={bgCard} isDarkMode={isDarkMode}>
-            <MenuRow isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
+            <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
+              subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك (اختياري)'} onClick={() => setActiveModal('settings')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
               subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
               subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="الإشعارات" subtitle="طلبات الانضمام والقبول والرسائل، حتى والتطبيق مقفول"
               onClick={togglePush} checked={pushOn}
               trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${pushOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: pushOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
-              onClick={toggleAreaAlerts} checked={areaOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={MapPin} tint="bg-emerald-500/10 text-emerald-500" title="الموقع" subtitle={locSt === 'granted' ? 'شغال (من إعدادات الجهاز)' : locSt === 'denied' ? 'مقفول من إعدادات الجهاز. اضغط تعرف تفعله إزاي' : locSt === 'unsupported' ? 'غير مدعوم على الجهاز ده' : 'اضغط للتفعيل'}
-              onClick={toggleLoc} checked={locOn}
-              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${locOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: locOn ? 22 : 2 }} /></span>} />
             <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
           </MenuSection>
-
-          {/* بطاقة شريط التقدم نحو شارة البونص التالية (تملأ الفراغ على اللابتوب بشكل رائع) */}
-          <div 
-            onClick={() => setActiveModal('bonus')}
-            className={`p-4 rounded-2xl border cursor-pointer hover:border-amber-500/60 transition-all ${bgCard}`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-black flex items-center gap-1.5 text-amber-500">
-                <Award size={16} /> الهدف القادم: {nextMilestone.title}
-              </span>
-              <span className={`text-xs font-black ${textSecondary}`}>
-                {completedCount} / {nextMilestone.target} رحلة
-              </span>
-            </div>
-            <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div 
-                className={`h-full ${nextMilestone.color} transition-all duration-500`} 
-                style={{ width: `${nextProgress}%` }}
-              />
-            </div>
-            <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
-              {completedCount >= nextMilestone.target 
-                ? ' لقد حققت الهدف! اضغط هنا للمطالبة بشارتك من الإدارة' 
-                : `أكمل ${nextMilestone.target - completedCount} رحلات إضافية للمطالبة بهذه الشارة!`}
-            </p>
-          </div>
 
           {/* زر لوحة تحكم الإدارة الشاملة (يظهر للأدمن دائماً بوضوح) */}
           {isAdmin && (
@@ -446,10 +388,32 @@ const ProfileScreen = ({
               <ChevronLeft size={18} />
             </button>
           )}
+          <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? 'border-rose-900/50 bg-slate-900' : 'border-rose-200/70 bg-white'}`}>
+            <MenuRow
+              danger isDarkMode={isDarkMode} icon={LogOut} tint="bg-rose-500/10 text-rose-500"
+              title="تسجيل الخروج" onClick={handleLogout}
+            />
+          </div>
         </div>
 
-        {/* العمود الأيسر: قائمة مجمّعة في 3 أقسام */}
-        <div className="lg:col-span-7 space-y-5">
+      </div>
+
+      {moreOpen && (
+        <div className="fixed inset-0 bg-slate-950/70 z-[1050] flex justify-center items-end" onClick={() => setMoreOpen(false)}>
+          <div dir="rtl" onClick={e => e.stopPropagation()} className={`${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'} w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl p-4 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className={`font-black text-lg ${textPrimary}`}>المزيد</h3>
+              <button aria-label="إغلاق" onClick={() => setMoreOpen(false)} className="p-2 rounded-full bg-slate-100"><X size={16} /></button>
+            </div>
+            <MenuSection title="التنبيهات" bgCard={bgCard} isDarkMode={isDarkMode}>
+            <MenuRow divider isDarkMode={isDarkMode} icon={Bell} tint="bg-emerald-500/10 text-emerald-500" title="رحلات جديدة في منطقتي" subtitle={areaOn ? (userData.pushAreas || []).join('، ') : 'تنبيه لما حد ينشر رحلة في منطقتك'}
+              onClick={toggleAreaAlerts} checked={areaOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${areaOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: areaOn ? 22 : 2 }} /></span>} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={MapPin} tint="bg-emerald-500/10 text-emerald-500" title="الموقع" subtitle={locSt === 'granted' ? 'شغال (من إعدادات الجهاز)' : locSt === 'denied' ? 'مقفول من إعدادات الجهاز. اضغط تعرف تفعله إزاي' : locSt === 'unsupported' ? 'غير مدعوم على الجهاز ده' : 'اضغط للتفعيل'}
+              onClick={toggleLoc} checked={locOn}
+              trailing={<span aria-hidden="true" className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${locOn ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ right: locOn ? 22 : 2 }} /></span>} />
+            </MenuSection>
+
 
           <MenuSection title="حسابي" bgCard={bgCard} isDarkMode={isDarkMode}>
             <MenuRow
@@ -461,20 +425,6 @@ const ProfileScreen = ({
               divider isDarkMode={isDarkMode} icon={Eye} tint="bg-emerald-500/10 text-emerald-500"
               title="صفحتي العامة" subtitle="شاهد بروفايلك وآراء الأعضاء كما يراها الآخرون"
               onClick={() => onOpenPublicProfile && onOpenPublicProfile(user.uid)}
-            />
-            <MenuRow
-              divider isDarkMode={isDarkMode} icon={ShieldCheck}
-              tint={verifyState === 'verified' ? 'bg-emerald-500 text-white' : verifyState === 'pending' ? 'bg-amber-600 text-white' : 'bg-emerald-500/10 text-emerald-500'}
-              title={verifyState === 'verified' ? 'حسابك موثق' : verifyState === 'pending' ? 'طلب التوثيق قيد المراجعة' : 'وثّق حسابك'}
-              subtitle={verifyState === 'verified' ? 'تظهر علامة الأمان لجميع الأعضاء' : verifyState === 'pending' ? 'تتم مراجعة مستنداتك من قِبل الإدارة' : 'ارفع بطاقتك الشخصية لزيادة الثقة والأمان'}
-              onClick={verifyState === 'none' ? () => setShowVerifyModal(true) : undefined}
-              trailing={
-                verifyState === 'none'
-                  ? <span className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-black shrink-0">وثّق الآن</span>
-                  : verifyState === 'pending'
-                  ? <span className="px-3 py-1.5 rounded-full text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">قيد المراجعة</span>
-                  : <CheckCircle2 size={22} className="text-emerald-500 shrink-0" />
-              }
             />
           </MenuSection>
 
@@ -518,15 +468,10 @@ const ProfileScreen = ({
             />
           </MenuSection>
 
-          <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? 'border-rose-900/50 bg-slate-900' : 'border-rose-200/70 bg-white'}`}>
-            <MenuRow
-              danger isDarkMode={isDarkMode} icon={LogOut} tint="bg-rose-500/10 text-rose-500"
-              title="تسجيل الخروج" onClick={handleLogout}
-            />
-          </div>
 
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ================= النوافذ المنبثقة (Modals) ================= */}
 

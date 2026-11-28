@@ -184,6 +184,9 @@ const TripCard = ({ showRoute = true,
               {liveVerified && (
                 <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><ShieldCheck size={11} /> موثّق</span>
               )}
+              {!liveVerified && (
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">غير موثق</span>
+              )}
               {liveBadge && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-600">{liveBadge}</span>}
             </span>
             <span className={`block text-xs font-bold truncate mt-0.5 ${textSecondary}`}>
