@@ -1248,7 +1248,7 @@ export default function App() {
       {showAddModal && !isGuest && (
         <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[200] flex justify-center items-end sm:items-center p-0 sm:p-4 pointer-events-auto">
           <div className={`${bgCard} w-full sm:max-w-md max-h-[90vh] sm:max-h-[85vh] rounded-t-[2rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border dark:border-slate-700`}>
-            <div className="p-3.5 sm:p-4 border-b flex justify-between items-center bg-slate-50 dark:bg-slate-800 dark:border-slate-700 shrink-0">
+            <div className="p-3.5 sm:p-4 border-b flex justify-between items-center bg-white dark:bg-slate-800 dark:border-slate-700 shrink-0">
               <div><h2 className="text-xl font-black">رحلة جديدة</h2><p className="text-xs font-bold text-slate-500">انشر رحلتك في نص دقيقة</p></div>
               <button aria-label="إغلاق" onClick={() => setShowAddModal(false)} className="p-2.5 bg-slate-200 dark:bg-slate-700 rounded-full"><X size={18}/></button>
             </div>
@@ -1407,6 +1407,13 @@ export default function App() {
                         ))}
                       </div>
                     )}
+                  </div>
+                )}
+
+                {newTrip.type === 'offer' && userData?.carModel && (
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 flex items-center gap-3">
+                    <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Car size={20} /></span>
+                    <span className="flex-1 min-w-0"><span className="block font-black text-sm truncate">{userData.carModel}{userData.carColor ? ` · ${userData.carColor}` : ''}</span><span className="block text-xs font-bold text-slate-500">عربيتك من الحساب</span></span>
                   </div>
                 )}
 

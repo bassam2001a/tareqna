@@ -263,39 +263,9 @@ const ProfileScreen = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
         {/* العمود الأيمن: كارت الهوية + بطاقة تقدم البونص السريعة + لوحة الأدمن (متوازن تماماً على اللابتوب) */}
+        <div className="lg:col-span-12"><h1 className={`text-2xl font-black ${textPrimary}`}>حسابي</h1><p className={`text-xs font-bold ${textSecondary}`}>الراكب والسواق في حساب واحد</p></div>
         <div className="lg:col-span-5 space-y-3.5">
 
-          {/* مفتاح راكب / سواق + قائمة التوثيق */}
-          <div className={`p-4 rounded-2xl border ${bgCard}`}>
-            <div className={`grid grid-cols-2 p-1 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
-              {[{ id: 'passenger', label: 'راكب' }, { id: 'driver', label: 'سواق' }].map(m => (
-                <button key={m.id} type="button" onClick={() => switchMode(m.id)}
-                  className={`h-11 rounded-xl text-sm font-black transition-all ${(isDriverMode ? 'driver' : 'passenger') === m.id ? 'bg-emerald-600 text-white shadow' : textSecondary}`}>
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
-              {isDriverMode ? 'وضع السواق شغال: تقدر تنشر رحلات وتستقبل طلبات.' : 'حساب واحد للكل. افتح وضع السواق بعد بيانات العربية والتوثيق.'}
-            </p>
-            {!isDriverMode && (
-              <div className="mt-3 space-y-2">
-                {checklist.map(c => (
-                  <button key={c.label} type="button" onClick={c.onClick} disabled={!c.onClick}
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-right ${c.done ? 'border-emerald-200 bg-emerald-50/60' : isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
-                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${c.done ? 'bg-emerald-600 text-white' : c.pending ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                      {c.done ? <Check size={14} /> : c.pending ? <Clock size={14} /> : <Lock size={13} />}
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className={`block text-sm font-black ${textPrimary}`}>{c.label}</span>
-                      <span className={`block text-xs font-bold ${textSecondary}`}>{c.sub}</span>
-                    </span>
-                    {c.onClick && <ChevronLeft size={16} className="text-slate-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <div className={`p-5 sm:p-6 rounded-3xl border shadow-sm relative overflow-hidden ${bgCard}`}>
             <div className="relative z-10 flex items-center gap-4 text-right">
               <div className="relative shrink-0">
@@ -346,6 +316,47 @@ const ProfileScreen = ({
             </div>
           </div>
 
+          <MenuSection title="" bgCard={bgCard} isDarkMode={isDarkMode}>
+            <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
+              subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك'} onClick={() => setActiveModal('settings')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
+              subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
+              subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
+            <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
+          </MenuSection>
+
+          {/* switch */}
+          <div className={`p-4 rounded-2xl border ${bgCard}`}>
+            <div className={`grid grid-cols-2 p-1 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+              {[{ id: 'passenger', label: 'راكب' }, { id: 'driver', label: 'سواق' }].map(m => (
+                <button key={m.id} type="button" onClick={() => switchMode(m.id)}
+                  className={`h-11 rounded-xl text-sm font-black transition-all ${(isDriverMode ? 'driver' : 'passenger') === m.id ? 'bg-emerald-600 text-white shadow' : textSecondary}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className={`text-xs font-bold mt-2 ${textSecondary}`}>
+              {isDriverMode ? 'وضع السواق شغال: تقدر تنشر رحلات وتستقبل طلبات.' : 'حساب واحد للكل. افتح وضع السواق بعد بيانات العربية والتوثيق.'}
+            </p>
+            {!isDriverMode && (
+              <div className="mt-3 space-y-2">
+                {checklist.map(c => (
+                  <button key={c.label} type="button" onClick={c.onClick} disabled={!c.onClick}
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-right ${c.done ? 'border-emerald-200 bg-emerald-50/60' : isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${c.done ? 'bg-emerald-600 text-white' : c.pending ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                      {c.done ? <Check size={14} /> : c.pending ? <Clock size={14} /> : <Lock size={13} />}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className={`block text-sm font-black ${textPrimary}`}>{c.label}</span>
+                      <span className={`block text-xs font-bold ${textSecondary}`}>{c.sub}</span>
+                    </span>
+                    {c.onClick && <ChevronLeft size={16} className="text-slate-400" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {/* بطاقة شريط التقدم نحو شارة البونص التالية (تملأ الفراغ على اللابتوب بشكل رائع) */}
           <div 
             onClick={() => setActiveModal('bonus')}
@@ -436,16 +447,6 @@ const ProfileScreen = ({
               onClick={() => setActiveModal('bonus')}
               badge={hasReadyBonus ? <span className="text-xs font-black bg-rose-500 text-white px-2 py-0.5 rounded-full">مكافأة جاهزة</span> : null}
             />
-          </MenuSection>
-
-          <MenuSection title="الأمان والمكان" bgCard={bgCard} isDarkMode={isDarkMode}>
-            <MenuRow isDarkMode={isDarkMode} icon={Car} tint="bg-emerald-500/10 text-emerald-500" title="عربيتي"
-              subtitle={hasCar ? `${userData.carModel}${userData.carColor ? ' · ' + userData.carColor : ''}` : 'ضيف نوع ولون عربيتك'} onClick={() => setActiveModal('settings')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Phone} tint="bg-emerald-500/10 text-emerald-500" title="جهات اتصال الطوارئ"
-              subtitle={emergencyContacts.length ? emergencyContacts.map(c => `${c.name} ${maskPhone(c.phone)}`).join(' · ') : 'بتستخدم في زر الطوارئ أثناء الرحلة'} onClick={() => setActiveModal('emergency')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Home} tint="bg-emerald-500/10 text-emerald-500" title="الأماكن المحفوظة"
-              subtitle={[placesForm.home && `البيت: ${placesForm.home}`, placesForm.work && `الشغل: ${placesForm.work}`, placesForm.university && `الجامعة: ${placesForm.university}`].filter(Boolean).join(' · ') || 'البيت، الشغل، الجامعة'} onClick={() => setActiveModal('places')} />
-            <MenuRow divider isDarkMode={isDarkMode} icon={Lock} tint="bg-emerald-500/10 text-emerald-500" title="الخصوصية والأمان" subtitle="مين يشوف بياناتك" onClick={() => setActiveModal('privacy')} />
           </MenuSection>
 
           <MenuSection title="التطبيق" bgCard={bgCard} isDarkMode={isDarkMode}>

@@ -51,7 +51,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const [loc, setLoc] = useState(null);
   const [, tick] = useState(0);
   const [sos, setSos] = useState(false);
-  const ecs = (() => { try { return JSON.parse(localStorage.getItem(`tareqna_ec_${data?.myUid || ''}`) || '[]'); } catch { return []; } })();
+  const ecs = (() => { try { return JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('tareqna_ec_')) || 'x') || '[]'); } catch { return []; } })();
 
   useEffect(() => {
     if (!data?.tripId || data.tripId === 'system') return undefined;
