@@ -1244,20 +1244,22 @@ export default function App() {
         </div>
       )}
 
-      {activeTab === 'home' && !isGuest && !(userData?.accountRole === 'driver' && homeCategory === 'travel') && (
-        <button 
-          onClick={() => {
-            if (checkUserRestriction('trip')) return;
-            setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
-            setShowAddModal(true);
-          }} 
-          className={`fixed bottom-[90px] left-4 sm:left-8 bg-[#0b6b52] text-white h-14 pl-5 pr-4 gap-2.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center z-50 hover:bg-emerald-700 transition-all duration-300 ${
-            isScrolling ? 'translate-y-28 opacity-0 pointer-events-none scale-75' : 'translate-y-0 opacity-100 scale-100'
-          }`}
-          title="انشر رحلتك في نص دقيقة" aria-label="انشر رحلتك في نص دقيقة"
-        >
-          <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><Plus size={20} /></span><span className="text-right leading-tight"><span className="block text-sm font-black">انشر رحلتك</span><span className="block text-[11px] font-bold text-emerald-100">في نص دقيقة</span></span>
-        </button>
+      {activeTab === 'home' && !isGuest && (
+        <div className={`fixed bottom-[88px] inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all duration-300 ${isScrolling ? 'translate-y-28 opacity-0' : 'translate-y-0 opacity-100'}`}>
+          <button
+            onClick={() => {
+              if (checkUserRestriction('trip')) return;
+              setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
+              setShowAddModal(true);
+            }}
+            aria-label="انشر رحلتك في نص دقيقة"
+            className="pointer-events-auto w-full max-w-md rounded-3xl bg-[#0b2a22] text-white p-3.5 flex items-center gap-3 shadow-2xl shadow-slate-900/30 active:scale-[0.98] transition-transform"
+          >
+            <span className="px-5 h-11 rounded-xl bg-white text-slate-900 font-black text-sm shrink-0 flex items-center">انشر</span>
+            <span className="flex-1 text-right"><span className="block font-black">عندك كراسي فاضية؟</span><span className="block text-xs text-slate-300 font-bold">انشر رحلتك في نص دقيقة</span></span>
+            <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Car size={19} /></span>
+          </button>
+        </div>
       )}
 
       {showGroups && !isGuest && user && (

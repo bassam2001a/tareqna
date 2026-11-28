@@ -48,7 +48,7 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
         ))}
       </div>
 
-      <button onClick={onPost} className="w-full h-14 rounded-2xl bg-emerald-600 text-white font-black text-base flex items-center justify-center gap-2 mb-5 shadow-lg shadow-emerald-600/20"><Plus size={20} /> انشر رحلة جديدة</button>
+
 
       {active.map(c => {
         const next = NEXT[c.requestStatus];
