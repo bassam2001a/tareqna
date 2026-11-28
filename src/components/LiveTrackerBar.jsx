@@ -3,13 +3,14 @@ import { doc, getDoc } from 'firebase/firestore';
 import { MapPin, Loader2, MessageCircle, ChevronDown, Check, X, Navigation, Car, Share2, Phone, ChevronRight, ChevronLeft, Clock, User, Handshake } from 'lucide-react';
 import { db, USERS_COLLECTION } from '../firebase';
 import { safeMillis } from '../utils/helpers';
+import TrackingView, { useLivePublisher } from './TrackingView';
 
 export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveChat, handleTripAction, user }) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [liveTimer, setLiveTimer] = useState('00:00:00');
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
-  const [otherPhone, setOtherPhone] = useState('');
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     if (activeTrackers && selectedIndex >= activeTrackers.length) {
@@ -20,24 +21,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   const currentTracker = activeTrackers?.[selectedIndex] || activeTrackers?.[0];
   const data = currentTracker?.data;
 
-  useEffect(() => {
-    let isMounted = true;
-    setShowCancelConfirm(false);
-    if (!data?.otherPersonId || data.otherPersonId === 'system') {
-      setOtherPhone('');
-      return;
-    }
-    getDoc(doc(db, USERS_COLLECTION, data.otherPersonId))
-      .then((snap) => {
-        if (isMounted && snap.exists() && snap.data()?.phone) {
-          setOtherPhone(snap.data().phone);
-        } else if (isMounted) {
-          setOtherPhone('');
-        }
-      })
-      .catch(() => {});
-    return () => { isMounted = false; };
-  }, [data?.otherPersonId, selectedIndex]);
+  useEffect(() => { setShowCancelConfirm(false); }, [selectedIndex]);
 
   useEffect(() => {
     let interval;
@@ -57,6 +41,9 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     }
     return () => clearInterval(interval);
   }, [data?.requestStatus, data?.tripStartTime, selectedIndex]);
+
+  const liveOn = Boolean(data && data.tripOwnerId === user?.uid && ['moving', 'arrived', 'in_progress_trip'].includes(data.requestStatus) && ((data.tripType === 'offer' || data.tripType === 'delivery')));
+  useLivePublisher(liveOn, data?.tripId);
 
   if (!activeTrackers || activeTrackers.length === 0 || !data) return null;
 
@@ -154,6 +141,8 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
   }
 
   return (
+    <>
+    {showMap && <TrackingView data={data} isActualDriver={isActualDriver} onClose={() => setShowMap(false)} onShare={handleShareSafety} canCancel={!isActualDriver && reqStatus === 'accepted'} onCancel={() => { setShowMap(false); setShowCancelConfirm(true); }} />}
     <div className="fixed bottom-[76px] left-0 right-0 z-[150] px-3 pointer-events-none animate-fade-in-up">
       <div className="max-w-md mx-auto w-full pointer-events-auto">
         <div className={`p-2.5 rounded-2xl shadow-2xl flex flex-col border relative overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/95 border-emerald-500/50' : 'bg-emerald-600 border-emerald-500'}`}>
@@ -228,15 +217,10 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
-              {reqStatus !== 'pending' && otherPhone && (
-                <a
-                  href={`tel:${otherPhone}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className={`p-2 rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-emerald-400' : 'bg-white/20 text-white'}`}
-                  title="اتصال"
-                >
-                  <Phone size={14} />
-                </a>
+              {['moving', 'arrived', 'in_progress_trip'].includes(reqStatus) && (
+                <button onClick={(e) => { e.stopPropagation(); setShowMap(true); }} className={`p-2 rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-emerald-400' : 'bg-white/20 text-white'}`} title="الخريطة">
+                  <MapPin size={14} />
+                </button>
               )}
               <button className={`p-2 rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-emerald-400' : 'bg-white/20 text-white'}`} title="فتح المحادثة">
                 <MessageCircle size={14} />
@@ -320,5 +304,6 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
         </div>
       </div>
     </div>
+    </>
   );
 }
