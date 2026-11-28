@@ -22,8 +22,12 @@ const mkPattern = (p, stations, kmh) => {
   const overridden = total !== null && total > 0;
   if (overridden) hops = hops.map(h => (h * total) / sum);
   const cum = [0]; hops.forEach(h => cum.push(cum[cum.length - 1] + h));
-  return { id: p.id, routeId: p.routeId, name: p.name, type: p.type || '', stops: p.stops, cum, fare: num(p.fare), minutesEstimated: !overridden, custom: !!p.custom };
+  return { id: p.id, routeId: p.routeId, name: p.custom ? p.name : routeNameAr(p.name), type: p.type || '', stops: p.stops, cum, fare: num(p.fare), minutesEstimated: !overridden, custom: !!p.custom };
 };
+
+// أسماء أنواع الخطوط بالعربي للعرض فقط (الملف الأصلي والتصدير بيفضلوا بالإنجليزي زي المصدر)
+const ROUTE_WORDS = [[/\bMicrobus\b/g, 'ميكروباص'], [/\bMinibus\b/g, 'ميني باص'], [/\bCTA\b/g, 'أتوبيس النقل العام'], [/\bTomnaya\b/g, 'تمناية'], [/\bBox\b/g, 'بوكس'], [/\bMM\b/g, 'مواصلات مصر']];
+export const routeNameAr = (n) => ROUTE_WORDS.reduce((acc, [re, ar]) => acc.replace(re, ar), String(n || ''));
 
 export const buildNetwork = (raw, ov = {}, namesAr = {}) => {
   const o = { fares: {}, minutes: {}, disabled: [], names: {}, customStations: [], customRoutes: [], ...ov };
