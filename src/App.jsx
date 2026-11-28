@@ -13,6 +13,8 @@ import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/noti
 
 import HomeScreen from './screens/HomeScreen';
 import RiderHome from './components/RiderHome';
+import MapPicker from './components/MapPicker';
+import { ALL_PLACES_COORDS } from './utils/helpers';
 import ProfileScreen from './screens/ProfileScreen';
 import ChatModal from './components/ChatModal';
 import LiveTrackerBar from './components/LiveTrackerBar';
@@ -170,6 +172,7 @@ export default function App() {
     name: '', identifier: '', password: '', gender: 'male', accountRole: 'passenger' 
   });
   
+  const [mapPick, setMapPick] = useState(null);
   const [newTrip, setNewTrip] = useState({ 
     type: 'offer', category: 'travel', from: '', fromDetails: '', to: '', toDetails: '', 
     routeAreas: [], date: '', time: '', seats: 1, cost: '', notes: '', 
@@ -1245,15 +1248,15 @@ export default function App() {
         <button 
           onClick={() => {
             if (checkUserRestriction('trip')) return;
-            setNewTrip(n => ({ ...n, type: 'request' }));
+            setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' }));
             setShowAddModal(true);
           }} 
-          className={`fixed bottom-[90px] right-4 sm:right-8 bg-emerald-600 text-white h-12 px-5 gap-1.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center z-50 hover:bg-emerald-700 transition-all duration-300 ${
+          className={`fixed bottom-[90px] left-4 sm:left-8 bg-[#0b6b52] text-white h-14 pl-5 pr-4 gap-2.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center z-50 hover:bg-emerald-700 transition-all duration-300 ${
             isScrolling ? 'translate-y-28 opacity-0 pointer-events-none scale-75' : 'translate-y-0 opacity-100 scale-100'
           }`}
-          title="إضافة رحلة جديدة"
+          title="انشر رحلتك في نص دقيقة" aria-label="انشر رحلتك في نص دقيقة"
         >
-          <Plus size={20} /><span className="text-sm font-black">رحلة</span>
+          <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><Plus size={20} /></span><span className="text-right leading-tight"><span className="block text-sm font-black">انشر رحلتك</span><span className="block text-[11px] font-bold text-emerald-100">في نص دقيقة</span></span>
         </button>
       )}
 
@@ -1261,6 +1264,24 @@ export default function App() {
         <GroupsScreen user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} triggerToast={triggerToast}
           onClose={() => setShowGroups(false)}
           onPostInGroup={(gid) => { setNewTrip(n => ({ ...n, groupId: gid })); setShowAddModal(true); }} />
+      )}
+
+      {mapPick && (
+        <MapPicker title={mapPick === 'from' ? 'حدد نقطة الانطلاق' : 'حدد نقطة الوصول'}
+          onClose={() => setMapPick(null)}
+          onConfirm={(pin) => {
+            const hay = `${pin.city} ${pin.state} ${pin.label}`;
+            let area = allAreas.find(a => a && hay.includes(a));
+            if (!area) {
+              let best = null, bd = 25;
+              allAreas.forEach(a => { const c = ALL_PLACES_COORDS[a]; if (!c) return; const dy = (c[0] - pin.lat) * 111, dx = (c[1] - pin.lng) * 96; const d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = a; } });
+              area = best;
+            }
+            setNewTrip(n => mapPick === 'from'
+              ? ({ ...n, from: area || n.from, fromDetails: pin.label || n.fromDetails })
+              : ({ ...n, to: area || n.to, toDetails: pin.label || n.toDetails }));
+            setMapPick(null);
+          }} />
       )}
 
       {showAddModal && !isGuest && (
@@ -1299,6 +1320,7 @@ export default function App() {
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center px-1">
                     <label className="text-xs font-black text-slate-500"> نقطة الانطلاق</label>
+                    <button type="button" onClick={() => setMapPick('from')} className="text-xs font-black text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg"><MapPin size={11}/> اختار من الخريطة</button>
                     <button type="button" onClick={() => getMyCity((locationData) => setNewTrip({...newTrip, from: locationData.city, fromDetails: locationData.details}))} disabled={isLocating} className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 hover:underline bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-lg">
                       {isLocating ? <Loader2 size={11} className="animate-spin"/> : <MapPin size={11}/>} تحديد تلقائي
                     </button>
@@ -1315,7 +1337,10 @@ export default function App() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-black text-slate-500 px-1"> نقطة الوصول</label>
+                  <div className="flex justify-between items-center px-1">
+                    <label className="text-xs font-black text-slate-500"> نقطة الوصول</label>
+                    <button type="button" onClick={() => setMapPick('to')} className="text-xs font-black text-emerald-700 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg"><MapPin size={11}/> اختار من الخريطة</button>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.to} onChange={e => setNewTrip({...newTrip, to: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>الوجهة / المحافظة *</option>

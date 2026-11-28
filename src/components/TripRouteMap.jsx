@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 
-const loadLeaflet = () => new Promise((resolve, reject) => {
+export const loadLeaflet = () => new Promise((resolve, reject) => {
   if (window.L) return resolve(window.L);
   if (!document.getElementById('leaflet-css-cdn')) {
     const link = document.createElement('link');

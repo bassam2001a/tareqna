@@ -238,6 +238,13 @@ const RiderHome = ({
 
       <button onClick={go} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg mt-3 flex items-center justify-center gap-2 shadow-sm"><Search size={18} /> ابحث عن رحلة</button>
 
+      <div className="flex gap-2 mt-3 flex-wrap">
+        <button onClick={() => { setViewMode('list'); setHomeCategory('parcel'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Package size={13} /> توصيل</button>
+        <button onClick={() => { setViewMode('list'); setHomeCategory('stations'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><BusFront size={13} /> مواقف مصر</button>
+        <button onClick={() => setViewMode('map')} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><MapPinned size={13} /> الخريطة</button>
+        {onOpenGroups && !isGuest && <button onClick={onOpenGroups} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Users size={13} /> المجموعات</button>}
+      </div>
+
       {!isGuest && (
         <>
           <div className="flex items-center justify-between mt-5 mb-2">
@@ -280,20 +287,6 @@ const RiderHome = ({
         </div>
       )}
 
-      {!isGuest && (
-        <div className="rounded-3xl bg-[#0b2a22] text-white p-4 mt-4 flex items-center gap-3">
-          <button onClick={() => onPost && onPost('offer')} className="px-5 h-11 rounded-xl bg-white text-slate-900 font-black text-sm shrink-0">انشر</button>
-          <span className="flex-1 text-right"><span className="block font-black">عندك كراسي فاضية؟</span><span className="block text-xs text-slate-300 font-bold">انشر رحلتك في نص دقيقة</span></span>
-          <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><Car size={19} /></span>
-        </div>
-      )}
-
-      <div className="flex gap-2 mt-4 flex-wrap">
-        <button onClick={() => { setViewMode('list'); setHomeCategory('parcel'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Package size={13} /> توصيل</button>
-        <button onClick={() => { setViewMode('list'); setHomeCategory('stations'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><BusFront size={13} /> مواقف مصر</button>
-        <button onClick={() => setViewMode('map')} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><MapPinned size={13} /> الخريطة</button>
-        {onOpenGroups && !isGuest && <button onClick={onOpenGroups} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Users size={13} /> المجموعات</button>}
-      </div>
 
       <button
         onClick={() => {
