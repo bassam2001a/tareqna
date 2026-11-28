@@ -46,7 +46,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-black">{trip.userName?.split(' ').slice(0, 2).join(' ')}</span>
-              {liveVerified && <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><ShieldCheck size={11} /> موثّق</span>}
+              {liveVerified ? <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><ShieldCheck size={11} /> موثّق</span> : <span className="inline-flex items-center gap-0.5 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">غير موثق</span>}
             </span>
             <span className={`flex items-center gap-1 text-xs font-bold mt-1 ${sub}`}><Star size={12} className="fill-amber-400 text-amber-400" />{liveRating > 0 ? liveRating.toFixed(1) : 'جديد'}</span>
           </span>
@@ -64,7 +64,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
 
         <div className="rounded-2xl p-3.5 bg-emerald-50 text-emerald-800 text-xs font-bold flex items-start gap-2">
           <Lock size={15} className="shrink-0 mt-0.5" />
-          <span>الشات داخل التطبيق فقط. الرقم والاسم الكامل مش بيظهروا لحد.</span>
+          <span>الشات داخل التطبيق فقط ولا يظهر رقم هاتفك لأي حد. الدفع كاش للسواق.</span>
         </div>
 
         {trip.notes && (

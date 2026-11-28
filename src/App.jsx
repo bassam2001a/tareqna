@@ -1372,10 +1372,10 @@ export default function App() {
             }
             // مكان بره المناطق الجاهزة: بنسجل المنطقة والمحافظة اللي اتجابوا من العنوان
             if (!area) area = (pin.city || pin.district || pin.state || '').replace(/^محافظة /, '');
-            const geo = mapPick === 'from' ? { fromLat: pin.lat, fromLng: pin.lng, fromGov: pin.state || '' } : { toLat: pin.lat, toLng: pin.lng, toGov: pin.state || '' };
+            const geo = mapPick === 'from' ? { fromLat: pin.lat, fromLng: pin.lng, fromGov: (pin.state || '').replace(/^محافظة /, '') } : { toLat: pin.lat, toLng: pin.lng, toGov: (pin.state || '').replace(/^محافظة /, '') };
             setNewTrip(n => mapPick === 'from'
-              ? ({ ...n, ...geo, from: area || n.from, fromDetails: pin.label || n.fromDetails })
-              : ({ ...n, ...geo, to: area || n.to, toDetails: pin.label || n.toDetails }));
+              ? ({ ...n, ...geo, from: area || n.from, fromDetails: pin.street || '' })
+              : ({ ...n, ...geo, to: area || n.to, toDetails: pin.street || '' }));
             setMapPick(null);
           }} />
       )}
@@ -1426,7 +1426,7 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.from} onChange={e => setNewTrip({...newTrip, from: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>المنطقة / المحافظة *</option>
-                      {newTrip.from && !allAreas.includes(newTrip.from) && <option value={newTrip.from}>{newTrip.from}</option>}
+                      {newTrip.from && !allAreas.includes(newTrip.from) && <option value={newTrip.from}>{newTrip.fromGov && newTrip.fromGov !== newTrip.from ? `${newTrip.fromGov} · ${newTrip.from}` : newTrip.from}</option>}
                       {allAreas.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <input type="text" placeholder="تفصيل التحرك (اختياري: أمام مول العرب)" value={newTrip.fromDetails} onChange={e => setNewTrip({...newTrip, fromDetails: e.target.value})} className={`w-full p-3 rounded-xl border font-medium text-xs outline-none ${bgInput}`}/>
@@ -1441,7 +1441,7 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select required value={newTrip.to} onChange={e => setNewTrip({...newTrip, to: e.target.value})} className={`w-full p-3 rounded-xl border font-bold text-xs outline-none ${bgInput}`}>
                       <option value="" disabled>الوجهة / المحافظة *</option>
-                      {newTrip.to && !allAreas.includes(newTrip.to) && <option value={newTrip.to}>{newTrip.to}</option>}
+                      {newTrip.to && !allAreas.includes(newTrip.to) && <option value={newTrip.to}>{newTrip.toGov && newTrip.toGov !== newTrip.to ? `${newTrip.toGov} · ${newTrip.to}` : newTrip.to}</option>}
                       {allAreas.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <input type="text" placeholder="تفصيل الوصول (اختياري)" value={newTrip.toDetails} onChange={e => setNewTrip({...newTrip, toDetails: e.target.value})} className={`w-full p-3 rounded-xl border font-medium text-xs outline-none ${bgInput}`}/>
