@@ -24,7 +24,7 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
   const active = myInbox.filter(c => ACTIVE.includes(c.requestStatus) && c.tripOwnerId === user.uid && (c.tripType === 'offer' || c.tripType === 'delivery'));
   const tsOf = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
   const am = (a, b) => { if (!a || !b) return false; const x = normalizeArabic(a), y = normalizeArabic(b); return x === y || x.includes(y) || y.includes(x); };
-  const paxReqAll = realTrips.filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user.uid && t.status !== 'cancelled' && t.status !== 'completed' && tsOf(t) >= Date.now() - 30 * 60000);
+  const paxReqAll = realTrips.filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user.uid && t.status !== 'cancelled' && t.status !== 'completed' && tsOf(t) >= Date.now() - 30 * 60000 && !(t.createdAt && Date.now() - (t.createdAt.toMillis ? t.createdAt.toMillis() : Number(t.createdAt) || 0) < 5 * 60000));
   const paxReqNear = userAreas.length ? paxReqAll.filter(t => userAreas.some(a => am(t.from, a) || am(t.to, a))) : paxReqAll;
   const paxReq = paxReqNear.slice().sort((a, b) => tsOf(a) - tsOf(b));
   const seatsTaken = myRides.reduce((n, t) => n + (Array.isArray(t.joinedMembers) ? t.joinedMembers.reduce((x, m) => x + (Number(m.seats) || 1), 0) : 0), 0);
