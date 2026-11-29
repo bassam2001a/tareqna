@@ -810,7 +810,7 @@ export default function App() {
         const myPendingRequests = (myInbox || []).filter(
           c => c.requestStatus === 'pending' && c.requestSenderId === user.uid && c.chatId !== chatId
         );
-        if (myPendingRequests.length >= 3) {
+        if (!actionPayload?.counter && myPendingRequests.length >= 3) {
           triggerToast(' لديك 3 طلبات انضمام معلقة بالفعل! انتظر الرد أو ألغِ أحدها أولاً.');
           return;
         }
@@ -835,12 +835,13 @@ export default function App() {
 
       if (actionType === 'request') { 
         newStatus = 'pending'; 
+        const counterOnly = !!actionPayload?.counter;
         const seatsLabel = requestedSeatsCount > 1 ? `(${requestedSeatsCount} مقاعد)` : '(مقعد واحد)';
         const priceOfferLabel = (proposedPriceVal && proposedPriceVal !== originalPriceVal) 
           ? ` بسعر مقترح (${proposedPriceVal} ج للمقعد بدلاً من ${originalPriceVal} ج) ` 
           : (originalPriceVal ? ` بالسعر المعروض (${originalPriceVal} ج)` : '');
 
-        systemText = chatInfo.tripType === 'request' ? ` ${myFullName} عرض عليك توصيلة لطلبك (${chatInfo.tripInfo}) • الساعة ${formattedTime}` : ` طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
+        if (counterOnly) { systemText = ` ${myFullName} رد بسعر ${proposedPriceVal} ج للتوصيلة • الساعة ${formattedTime}`; } else systemText = chatInfo.tripType === 'request' ? ` ${myFullName} عرض عليك توصيلة لطلبك (${chatInfo.tripInfo}) • الساعة ${formattedTime}` : ` طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'cancel_request') { 
         newStatus = 'none'; 

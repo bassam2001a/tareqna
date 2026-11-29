@@ -29,6 +29,8 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
   const [showNegotiationBox, setShowNegotiationBox] = useState(Boolean(baseChatData?.openNegotiation));
   const [negotiatedSeats, setNegotiatedSeats] = useState(1);
   const [negotiatedPrice, setNegotiatedPrice] = useState('');
+  const [showCounter, setShowCounter] = useState(false);
+  const [counterPrice, setCounterPrice] = useState('');
   const [liveTripData, setLiveTripData] = useState(null);
 
   const [liveChatInfo, setLiveChatInfo] = useState(baseChatData); 
@@ -524,6 +526,16 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                       رفض 
                     </button>
                   </div>
+                  {liveChatInfo?.tripType === 'request' && isTripOwner && (
+                    showCounter ? (
+                      <div className="flex items-center gap-2" data-testid="counter-box">
+                        <input type="number" inputMode="numeric" value={counterPrice} onChange={e => setCounterPrice(e.target.value)} placeholder="سعرك ج.م" className={`flex-1 h-10 px-3 rounded-xl border text-sm font-black ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300'}`} />
+                        <button disabled={!(Number(counterPrice) > 0)} onClick={() => { onActionClick('request', { counter: true, requestedSeats: 1, proposedPrice: Number(counterPrice) }); setShowCounter(false); setCounterPrice(''); }} className="px-4 h-10 rounded-xl bg-amber-500 text-white font-black text-xs disabled:opacity-40">إرسال الرد</button>
+                      </div>
+                    ) : (
+                      <button onClick={() => { setCounterPrice(liveChatInfo?.proposedPrice ? String(liveChatInfo.proposedPrice) : ''); setShowCounter(true); }} className="w-full py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-700 font-black text-xs flex items-center justify-center gap-1.5"><Handshake size={14} /> رد بسعر تاني</button>
+                    )
+                  )}
                 </div>
               )}
               
