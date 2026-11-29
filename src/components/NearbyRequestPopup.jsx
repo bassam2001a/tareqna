@@ -90,7 +90,7 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
         </div>
         <p className="text-xs font-bold text-slate-500 text-right mt-2 flex items-center gap-3"><span className="flex items-center gap-1"><Clock size={12} />{t.time}</span><span>{t.userName}</span></p>
         <div className="mt-auto space-y-2">
-          <button onClick={() => { done(true); onOffer(t); }} className="w-full h-14 rounded-2xl bg-emerald-500 text-white font-black text-lg flex items-center justify-center gap-2"><Car size={20} /> اعرض توصيلة</button>
+          <button onClick={() => { done(true); onOffer(t); }} className="w-full h-14 rounded-2xl bg-emerald-500 text-white font-black text-lg flex items-center justify-center gap-2"><Car size={20} /> قبول بـ {price}</button>
           <div className="grid grid-cols-2 gap-2">
             <button onClick={() => { done(true); onOffer(t, true); }} className="h-11 rounded-xl border border-amber-400 text-amber-600 font-black text-sm">اقترح سعر تاني</button>
             <button onClick={() => done()} className="h-11 rounded-xl bg-slate-100 text-slate-600 font-black text-sm">تجاهل</button>
@@ -116,7 +116,7 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
           </div>
         </div>
         <div className="px-3 pb-3 flex gap-2">
-          <button onClick={() => { done(true); onOffer(t); }} className="flex-1 h-10 rounded-xl bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-1"><Car size={14} /> اعرض توصيلة</button>
+          <button onClick={() => { done(true); onOffer(t); }} className="flex-1 h-10 rounded-xl bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-1"><Car size={14} /> قبول</button>
           <button onClick={() => { done(true); onOffer(t, true); }} className="h-10 px-3 rounded-xl border border-amber-400 text-amber-600 font-black text-xs">اقترح سعر</button>
           <button onClick={() => done()} className="h-10 px-3 rounded-xl bg-slate-100 text-slate-600 font-black text-xs">تجاهل</button>
         </div>
@@ -138,7 +138,7 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
         <p className="text-xs font-bold text-slate-300 text-right mt-0.5 flex items-center justify-end gap-2"><span>{t.cost ? `${t.cost} ج.م` : 'السعر مفتوح'}</span><span className="flex items-center gap-1"><Clock size={12} />{t.time}</span><span>{t.userName}</span></p>
         <div className="grid grid-cols-2 gap-2 mt-3">
           <button onClick={() => done()} className="h-11 rounded-xl bg-white/10 font-black text-sm">تجاهل</button>
-          <button onClick={() => { done(true); onOffer(t); }} className="h-11 rounded-xl bg-emerald-500 font-black text-sm flex items-center justify-center gap-1.5"><Car size={15} /> اعرض توصيلة</button>
+          <button onClick={() => { done(true); onOffer(t); }} className="h-11 rounded-xl bg-emerald-500 font-black text-sm flex items-center justify-center gap-1.5"><Car size={15} /> قبول</button>
         </div>
         <button onClick={() => { done(true); onOffer(t, true); }} className="w-full mt-2 h-10 rounded-xl border border-amber-400/50 text-amber-300 font-black text-xs">اقترح سعر تاني</button>
       </div>

@@ -1724,7 +1724,7 @@ export default function App() {
         return <NearbyRequestPopup user={{ uid: 'demo-driver' }} realTrips={demoTrips} userAreas={['حدائق أكتوبر']} onOffer={() => {}} />;
       })()}
 
-      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && !driverBusyTrip && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
+      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && !driverBusyTrip && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => (neg ? openChatFromTrip({ ...tr, openNegotiation: true }) : acceptRequestFromCard(tr))} />}
 
       {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
         <DriverDashboard user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} myInbox={myInbox} isAdmin={isAdmin}
