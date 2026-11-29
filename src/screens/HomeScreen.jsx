@@ -1,3 +1,4 @@
+import TfcPlanner from '../components/TfcPlanner';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Users, Bell, BusFront, MapPinned, List, X, ChevronRight, ChevronLeft, Plus, 
@@ -867,6 +868,7 @@ const HomeScreen = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
              {homeCategory === 'stations' ? (
                <>
+                 <TfcPlanner triggerToast={triggerToast} />
                  <div className="col-span-1 md:col-span-2 lg:col-span-3 p-2.5 rounded-2xl border shadow-sm space-y-2 bg-white dark:bg-slate-900 dark:border-slate-800">
                    <div className="flex gap-2 h-10">
                      <div className={`flex-1 flex items-center gap-1.5 px-2.5 rounded-xl border ${bgInput} h-full`}>
