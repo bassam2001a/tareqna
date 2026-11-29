@@ -1668,6 +1668,19 @@ export default function App() {
         </div>
       )}
 
+      {import.meta.env.DEV && new URLSearchParams(window.location.search).has('demoPopup') && (() => {
+        const n = Math.min(5, Math.max(1, Number(new URLSearchParams(window.location.search).get('demoPopup')) || 2));
+        const base = [
+          { id: 'demo1', userId: 'r1', userName: 'أحمد محمود', from: 'حدائق أكتوبر', to: 'مدينة 6 أكتوبر', fromLat: 29.9092, fromLng: 31.0086, cost: 60, time: '5:30 م' },
+          { id: 'demo2', userId: 'r2', userName: 'سارة علي', from: 'حدائق أكتوبر', to: 'ميدان الحصري', fromLat: 29.9200, fromLng: 31.0150, cost: 45, time: '6:00 م' },
+          { id: 'demo3', userId: 'r3', userName: 'محمد سامي', from: 'حدائق أكتوبر', to: 'جامعة 6 أكتوبر', fromLat: 29.9050, fromLng: 31.0200, cost: 80, time: '6:15 م' },
+          { id: 'demo4', userId: 'r4', userName: 'منى حسن', from: 'حدائق أكتوبر', to: 'دريم لاند', fromLat: 29.9140, fromLng: 31.0040, cost: 35, time: '6:30 م' },
+          { id: 'demo5', userId: 'r5', userName: 'كريم عادل', from: 'حدائق أكتوبر', to: 'مول مصر', fromLat: 29.9000, fromLng: 31.0120, cost: 55, time: '7:00 م' },
+        ];
+        const demoTrips = base.slice(0, n).map((t, i) => ({ ...t, type: 'request', category: 'travel', status: 'open', createdAt: Date.now() - i * 30000 }));
+        return <NearbyRequestPopup user={{ uid: 'demo-driver' }} realTrips={demoTrips} userAreas={['حدائق أكتوبر']} onOffer={() => {}} />;
+      })()}
+
       {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && !driverBusyTrip && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
 
       {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
@@ -1781,7 +1794,7 @@ export default function App() {
         </div>
       </nav>
 
-      {!user && (
+      {!user && !(import.meta.env.DEV && new URLSearchParams(window.location.search).has('demoPopup')) && (
         <div dir="rtl" className={`fixed inset-0 flex items-center justify-center p-4 z-[1000] overflow-y-auto ${bgMain}`}>
           <div className={`${bgCard} p-6 sm:p-8 rounded-3xl shadow-xl max-w-sm w-full border relative my-auto`}>
             <button aria-label="إغلاق"

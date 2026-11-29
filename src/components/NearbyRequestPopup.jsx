@@ -3,6 +3,7 @@ import { MapPin, X, Clock, Car } from 'lucide-react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 import { normalizeArabic } from '../App';
 import TripRouteMap from './TripRouteMap';
+import MultiRequestsPopup from './MultiRequestsPopup';
 
 const RADIUS_KM = 5;
 const WINDOW_MS = 5 * 60000; // مرحلة الكارت المنبثق
@@ -33,22 +34,28 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
     const id = navigator.geolocation.watchPosition(p => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
     return () => navigator.geolocation.clearWatch(id);
   }, []);
-  const hit = useMemo(() => {
+  const list = useMemo(() => {
     // الأساس: المسافة (5 كم) لو الموقع متاح. من غير إذن موقع أو لو بدايه الطلب مالهاش إحداثيات: المنطقة المفضلة للسواق.
-    const list = (realTrips || []).filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user?.uid && t.status === 'open' && ms(t) > 0 && now - ms(t) <= WINDOW_MS && !((rej[t.id]?.n || 0) >= 2) && now - (rej[t.id]?.at || 0) >= REPEAT_MS)
+    return (realTrips || []).filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user?.uid && t.status === 'open' && ms(t) > 0 && now - ms(t) <= WINDOW_MS && !((rej[t.id]?.n || 0) >= 2) && now - (rej[t.id]?.at || 0) >= REPEAT_MS)
       .map(t => {
         const s = startOf(t);
         if (pos && s) { const d = km(pos, s); if (d <= RADIUS_KM) return { t, d }; }
         if (Array.isArray(userAreas) && userAreas.length && userAreas.some(a => am(t.from, a))) return { t, d: null };
         return null;
       })
-      .filter(Boolean).sort((a, b) => ms(b.t) - ms(a.t));
-    return list[0] || null;
+      .filter(Boolean).sort((a, b) => {
+        const da = a.d == null ? Infinity : a.d, db = b.d == null ? Infinity : b.d;
+        if (da !== db) return da - db;
+        return ms(b.t) - ms(a.t);
+      });
   }, [pos, realTrips, rej, user, now, userAreas]);
+  const doneFor = (tr, final) => {
+    try { setTimeout(() => window.dispatchEvent(new Event('tq-rej')), 0); } catch (e) { /* ignore */ } const n = { ...rej, [tr.id]: { n: final ? 2 : (rej[tr.id]?.n || 0) + 1, at: Date.now() } }; setRej(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) { /* ignore */ } };
+  if (list.length > 1) return <MultiRequestsPopup list={list} pos={pos} onOffer={(tr, neg) => { doneFor(tr, true); onOffer(tr, neg); }} onDismiss={(tr) => doneFor(tr)} />;
+  const hit = list[0] || null;
   if (!hit) return null;
   const { t, d } = hit;
-  const done = (final) => {
-    try { setTimeout(() => window.dispatchEvent(new Event('tq-rej')), 0); } catch (e) { /* ignore */ } const n = { ...rej, [t.id]: { n: final ? 2 : (rej[t.id]?.n || 0) + 1, at: Date.now() } }; setRej(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) { /* ignore */ } };
+  const done = (final) => doneFor(t, final);
   let variant = '';
   try { variant = localStorage.getItem('tq_popup_v') || '1'; } catch (e) { /* ignore */ }
   const left = Math.max(0, WINDOW_MS - (now - ms(t)));
