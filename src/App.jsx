@@ -1035,6 +1035,9 @@ export default function App() {
   };
   const activeTrackers = getActiveTrackersList();
 
+  // v0.25: السواق اللي عنده رحلة شغالة (اتقبلت / في الطريق / بدأت) ميظهرلهوش كارت العروض المنبثق
+  const driverBusyTrip = !!user && !isGuest && (myInbox || []).some(c => c && !c.isGroup && ['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(c?.requestStatus));
+
   const formatShortSentTime = (ts) => {
     if (!ts) return '';
     try {
@@ -1665,7 +1668,7 @@ export default function App() {
         </div>
       )}
 
-      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
+      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && !driverBusyTrip && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
 
       {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
         <DriverDashboard user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} myInbox={myInbox} isAdmin={isAdmin}
