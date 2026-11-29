@@ -766,12 +766,12 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     const head = `${fromNote}**${tfcLabel(from)}** ← **${tfcLabel(to)}**\n`;
     if (!opts.length) return { text: `${head}مفيش مسار بين المحطتين بالخطوط الحالية (لحد ${tfcNet.settings.maxRides} ركوبات). جرب محطة قريبة منهم.`, queryContext: `من ${tfcLabel(from)} إلى ${tfcLabel(to)}` };
     const nm = (id) => tfcLabel(tfcNet.stations.get(id));
-    const fare = (o) => o.unknownFareLegs === 0 ? `${o.totalFare} ج` : o.totalFare > 0 ? `${o.totalFare}+ ج (فيه ركوبة سعرها غير معروف)` : 'السعر غير معروف';
+    const fare = (o) => (o.unknownFareLegs === 0 && o.totalFare > 0 ? ` • ${o.totalFare} ج` : '');
     const lines = opts.slice(0, 2).map((o, i) => {
       const legs = o.legs.map(l => l.type === 'walk' ? `امشي ~${l.meters} م لحد ${nm(l.toId)}` : `${l.name}: من ${nm(l.boardId)} إلى ${nm(l.alightId)}`).join('\n  ');
-      return `**${i === 0 ? 'أسرع مسار' : 'بديل'}**: ${o.estimated ? '~' : ''}${o.totalMinutes} د • ${fare(o)} • ${o.transfers === 0 ? 'من غير تحويل' : `${o.transfers} تحويل`}\n  ${legs}`;
+      return `**${i === 0 ? 'أسرع مسار' : 'بديل'}**: ${o.estimated ? '~' : ''}${o.totalMinutes} د${fare(o)} • ${o.transfers === 0 ? 'من غير تحويل' : `${o.transfers} تحويل`}\n  ${legs}`;
     });
-    return { text: `${head}\n${lines.join('\n\n')}\n\nالمصدر: Transport for Cairo (GTFS 2025). الأوقات تقديرية والسعر بيظهر "غير معروف" لو مش في الداتا.`, queryContext: `من ${tfcLabel(from)} إلى ${tfcLabel(to)}`, suggestions: ['↔️ اعكس الاتجاه'] };
+    return { text: `${head}\n${lines.join('\n\n')}\n\nالمصدر: Transport for Cairo (GTFS 2025). الأوقات تقديرية.`, queryContext: `من ${tfcLabel(from)} إلى ${tfcLabel(to)}`, suggestions: ['↔️ اعكس الاتجاه'] };
   };
 
   const generateBesoResponse = async (queryText) => {

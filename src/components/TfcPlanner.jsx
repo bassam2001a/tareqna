@@ -37,8 +37,7 @@ const Picker = ({ net, placeholder, value, onChange, onGps }) => {
   );
 };
 
-const fareText = (o) => (o.unknownFareLegs === 0 ? `${o.totalFare} ج`
-  : o.totalFare > 0 ? `${o.totalFare}+ ج (${o.unknownFareLegs} ركوبة سعرها غير معروف)` : 'السعر غير معروف');
+const fareText = (o) => (o.unknownFareLegs === 0 && o.totalFare > 0 ? `${o.totalFare} ج` : '');
 
 const TfcPlanner = ({ triggerToast }) => {
   const { net, error } = useTfc();
@@ -85,7 +84,7 @@ const TfcPlanner = ({ triggerToast }) => {
                   <button type="button" onClick={() => setOpenIdx(openIdx === i ? -1 : i)} className="w-full text-start p-2.5 space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap text-xs font-black">
                       <span>⏱ {o.estimated ? '~' : ''}{o.totalMinutes} د</span><span>•</span>
-                      <span className="text-emerald-600"> {fareText(o)}</span><span>•</span>
+                      {fareText(o) && <><span className="text-emerald-600"> {fareText(o)}</span><span>•</span></>}
                       <span>{o.transfers === 0 ? 'من غير تحويل' : `${o.transfers} تحويل`}</span>
                       {o.fastest && <span className="px-1.5 py-0.5 rounded-full bg-indigo-600/10 text-indigo-600">أسرع</span>}
                       {o.fewest && <span className="px-1.5 py-0.5 rounded-full bg-sky-600/10 text-sky-600">أقل تحويلات</span>}
@@ -99,7 +98,7 @@ const TfcPlanner = ({ triggerToast }) => {
                       ) : (
                         <div key={j} className="text-xs font-bold leading-6">
                           <div><BusFront size={13} className="inline text-indigo-600" /> {l.name}{l.custom ? ' ' : ''}: من {name(l.boardId)} إلى {name(l.alightId)}</div>
-                          <div className="opacity-70 font-medium">{l.hops} محطة • {l.minutesEstimated ? '~' : ''}{Math.round(l.minutes)} د{l.minutesEstimated ? ' (تقديري)' : ''} • {l.fare === null ? 'سعر غير معروف' : `${l.fare} ج`}</div>
+                          <div className="opacity-70 font-medium">{l.hops} محطة • {l.minutesEstimated ? '~' : ''}{Math.round(l.minutes)} د{l.minutesEstimated ? ' (تقديري)' : ''} {l.fare !== null ? `• ${l.fare} ج` : ''}</div>
                         </div>
                       ))}
                       <div className="text-[11px] opacity-60">الزمن شامل انتظار تقريبي {net.settings.waitMin} د لكل ركوبة. الأوقات من جدول TfC النموذجي إلا لو الأدمن ظبطها.</div>
