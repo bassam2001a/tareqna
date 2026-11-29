@@ -6,6 +6,8 @@ import {
 } from 'firebase/firestore';
 import { db, STATIONS_COLLECTION, LINKS_COLLECTION } from '../firebase';
 import { getPlaceCoords, getDistanceKm } from '../utils/helpers';
+import { useTfc } from '../utils/tfcStore';
+import { planTrips as tfcPlan, searchStations as tfcSearch, nearestStation as tfcNearest, stationLabel as tfcLabel } from '../utils/tfc';
 
 
 // =====================================================================
@@ -561,6 +563,7 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
   const ownTransit = useTransitData({ stations, links: linksProp, isAdmin, enabled: !transitProp });
   const { stations: approvedStations, guides: customGuides, engine } = transitProp || ownTransit;
 
+  const { net: tfcNet } = useTfc();
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
@@ -703,6 +706,52 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
   // ------------------------------------------------------------------
   // العقل: بيحلل الرسالة ويرد
   // ------------------------------------------------------------------
+  // إجابة المسار من شبكة TfC (بيانات حقيقية). بترجع null لو مقدرتش تحدد المكانين.
+  const tfcPick = (q) => {
+    const c = tfcSearch(tfcNet, q, 20); if (!c.length) return null;
+    const k = norm(q), ex = c.find(x => norm(tfcLabel(x)) === k);
+    if (ex) return ex;
+    const deg = (x) => (tfcNet.routesAt.get(x.id) || new Set()).size;
+    return [...c].sort((a, b) => deg(b) - deg(a))[0];
+  };
+  // تقسيم "من X لـ Y" بشكل عامي (بما فيها اللام الملزوقة) والتحقق إن الجهتين محطات فعلية
+  const tfcSplit = (text) => {
+    const toks = norm(text).split(' ').filter(Boolean);
+    const noise = (t) => FILL.has(t) || STOP.has(t) || MARK.has(t);
+    const trim = (a) => { const x = [...a]; while (x.length && noise(x[0])) x.shift(); while (x.length && noise(x[x.length - 1])) x.pop(); return x.join(' '); };
+    for (let i = 1; i < toks.length; i++) {
+      const t = toks[i]; let dest;
+      if (MARK.has(t) || t === 'لحد') dest = toks.slice(i + 1);
+      else if (t.startsWith('ل') && t.length > 3 && !t.startsWith('لل')) dest = [t.slice(1), ...toks.slice(i + 1)];
+      else if (t.startsWith('لل') && t.length > 4) dest = [t.slice(2), ...toks.slice(i + 1)];
+      else continue;
+      const o = trim(toks.slice(0, i)), d = trim(dest);
+      if (o && d && tfcSearch(tfcNet, o, 1).length && tfcSearch(tfcNet, d, 1).length) return { o, d };
+    }
+    return null;
+  };
+  const tfcRouteReply = async (oText, dText, useMyLoc) => {
+    if (!tfcNet) return null;
+    let from = null, fromNote = '';
+    if (useMyLoc) {
+      const c = ctxRef.current.userCoords || await ensureCoords();
+      const n = c ? tfcNearest(tfcNet, c[0] ?? c.lat, c[1] ?? c.lng) : null;
+      if (n) { from = n.station; fromNote = ` **من موقعك الحالي** أقرب محطة ليك: **${tfcLabel(n.station)}** (${n.meters} م)\n\n`; }
+    } else if (oText) from = tfcPick(oText);
+    const to = dText ? tfcPick(dText) : null;
+    if (!from || !to) return null;
+    const opts = tfcPlan(tfcNet, from.id, to.id);
+    const head = `${fromNote}**${tfcLabel(from)}** ← **${tfcLabel(to)}**\n`;
+    if (!opts.length) return { text: `${head}مفيش مسار بين المحطتين بالخطوط الحالية (لحد ${tfcNet.settings.maxRides} ركوبات). جرب محطة قريبة منهم.`, queryContext: `من ${tfcLabel(from)} إلى ${tfcLabel(to)}` };
+    const nm = (id) => tfcLabel(tfcNet.stations.get(id));
+    const fare = (o) => o.unknownFareLegs === 0 ? `${o.totalFare} ج` : o.totalFare > 0 ? `${o.totalFare}+ ج (فيه ركوبة سعرها غير معروف)` : 'السعر غير معروف';
+    const lines = opts.slice(0, 2).map((o, i) => {
+      const legs = o.legs.map(l => l.type === 'walk' ? `امشي ~${l.meters} م لحد ${nm(l.toId)}` : `${l.name}: من ${nm(l.boardId)} إلى ${nm(l.alightId)}`).join('\n  ');
+      return `**${i === 0 ? 'أسرع مسار' : 'بديل'}**: ${o.estimated ? '~' : ''}${o.totalMinutes} د • ${fare(o)} • ${o.transfers === 0 ? 'من غير تحويل' : `${o.transfers} تحويل`}\n  ${legs}`;
+    });
+    return { text: `${head}\n${lines.join('\n\n')}\n\nالمصدر: Transport for Cairo (GTFS 2025). الأوقات تقديرية والسعر بيظهر "غير معروف" لو مش في الداتا.`, queryContext: `من ${tfcLabel(from)} إلى ${tfcLabel(to)}`, suggestions: ['↔️ اعكس الاتجاه'] };
+  };
+
   const generateBesoResponse = async (queryText) => {
     const ctx = ctxRef.current;
     const nq = norm(queryText);
@@ -783,6 +832,14 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
     const myLocRe = /(^| )(من )?(موقعي الحالي|مكاني الحالي|موقعي|هنا)( |$)/;
     const useMyLoc = myLocRe.test(nq);
     const parsed = engine.parse(useMyLoc ? nq.replace(myLocRe, ' ').trim() : queryText);
+    if (tfcNet) {
+      const sp = tfcSplit(useMyLoc ? nq.replace(myLocRe, ' ').trim() : queryText);
+      if (sp) { const tr0 = await tfcRouteReply(sp.o, sp.d, false); if (tr0) return withGuide(tr0); }
+    }
+    if (tfcNet && (parsed.dest?.text) && (parsed.origin?.text || useMyLoc)) {
+      const tr = await tfcRouteReply(parsed.origin?.text, parsed.dest.text, useMyLoc && !parsed.origin?.text);
+      if (tr) return withGuide(tr);
+    }
     const hasNewPlaces = !!(parsed.origin || parsed.dest || (parsed.place && parsed.place.candidates.length));
 
     if (ctx.last && !hasNewPlaces && (pref || wantsFlip)) {
