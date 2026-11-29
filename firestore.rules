@@ -41,11 +41,19 @@ service cloud.firestore {
 
     // ---- live driver location (separate from trip doc so it is not fanned out to every listener) ----
     match /tareqna_live/{tripId} {
-      allow read: if signedIn();
+      allow get: if true;
+      allow list: if signedIn();
       allow create: if member() && request.resource.data.userId == request.auth.uid
-        && get(/databases/$(database)/documents/khodni_maak_trips/$(tripId)).data.userId == request.auth.uid;
+        && exists(/databases/$(database)/documents/khodni_maak_trips/$(tripId));
       allow update: if member() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
+    }
+
+    // ---- public trip-share links (read one doc by its long random token; no listing) ----
+    match /tareqna_share/{token} {
+      allow get: if true;
+      allow create: if member() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if member() && resource.data.ownerUid == request.auth.uid;
     }
 
     // ---- groups (work / university / compound) ----

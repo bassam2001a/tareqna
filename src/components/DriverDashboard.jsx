@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Car, Plus, MapPin, Users, ArrowLeftRight, Radio, Loader2, Check, X } from 'lucide-react';
 import TripCard from './TripCard';
 import TrackingView from './TrackingView';
@@ -16,6 +16,10 @@ const STATUS = { accepted: 'تم القبول', moving: 'في الطريق لل�
 export default function DriverDashboard({ user, userData, isDarkMode, realTrips = [], myInbox = [], isAdmin, handleTripAction, openChatFromTrip, triggerToast, onOpenPublicProfile, onPost, onSwitchToRider, onOpenRequests, userAreas = [], onOpenChat }) {
   const [busy, setBusy] = useState('');
   const [track, setTrack] = useState(null);
+  // تحديث كل 15 ثانية + لما السواق يرفض كارت منبثق، عشان الطلب يتحول لكارت عادي بعد 5 دقايق أو رفضتين
+  const [, setTick] = useState(0);
+  useEffect(() => { const i = setInterval(() => setTick(n => n + 1), 15000); const f = () => setTick(n => n + 1); window.addEventListener('tq-rej', f); return () => { clearInterval(i); window.removeEventListener('tq-rej', f); }; }, []);
+  const rejMap = (() => { try { return JSON.parse(localStorage.getItem('tq_req_rej') || '{}'); } catch (e) { return {}; } })();
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
   const myRides = realTrips.filter(t => t.userId === user.uid && t.type === 'offer' && t.status !== 'completed' && t.status !== 'cancelled')
@@ -24,7 +28,7 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
   const active = myInbox.filter(c => ACTIVE.includes(c.requestStatus) && c.tripOwnerId === user.uid && (c.tripType === 'offer' || c.tripType === 'delivery'));
   const tsOf = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
   const am = (a, b) => { if (!a || !b) return false; const x = normalizeArabic(a), y = normalizeArabic(b); return x === y || x.includes(y) || y.includes(x); };
-  const paxReqAll = realTrips.filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user.uid && t.status !== 'cancelled' && t.status !== 'completed' && tsOf(t) >= Date.now() - 30 * 60000 && !(t.createdAt && Date.now() - (t.createdAt.toMillis ? t.createdAt.toMillis() : Number(t.createdAt) || 0) < 5 * 60000));
+  const paxReqAll = realTrips.filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user.uid && t.status !== 'cancelled' && t.status !== 'completed' && tsOf(t) >= Date.now() - 30 * 60000 && !(t.createdAt && Date.now() - (t.createdAt.toMillis ? t.createdAt.toMillis() : Number(t.createdAt) || 0) < 5 * 60000 && !((rejMap[t.id]?.n || 0) >= 2)));
   const paxReqNear = userAreas.length ? paxReqAll.filter(t => userAreas.some(a => am(t.from, a) || am(t.to, a))) : paxReqAll;
   const paxReq = paxReqNear.slice().sort((a, b) => tsOf(a) - tsOf(b));
   const seatsTaken = myRides.reduce((n, t) => n + (Array.isArray(t.joinedMembers) ? t.joinedMembers.reduce((x, m) => x + (Number(m.seats) || 1), 0) : 0), 0);

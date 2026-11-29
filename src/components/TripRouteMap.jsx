@@ -57,7 +57,7 @@ export const fmtDuration = (mins) => {
   return `${Math.floor(m / 60)} س${m % 60 ? ` ${m % 60} د` : ''}`;
 };
 
-export default function TripRouteMap({ trip, onInfo, isDarkMode }) {
+export default function TripRouteMap({ trip, onInfo, isDarkMode, heightClass = 'h-44' }) {
   const el = useRef(null);
   const [state, setState] = useState('loading'); // loading | ok | none
   const mapRef = useRef(null);
@@ -101,7 +101,7 @@ export default function TripRouteMap({ trip, onInfo, isDarkMode }) {
 
   if (state === 'none') return null;
   return (
-    <div className={`relative rounded-2xl overflow-hidden border h-44 ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-slate-100'}`}>
+    <div className={`relative rounded-2xl overflow-hidden border ${heightClass} ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-slate-100'}`}>
       <div ref={el} className="absolute inset-0" />
       {state === 'loading' && <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-400">جاري تحميل الخريطة...</div>}
     </div>

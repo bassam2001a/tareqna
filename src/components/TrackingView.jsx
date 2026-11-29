@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { X, ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, Star, BadgeCheck } from 'lucide-react';
 import { db, auth, APP_COLLECTION_NAME, USERS_COLLECTION, LIVE_COLLECTION } from '../firebase';
+import { createShareLink } from '../utils/shareLink';
 import { locState, LOC_HELP } from '../utils/perm';
 import { ensureSoftTiles, resolvePlace, cacheGet, cacheSet } from './TripRouteMap';
 
@@ -60,7 +61,7 @@ export const useMyLocation = (enabled) => {
     let dead = false;
     locState().then(s => { if (!dead) setState(s); });
     const id = navigator.geolocation.watchPosition(
-      (pos) => { if (dead) return; setState('granted'); setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy }); },
+      (pos) => { if (dead) return; setState('granted'); setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, t: Date.now() }); },
       (err) => { if (dead) return; if (err && err.code === 1) setState('denied'); },
       { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 }
     );
@@ -70,7 +71,7 @@ export const useMyLocation = (enabled) => {
 };
 
 const driverLabel = { accepted: 'تم القبول، بانتظار التحرك', moving: 'السواق في الطريق إليك', arrived: 'السواق وصل نقطة الالتقاء', in_progress_trip: 'الرحلة جارية' };
-const selfLabel = { accepted: 'تم القبول، ابدأ لما تتحرك', moving: 'إنت في الطريق للراكب', arrived: 'إنت وصلت نقطة الالتقاء', in_progress_trip: 'الرحلة جارية' };
+const selfLabel = { accepted: 'توجه لنقطة الراكب', moving: 'توجه لنقطة الراكب', arrived: 'وصلت نقطة الراكب، ابدأ الرحلة بعد ما يركب', in_progress_trip: 'توجه لوجهة الرحلة' };
 const primaryFor = (isDriver, st) => {
   if (isDriver) return ({ accepted: ['start_moving', 'أنا في الطريق للراكب'], moving: ['arrive', 'وصلت نقطة الالتقاء'], arrived: ['start_trip', 'بدأت الرحلة'], in_progress_trip: ['complete', 'إنهاء الرحلة'] })[st] || null;
   return st === 'arrived' ? ['start_trip', 'تمام، بدأنا الرحلة'] : null;
@@ -84,7 +85,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const marker = useRef(null);
   const routeLayer = useRef(null);
   const fitted = useRef(false);
-  const [loc, setLoc] = useState(null);
+  const [locDb, setLoc] = useState(null);
   const [trip, setTrip] = useState(null);
   const [other, setOther] = useState(null);
   const [eta, setEta] = useState(null);
@@ -93,7 +94,8 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const [busy, setBusy] = useState(false);
   const ecs = (() => { try { return JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('tareqna_ec_')) || 'x') || '[]'); } catch { return []; } })();
   const st = data?.requestStatus;
-  const { me, state: meState, retry: meRetry } = useMyLocation(!isActualDriver);
+  const { me, state: meState, retry: meRetry } = useMyLocation(true);
+  const loc = useMemo(() => locDb || (isActualDriver && me ? { lat: me.lat, lng: me.lng, ts: me.t } : null), [locDb, me, isActualDriver]);
   const meMarker = useRef(null);
 
   useEffect(() => {
@@ -121,37 +123,48 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
     return () => { map.current && map.current.remove(); map.current = null; marker.current = null; routeLayer.current = null; };
   }, [ready]);
 
-  // خط المسار الحقيقي (نفس مصدر خريطة تفاصيل الرحلة)
+  // المسار حسب المرحلة: لحد ما الراكب يركب = من موقع السواق لنقطة الراكب. بعد ما يركب = من موقع السواق لوجهة الرحلة.
   const pts = useRef({ a: null, b: null });
+  const phase = st === 'in_progress_trip' ? 'dest' : 'pickup';
+  const lastRoute = useRef({ at: 0, lat: 0, lng: 0, phase: '' });
   useEffect(() => {
-    if (!ready || !map.current || !trip || routeLayer.current) return undefined;
+    if (!ready || !map.current || !trip) return undefined;
+    const lr = lastRoute.current;
+    const moved = loc ? Math.hypot((loc.lat - lr.lat) * 111000, (loc.lng - lr.lng) * 96000) : 0;
+    if (lr.phase === phase && routeLayer.current && (Date.now() - lr.at < 30000 || moved < 250)) return undefined;
     let dead = false;
     (async () => {
       try {
         const [a, b] = await Promise.all([resolvePlace(trip.from, trip.fromDetails), resolvePlace(trip.to, trip.toDetails)]);
         if (dead || !a || !b || !map.current) return;
         pts.current = { a, b };
-        const key = `route:${a.join(',')}:${b.join(',')}`;
-        let route = cacheGet(key);
-        if (!route) {
-          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
+        const target = phase === 'dest' ? b : a;
+        const origin = loc ? [loc.lat, loc.lng] : (phase === 'dest' ? a : null);
+        let coords = null;
+        if (origin) {
+          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${origin[1]},${origin[0]};${target[1]},${target[0]}?overview=full&geometries=geojson`);
           const rt = (await r.json())?.routes?.[0];
-          if (!rt) return;
-          route = { coords: rt.geometry.coordinates, dur: rt.duration, dist: rt.distance };
-          cacheSet(key, route);
+          if (rt) coords = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
         }
         if (dead || !map.current) return;
         const L = window.L;
+        if (routeLayer.current) { routeLayer.current.remove(); routeLayer.current = null; }
         const g = L.layerGroup().addTo(map.current);
-        const line = L.polyline(route.coords.map(([lng, lat]) => [lat, lng]), { color: '#0b6b52', weight: 6 }).addTo(g);
-        L.circleMarker(a, { radius: 7, color: '#059669', fillColor: '#fff', fillOpacity: 1, weight: 4 }).addTo(g);
-        L.circleMarker(b, { radius: 7, color: '#fff', fillColor: '#f97316', fillOpacity: 1, weight: 3 }).addTo(g);
+        let bb = L.latLngBounds([target]);
+        if (coords) { const line = L.polyline(coords, { color: '#0b6b52', weight: 6 }).addTo(g); bb = line.getBounds(); }
+        if (phase === 'pickup') {
+          L.circleMarker(a, { radius: 9, color: '#059669', fillColor: '#fff', fillOpacity: 1, weight: 5 }).bindTooltip('نقطة الراكب', { permanent: true, direction: 'top' }).addTo(g);
+        } else {
+          L.circleMarker(b, { radius: 9, color: '#fff', fillColor: '#f97316', fillOpacity: 1, weight: 4 }).bindTooltip('وجهة الرحلة', { permanent: true, direction: 'top' }).addTo(g);
+        }
         routeLayer.current = g;
-        { const bb = line.getBounds(); if (marker.current) bb.extend(marker.current.getLatLng()); map.current.fitBounds(bb, { padding: [70, 70] }); fitted.current = true; }
+        lastRoute.current = { at: Date.now(), lat: loc ? loc.lat : 0, lng: loc ? loc.lng : 0, phase };
+        if (loc) bb.extend([loc.lat, loc.lng]);
+        if (!fitted.current || lr.phase !== phase) { map.current.fitBounds(bb, { padding: [90, 70] }); fitted.current = true; }
       } catch { /* بدون خط لو المصدر مش متاح */ }
     })();
     return () => { dead = true; };
-  }, [ready, trip && trip.from, trip && trip.to]);
+  }, [ready, trip && trip.from, trip && trip.to, phase, loc && Math.round(loc.lat * 400), loc && Math.round(loc.lng * 400)]);
 
   useEffect(() => {
     if (!ready || !map.current || !loc) return;
@@ -166,7 +179,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   }, [ready, loc]);
 
   useEffect(() => {
-    if (!ready || !map.current || !me) return;
+    if (!ready || !map.current || !me || isActualDriver) return;
     const L = window.L;
     const icon = L.divIcon({ className: '', html: '<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.2),0 2px 6px rgba(0,0,0,.35)"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
     if (!meMarker.current) { meMarker.current = L.marker([me.lat, me.lng], { icon, zIndexOffset: 500 }).addTo(map.current); if (!loc) map.current.setView([me.lat, me.lng], 15); }
@@ -190,6 +203,13 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const ageText = ageSec === null ? '' : ageSec < 60 ? 'من لحظات' : `من ${Math.round(ageSec / 60)} دقيقة`;
   const firstName = (data?.otherPersonName || 'الكابتن').split(' ')[0];
   const primary = primaryFor(isActualDriver, st);
+  const share = async () => {
+    let link = null;
+    try { link = await createShareLink(data); } catch (e) { link = null; }
+    const text = `أنا الآن في رحلة عبر (طريقنا).\nمسار الرحلة: ${trip ? `${trip.from} ← ${trip.to}` : (data?.tripInfo || '')}\nللاطمئنان عليّ، تابع رحلتي لحظة بلحظة${link ? ':\n' + link : '، يرجى المتابعة.'}`;
+    if (navigator.share) navigator.share(link ? { title: 'مشاركة الرحلة للأمان', text, url: link } : { title: 'مشاركة الرحلة للأمان', text }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+  };
   const run = (t) => { if (busy || !onAction) return; setBusy(true); onAction(t); setTimeout(() => setBusy(false), 4000); };
   const car = other && (other.carModel || other.carColor) ? [other.carModel, other.carColor].filter(Boolean).join(' · ') : '';
   const stats = [
@@ -214,7 +234,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
         <div className="absolute top-[68px] inset-x-4 z-[500] rounded-2xl bg-white shadow-lg p-3 flex items-center gap-3">
           <span className="flex-1 min-w-0 text-right">
             <span className="block font-black truncate">{(isActualDriver ? selfLabel : driverLabel)[st] || 'جاري التتبع'}</span>
-            <span className="block text-xs font-bold text-slate-500 truncate">{data?.tripInfo || ''}</span>
+            <span className="block text-xs font-bold text-slate-500 truncate">{trip ? (phase === 'dest' ? `الوجهة: ${trip.to}` : `${isActualDriver ? 'نقطة الراكب' : 'نقطة الالتقاء'}: ${trip.from}`) : (data?.tripInfo || '')}</span>
           </span>
           {eta ? <span className="w-14 h-12 rounded-xl bg-emerald-50 text-emerald-800 flex flex-col items-center justify-center leading-none shrink-0"><b className="text-lg font-black">{eta.min}</b><span className="text-[10px] font-black mt-0.5">د</span></span>
             : <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Car size={19} /></span>}
@@ -241,7 +261,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
         </div>
         {loc && <p className={`text-[11px] font-black mt-2 ${fresh ? 'text-emerald-700' : 'text-amber-700'}`}>{fresh ? 'موقع مباشر' : 'آخر موقع'} {ageText}</p>}
         <div className="grid grid-cols-2 gap-2 mt-3">
-          <button onClick={onShare} className="h-12 rounded-xl border border-slate-200 text-slate-800 font-black text-sm flex items-center justify-center gap-2"><Share2 size={16} /> شارك الرحلة</button>
+          <button onClick={share} className="h-12 rounded-xl border border-slate-200 text-slate-800 font-black text-sm flex items-center justify-center gap-2"><Share2 size={16} /> شارك الرحلة</button>
           <button onClick={() => setSos(true)} className="h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 font-black text-sm flex items-center justify-center gap-2"><Siren size={16} /> طوارئ</button>
         </div>
         {primary && <button disabled={busy} onClick={() => run(primary[0])} className="w-full h-13 py-3.5 mt-3 rounded-2xl bg-[#0b4f3c] text-white font-black text-base disabled:opacity-60">{busy ? 'ثانية...' : primary[1]}</button>}
@@ -252,7 +272,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
             <div onClick={e => e.stopPropagation()} className="bg-white w-full rounded-t-3xl p-5 space-y-3">
               <h3 className="font-black text-lg">طوارئ</h3>
               <a href="tel:122" className="h-12 rounded-xl bg-rose-600 text-white font-black flex items-center justify-center gap-2"><Phone size={16} /> اتصل بالنجدة 122</a>
-              <button onClick={() => { setSos(false); onShare && onShare(); }} className="w-full h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center gap-2"><ShieldCheck size={16} /> ابعت تفاصيل الرحلة لشخص بتثق فيه{ecs.length ? ` (${ecs[0].name})` : ''}</button>
+              <button onClick={() => { setSos(false); share(); }} className="w-full h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center gap-2"><ShieldCheck size={16} /> ابعت تفاصيل الرحلة لشخص بتثق فيه{ecs.length ? ` (${ecs[0].name})` : ''}</button>
               <button onClick={() => setSos(false)} className="w-full h-11 rounded-xl bg-slate-100 font-black text-slate-700">إغلاق</button>
             </div>
           </div>

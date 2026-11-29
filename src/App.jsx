@@ -1665,7 +1665,7 @@ export default function App() {
         </div>
       )}
 
-      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && <NearbyRequestPopup user={user} realTrips={realTrips} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
+      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && <NearbyRequestPopup user={user} realTrips={realTrips} userAreas={userAreas} onOffer={(tr, neg) => openChatFromTrip(neg ? { ...tr, openNegotiation: true } : tr)} />}
 
       {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
         <DriverDashboard user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} myInbox={myInbox} isAdmin={isAdmin}

@@ -5,6 +5,7 @@ import { MapPin, Loader2, MessageCircle, ChevronDown, Check, X, Navigation, Car,
 import { db, USERS_COLLECTION } from '../firebase';
 import { safeMillis } from '../utils/helpers';
 import TrackingView, { useLivePublisher } from './TrackingView';
+import { createShareLink } from '../utils/shareLink';
 
 export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveChat, handleTripAction, user, onHome = false }) {
   const [isMinimized, setIsMinimized] = useState(false);
@@ -43,7 +44,7 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     return () => clearInterval(interval);
   }, [data?.requestStatus, data?.tripStartTime, selectedIndex]);
 
-  const liveOn = Boolean(data && data.tripOwnerId === user?.uid && ['moving', 'arrived', 'in_progress_trip'].includes(data.requestStatus) && ((data.tripType === 'offer' || data.tripType === 'delivery')));
+  const liveOn = Boolean(data && ['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(data.requestStatus) && (((data.tripType === 'offer' || data.tripType === 'delivery') ? data.tripOwnerId === user?.uid : data.tripOwnerId !== user?.uid)));
   useLivePublisher(liveOn, data?.tripId);
 
   if (!activeTrackers || activeTrackers.length === 0 || !data) return null;
@@ -106,11 +107,13 @@ export default function LiveTrackerBar({ activeTrackers, isDarkMode, setActiveCh
     pulseIcon = <Navigation size={16} className="animate-pulse text-white" />;
   }
 
-  const handleShareSafety = (e) => {
+  const handleShareSafety = async (e) => {
     e && e.stopPropagation && e.stopPropagation();
-    const text = `أنا الآن في رحلة عبر (طريقنا).\nمسار الرحلة: ${data.tripInfo}\nمع: ${otherPersonDisplayName}\nللاطمئنان عليّ، يرجى المتابعة.`;
+    let link = null;
+    try { link = await createShareLink(data, (user?.displayName || '').split(' ')[0]); } catch (err) { link = null; }
+    const text = `أنا الآن في رحلة عبر (طريقنا).\nمسار الرحلة: ${data.tripInfo}\nمع: ${otherPersonDisplayName}\nللاطمئنان عليّ، تابع رحلتي لحظة بلحظة${link ? ':\n' + link : '، يرجى المتابعة.'}`;
     if (navigator.share) {
-      navigator.share({ title: 'مشاركة الرحلة للأمان', text: text }).catch(() => {});
+      navigator.share(link ? { title: 'مشاركة الرحلة للأمان', text, url: link } : { title: 'مشاركة الرحلة للأمان', text }).catch(() => {});
     } else {
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
     }
