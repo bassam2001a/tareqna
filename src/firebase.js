@@ -38,3 +38,4 @@ export const USERS_COLLECTION = 'khodni_maak_users';
 export const STATIONS_COLLECTION = 'khodni_maak_stations';
 export const LINKS_COLLECTION = 'khodni_maak_links';
 export const ADMINS_COLLECTION = 'admins';
+export const LIVE_COLLECTION = 'tareqna_live';

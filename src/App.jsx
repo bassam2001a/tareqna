@@ -10,7 +10,7 @@ import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Pl
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';
 import { sendPush, pushSupported, isIosNotInstalled, enablePush } from './utils/push';
-import { askLocation, permAsked, markPermAsked } from './utils/perm';
+import { askLocation, permAsked, markPermAsked, locState } from './utils/perm';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
 
 import HomeScreen from './screens/HomeScreen';
@@ -203,6 +203,25 @@ export default function App() {
   const [showPerm, setShowPerm] = useState(false);
   const [permBusy, setPermBusy] = useState(false);
   const [showDriverGate, setShowDriverGate] = useState(false);
+  // آخر موقع معروف للسواق (لو الموقع مسموح): بيتحفظ كل 10 دقايق على الأكتر، وبيستخدمه الإشعار والتطبيق مقفول
+  useEffect(() => {
+    if (!user || isGuest || userData?.accountRole !== 'driver' || !navigator.geolocation) return;
+    let dead = false;
+    (async () => {
+      try {
+        const st = await locState();
+        if (st !== 'granted' || dead) return;
+        const k = 'tareqna_lastloc_w_' + user.uid;
+        if (Date.now() - Number(localStorage.getItem(k) || 0) < 600000) return;
+        navigator.geolocation.getCurrentPosition((p) => {
+          if (dead) return;
+          localStorage.setItem(k, String(Date.now()));
+          updateDoc(doc(db, USERS_COLLECTION, user.uid), { lastLoc: { lat: p.coords.latitude, lng: p.coords.longitude, ts: Date.now() } }).catch(() => {});
+        }, () => {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+      } catch (e) { /* ignore */ }
+    })();
+    return () => { dead = true; };
+  }, [user, isGuest, userData?.accountRole]);
   useEffect(() => {
     if (!user || isGuest || !userData) return;
     if (permAsked(user.uid)) return;

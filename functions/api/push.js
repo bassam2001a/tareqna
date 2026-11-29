@@ -5,6 +5,9 @@ const PROJECT = 'tareqna-dev';
 const VAPID_PUBLIC = 'BMW4cfA6SKx4L7hP85V_mSbJMjKpK2yDU14iR1batxyCKdgXv1Dy4fUYODV1Efgswh9yFeiesSw4MehX9GeLzz4';
 const DB = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 const AREA_MAX = 40;
+const NEAR_KM = 15;
+const fv2 = (f) => (f ? (f.doubleValue ?? (f.integerValue !== undefined ? Number(f.integerValue) : undefined)) : undefined);
+const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r; const x = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 
 const TEXT = {
   join: (n) => ['طلب جديد', `${n} عايز ينضم لرحلتك`],
@@ -116,7 +119,21 @@ export async function onRequestPost({ request, env }) {
   if (await limited(`${kind}:${me}`, 600)) return json({ ok: true, skipped: 'rate' });
   const q = await fetch(`${DB}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'khodni_maak_users' }], where: { fieldFilter: { field: { fieldPath: 'pushAreas' }, op: 'ARRAY_CONTAINS', value: { stringValue: area } } }, limit: AREA_MAX } }) });
   if (!q.ok) return json({ error: 'query' }, 502);
-  const rows = (await q.json()).filter((r) => r.document);
+  let rows = (await q.json()).filter((r) => r.document);
+  // سواقين آخر موقع معروف ليهم قريب (<= NEAR_KM) من نقطة الطلب، بيتضافوا حتى لو مش مفعلين المنطقة
+  const fLat = Number(fv2(trip.fromLat)); const fLng = Number(fv2(trip.fromLng));
+  if (kind === 'areareq' && isFinite(fLat) && isFinite(fLng) && fLat) {
+    const q2 = await fetch(`${DB}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'khodni_maak_users' }], where: { fieldFilter: { field: { fieldPath: 'accountRole' }, op: 'EQUAL', value: { stringValue: 'driver' } } }, limit: 100 } }) });
+    if (q2.ok) {
+      const have = new Set(rows.map((r) => r.document.name));
+      for (const r of (await q2.json())) {
+        if (!r.document || have.has(r.document.name) || rows.length >= AREA_MAX) continue;
+        const ll = r.document.fields?.lastLoc?.mapValue?.fields; if (!ll) continue;
+        const ts = Number(fv2(ll.ts)); if (!ts || Date.now() - ts > 48 * 3600 * 1000) continue;
+        if (km(fLat, fLng, Number(fv2(ll.lat)), Number(fv2(ll.lng))) <= NEAR_KM) rows.push(r);
+      }
+    }
+  }
   let sent = 0;
   for (const r of rows) {
     const uid = r.document.name.split('/').pop();

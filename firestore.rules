@@ -39,6 +39,15 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
     }
 
+    // ---- live driver location (separate from trip doc so it is not fanned out to every listener) ----
+    match /tareqna_live/{tripId} {
+      allow read: if signedIn();
+      allow create: if member() && request.resource.data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/khodni_maak_trips/$(tripId)).data.userId == request.auth.uid;
+      allow update: if member() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
+      allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
+    }
+
     // ---- groups (work / university / compound) ----
     match /tareqna_groups/{gid} {
       allow read: if signedIn();

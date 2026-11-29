@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { doc, onSnapshot, updateDoc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { X, ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, Star, BadgeCheck } from 'lucide-react';
-import { db, APP_COLLECTION_NAME, USERS_COLLECTION } from '../firebase';
+import { db, auth, APP_COLLECTION_NAME, USERS_COLLECTION, LIVE_COLLECTION } from '../firebase';
 import { locState, LOC_HELP } from '../utils/perm';
 import { ensureSoftTiles, resolvePlace, cacheGet, cacheSet } from './TripRouteMap';
 
@@ -35,8 +35,10 @@ export const useLivePublisher = (enabled, tripId) => {
       const now = Date.now();
       if (now - last < 20000) return;
       last = now;
-      updateDoc(doc(db, APP_COLLECTION_NAME, tripId), {
-        liveLoc: { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), ts: now },
+      // مستند منفصل (مش مستند الرحلة) عشان التحديث ما يتبعتش لكل المستخدمين الأونلاين ويستهلك قراءات
+      if (!auth.currentUser) return;
+      setDoc(doc(db, LIVE_COLLECTION, tripId), {
+        userId: auth.currentUser.uid, lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), ts: now,
       }).catch(() => {});
     }, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
     return () => navigator.geolocation.clearWatch(id);
@@ -96,7 +98,11 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
 
   useEffect(() => {
     if (!data?.tripId || data.tripId === 'system') return undefined;
-    return onSnapshot(doc(db, APP_COLLECTION_NAME, data.tripId), (snap) => { const d = snap.exists() ? snap.data() : null; setTrip(d); setLoc(d ? d.liveLoc || null : null); }, () => {});
+    let live = null; let tr = null;
+    const upd = () => setLoc(live || (tr && tr.liveLoc) || null);
+    const u1 = onSnapshot(doc(db, APP_COLLECTION_NAME, data.tripId), (snap) => { tr = snap.exists() ? snap.data() : null; setTrip(tr); upd(); }, () => {});
+    const u2 = onSnapshot(doc(db, LIVE_COLLECTION, data.tripId), (snap) => { live = snap.exists() ? snap.data() : null; upd(); }, () => {});
+    return () => { u1(); u2(); };
   }, [data?.tripId]);
 
   useEffect(() => {
