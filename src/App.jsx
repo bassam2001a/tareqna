@@ -352,21 +352,30 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  // السماع للرحلات: المفتوحة/الممتلئة + رحلاتي أنا (بما فيها المنتهية) بدل كل الرحلات القديمة. الأدمن بيسمع الكل.
   useEffect(() => {
     if (!user) return;
-    const unsubscribe = onSnapshot(collection(db, APP_COLLECTION_NAME), (snapshot) => {
-      const tripsData = snapshot.docs.map(doc => {
-        const data = doc.data();
-        let cat = data?.category || 'travel';
-        if (cat === 'daily') cat = 'travel';
-        if (data?.type === 'delivery') cat = 'parcel';
-        return { id: doc.id, ...data, category: cat };
-      });
-      tripsData.sort((a, b) => { try { return safeMillis(b.createdAt) - safeMillis(a.createdAt); } catch(e) { return 0; } });
-      setRealTrips(tripsData);
-    });
-    return () => unsubscribe();
-  }, [user]);
+    const norm = (doc) => {
+      const data = doc.data();
+      let cat = data?.category || 'travel';
+      if (cat === 'daily') cat = 'travel';
+      if (data?.type === 'delivery') cat = 'parcel';
+      return { id: doc.id, ...data, category: cat };
+    };
+    const push = (list) => {
+      list.sort((a, b) => { try { return safeMillis(b.createdAt) - safeMillis(a.createdAt); } catch(e) { return 0; } });
+      setRealTrips(list);
+    };
+    if (isAdmin) {
+      const u = onSnapshot(collection(db, APP_COLLECTION_NAME), (snapshot) => push(snapshot.docs.map(norm)));
+      return () => u();
+    }
+    let live = []; let mine = [];
+    const merge = () => { const m = new Map(); live.forEach(t => m.set(t.id, t)); mine.forEach(t => m.set(t.id, t)); push([...m.values()]); };
+    const u1 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('status', 'in', ['open', 'full'])), (snapshot) => { live = snapshot.docs.map(norm); merge(); }, () => {});
+    const u2 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('userId', '==', user.uid)), (snapshot) => { mine = snapshot.docs.map(norm); merge(); }, () => {});
+    return () => { u1(); u2(); };
+  }, [user, isAdmin]);
 
   useEffect(() => {
     if (!user) return;
