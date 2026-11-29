@@ -15,6 +15,7 @@ import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/noti
 
 import HomeScreen from './screens/HomeScreen';
 import RiderHome from './components/RiderHome';
+import NearbyRequestPopup from './components/NearbyRequestPopup';
 import MapPicker from './components/MapPicker';
 import { ALL_PLACES_COORDS } from './utils/helpers';
 import ProfileScreen from './screens/ProfileScreen';
@@ -1634,6 +1635,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {!isGuest && user && userData?.accountRole === 'driver' && !activeChat && <NearbyRequestPopup user={user} realTrips={realTrips} onOffer={(tr) => openChatFromTrip(tr)} />}
 
       {activeTab === 'home' && !isGuest && userData?.accountRole === 'driver' && homeCategory === 'travel' && (
         <DriverDashboard user={user} userData={userData} isDarkMode={isDarkMode} realTrips={realTrips} myInbox={myInbox} isAdmin={isAdmin}
