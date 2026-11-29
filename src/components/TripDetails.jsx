@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import TripRouteMap, { fmtDuration } from './TripRouteMap';
-import { X, ChevronRight, ShieldCheck, Star, Car, Users, Lock, MapPin, Clock, Share2, Package } from 'lucide-react';
+import { X, ChevronRight, ShieldCheck, Star, Car, Users, Lock, MessageCircle, MapPin, Clock, Share2, Package } from 'lucide-react';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
 
 const fmtT = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); if (Number.isNaN(h)) return hhmm; return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
@@ -41,8 +41,8 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
           {routeAreas.length > 0 && <p className={`text-xs font-bold mt-3 pt-3 border-t border-dashed ${isDarkMode ? 'border-slate-700' : 'border-slate-200'} ${sub}`}>يمر بـ: {routeAreas.join(' • ')}</p>}
         </div>
 
-        <button type="button" onClick={onOpenProfile} className={`w-full rounded-3xl border p-4 flex items-center gap-3 text-right ${card}`}>
-          {trip.userPhoto ? <img src={trip.userPhoto} alt="" className="w-14 h-14 rounded-2xl object-cover" /> : <span className="w-16 h-16 rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center font-black text-xl">{initials}</span>}
+        <div className={`w-full rounded-3xl border p-4 flex items-center gap-3 text-right ${card}`}><button type="button" onClick={onOpenProfile} className="flex items-center gap-3 flex-1 min-w-0 text-right">
+          {trip.userPhoto ? <img src={trip.userPhoto} alt="" className="w-14 h-14 rounded-2xl object-cover" /> : <span className="w-[60px] h-[60px] rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center font-black text-xl">{initials}</span>}
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-black">{trip.userName?.split(' ').slice(0, 2).join(' ')}</span>
@@ -50,7 +50,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
             </span>
             <span className={`flex items-center gap-1 text-xs font-bold mt-1 ${sub}`}><Star size={12} className="fill-amber-400 text-amber-400" />{liveRating > 0 ? liveRating.toFixed(1) : 'جديد'}</span>
           </span>
-        </button>
+        </button>{!isOwner && !closed && <button type="button" onClick={onRequest} aria-label="محادثة" className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${isDarkMode ? 'border-slate-700' : 'border-slate-200 bg-white'}`}><MessageCircle size={18} /></button>}</div>
 
         <div className={`rounded-2xl border p-4 flex items-center justify-between ${card}`}>
           <span className="flex items-center gap-3 min-w-0">
@@ -59,12 +59,12 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
               <span className="block font-black truncate">{liveCarModel ? `${liveCarModel}${liveCarColor ? ` · ${liveCarColor}` : ''}` : 'بيانات السيارة لم تضف بعد'}</span>
             </span>
           </span>
-          <span className="text-xs font-black px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1"><Users size={13} />{getSeatsText(trip.seats, trip.category)}</span>
+          <span className="text-xs font-black px-3 py-1.5 rounded-full bg-[#dcebe5] text-[#0b4f3c] flex items-center gap-1">{(!isParcel && Number(trip.seats) > 0) ? `${trip.seats} ${Number(trip.seats) === 1 ? 'كرسي' : 'كراسي'}` : getSeatsText(trip.seats, trip.category)}</span>
         </div>
 
-        <div className="rounded-2xl p-3.5 bg-emerald-50 text-emerald-800 text-xs font-bold flex items-start gap-2">
-          <Lock size={15} className="shrink-0 mt-0.5" />
-          <span>الشات داخل التطبيق فقط ولا يظهر رقم هاتفك لأي حد. الدفع كاش للسواق.</span>
+        <div className="rounded-2xl px-3.5 py-3 bg-emerald-50/60 text-emerald-800 text-xs font-bold flex items-center justify-between gap-2">
+          <span>الرقم والاسم الكامل يظهروا بعد قبول الطلب. الدفع كاش للسواق.</span>
+          <Lock size={15} className="shrink-0" />
         </div>
 
         {trip.notes && (
@@ -75,7 +75,7 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
         )}
       </div>
 
-      <div className={`absolute bottom-0 inset-x-0 p-4 border-t flex items-center gap-4 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'}`}>
+      <div className={`absolute bottom-0 inset-x-0 p-4 flex items-center gap-4 ${isDarkMode ? 'bg-slate-950' : 'bg-slate-50'}`}>
         <div className="text-center shrink-0">
           <div className="leading-none"><span className="text-3xl font-black">{price || '-'}</span>{price && <span className="text-xs font-bold text-slate-500"> ج.م</span>}</div>
           <div className={`text-[11px] font-bold mt-1 ${sub}`}>{isParcel ? 'للطرد' : 'للراكب'}</div>
