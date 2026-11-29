@@ -5,6 +5,17 @@ import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight
 import { formatTripDateTime } from '../utils/helpers';
 
 // يعرض موعد الطلب بتنسيق عربي حتى لو التاريخ متخزن كامل (ISO) في حقل date
+const ageOf = (t) => Date.now() - (t?.createdAt?.toMillis ? t.createdAt.toMillis() : Number(t?.createdAt) || 0);
+// مرحلة انتشار الطلب (نفس جدول الكارت المنبثق عند السواق)
+const stageLabel = (t) => {
+  const age = ageOf(t);
+  if (age <= 60000) return 'بينتشر على السواقين في نطاق 1 كم منك';
+  if (age <= 120000) return 'بيتوسع دلوقتي لنطاق 3 كم';
+  if (age <= 180000) return 'بيتوسع دلوقتي لنطاق 5 كم';
+  if (age <= 300000) return 'بيتعرض على كل سواقين المنطقة';
+  return 'ظاهر ككارت لسواقين منطقتك';
+};
+
 const fmtReqDate = (t) => {
   if (t?.date && String(t.date).includes('T')) {
     const d = new Date(t.date);
@@ -128,19 +139,44 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
         <div className="mb-5">
           <p className="text-sm font-black mb-2 px-1">طلبات الرحلات اللي نشرتها ({myReqs.length})</p>
           <div className="space-y-2.5">
-            {myReqs.map(t => (
+            {myReqs.map(t => {
+              const offers = chats.filter(c => c.tripId === t.id && !isSupport(c) && !c.isGroup && c.requestStatus === 'pending');
+              const driverOffers = offers.filter(c => c.requestSenderId && c.requestSenderId !== user.uid);
+              return (
               <div key={t.id} className={`rounded-2xl border p-3.5 ${card}`}>
                 <div className="flex items-center gap-3">
                   <span className="w-11 h-11 rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center shrink-0"><Car size={18} /></span>
                   <span className="flex-1 min-w-0 text-right">
                     <span className="block font-black truncate">{t.from} ← {t.to}</span>
                     <span className={`block text-xs font-bold ${sub}`}>{fmtReqDate(t)}{t.cost ? ` · ${t.cost} ج.م` : ''}</span>
+                    <span className={`block text-[11px] font-bold mt-0.5 ${sub}`}>{stageLabel(t)}{driverOffers.length > 0 ? ` · وصلك ${driverOffers.length} ${driverOffers.length === 1 ? 'عرض' : 'عروض'}` : ''}</span>
                   </span>
                   <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">مستني سواق</span>
                 </div>
+                {offers.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {offers.map(c => (
+                      <div key={c.chatId} className={`rounded-xl border p-2.5 flex items-center gap-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+                        <span className="flex-1 min-w-0 text-right">
+                          <span className="block text-xs font-black truncate">{names[c.otherPersonId] || c.otherPersonName || 'سواق'}</span>
+                          {c.requestSenderId === user.uid
+                            ? <span className={`block text-[11px] font-bold ${sub}`}>رديت بـ {c.proposedPrice} ج — مستني ردّه</span>
+                            : <span className="block text-[11px] font-bold text-emerald-700">عرض عليك بـ {c.proposedPrice || t.cost} ج</span>}
+                        </span>
+                        {c.requestSenderId !== user.uid && (
+                          <>
+                            <button type="button" disabled={busy === c.chatId + 'accept'} onClick={() => act(c, 'accept')} className="h-8 px-3 rounded-lg bg-emerald-600 text-white text-[11px] font-black disabled:opacity-50 flex items-center gap-1">{busy === c.chatId + 'accept' ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}قبول</button>
+                            <button type="button" onClick={() => setActiveChat(c)} className={`h-8 px-3 rounded-lg text-[11px] font-black border ${isDarkMode ? 'border-slate-600 text-slate-200' : 'border-slate-300 text-slate-700'}`}>تفاوض</button>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <button type="button" disabled={busy === 'c' + t.id} onClick={() => cancelReq(t)} className="w-full mt-3 h-10 rounded-xl border border-slate-300 text-xs font-black text-slate-700 disabled:opacity-50">إلغاء الطلب</button>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

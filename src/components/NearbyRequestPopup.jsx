@@ -7,6 +7,8 @@ import MultiRequestsList from './MultiRequestsList';
 
 const RADIUS_KM = 5;
 const WINDOW_MS = 5 * 60000; // مرحلة الكارت المنبثق
+// مراحل الانتشار زي إن درايف: الأقرب يشوف الأول وبعدها يتوسع (بعد الموافقة 5:20)
+const stageRadius = (age) => (age <= 60000 ? 1 : age <= 120000 ? 3 : age <= 180000 ? 5 : null); // null = المرحلة 4: كل المنطقة
 const REPEAT_MS = 60000; // يتكرر كل دقيقة لحد ما السواق يرفض مرتين
 const KEY = 'tq_req_rej';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
@@ -39,8 +41,15 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
     return (realTrips || []).filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user?.uid && t.status === 'open' && ms(t) > 0 && now - ms(t) <= WINDOW_MS && !((rej[t.id]?.n || 0) >= 2) && now - (rej[t.id]?.at || 0) >= REPEAT_MS)
       .map(t => {
         const s = startOf(t);
-        if (pos && s) { const d = km(pos, s); if (d <= RADIUS_KM) return { t, d }; }
-        if (Array.isArray(userAreas) && userAreas.length && userAreas.some(a => am(t.from, a))) return { t, d: null };
+        const age = now - ms(t);
+        const areaHit = Array.isArray(userAreas) && userAreas.length && userAreas.some(a => am(t.from, a));
+        if (pos && s) {
+          const d = km(pos, s);
+          const r = stageRadius(age);
+          if (r !== null) return d <= r ? { t, d } : null; // مراحل 1-3: بالمسافة الفعلية بس
+          return (areaHit || d <= 25) ? { t, d } : null; // المرحلة 4: كل المنطقة
+        }
+        if (areaHit) return { t, d: null };
         return null;
       })
       .filter(Boolean).sort((a, b) => {
