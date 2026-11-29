@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 import {
   Trash2, Share2, ShieldCheck, Star, Clock, Car, Package, CheckCircle2,
-  Phone, MessageCircle, Route, Handshake, Users, Flame, Lock, ArrowLeft
+  Phone, MessageCircle, Route, Handshake, Users, Flame, Lock, ArrowLeft,
+  Check, Loader2
 } from 'lucide-react';
 import { db, APP_COLLECTION_NAME, USERS_COLLECTION } from '../firebase';
 import TripDetails from './TripDetails';
@@ -31,7 +32,9 @@ const PREFERENCE_LABELS = {
 
 const TripCard = ({ showRoute = true,
   trip, user, isAdmin, isDarkMode, openChatFromTrip, triggerToast,
-  matchBadge, onOpenPublicProfile, compact = false
+  matchBadge, onOpenPublicProfile, compact = false,
+  counterOffer = null, counterBusy = false, onAcceptCounter = null, onOpenCounterChat = null,
+  onAcceptRequest = null, acceptBusy = false
 }) => {
   const isOwner = user?.uid === trip?.userId;
   const isCompleted = trip?.status === 'completed';
@@ -266,6 +269,63 @@ const TripCard = ({ showRoute = true,
         ) : isFull ? (
           <div className="w-full flex items-center justify-center gap-1.5 h-9 rounded-xl text-xs font-black bg-rose-500/10 text-rose-600 dark:text-rose-400">
             <Lock size={14} /> اكتمل العدد
+          </div>
+        ) : counterOffer ? (
+          <div className="w-full space-y-2">
+            <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black bg-amber-500/10 text-amber-700 dark:text-amber-400">
+              <Handshake size={14} className="shrink-0" />
+              <span className="truncate">{counterOffer.otherPersonName || 'الراكب'} ردّ بسعر {counterOffer.proposedPrice} ج.م</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={counterBusy}
+                onClick={(e) => { e.stopPropagation(); onAcceptCounter && onAcceptCounter(counterOffer); }}
+                className="flex-1 h-10 rounded-xl text-sm font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 bg-emerald-600 disabled:opacity-60"
+              >
+                {counterBusy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                قبول بـ {counterOffer.proposedPrice} ج
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onOpenCounterChat && onOpenCounterChat(counterOffer); }}
+                className={`px-4 h-10 rounded-xl text-sm font-black flex items-center justify-center gap-1.5 ${iconBtn}`}
+              >
+                تفاوض
+              </button>
+            </div>
+          </div>
+        ) : isRequest && onAcceptRequest ? (
+          <div className="w-full space-y-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={acceptBusy}
+                onClick={(e) => { e.stopPropagation(); onAcceptRequest(trip); }}
+                className="flex-1 h-10 rounded-xl text-sm font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 bg-[#0b6b52] disabled:opacity-60"
+              >
+                {acceptBusy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                قبول بـ {Number(trip?.cost || trip?.price || 0)} ج
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); openChatFromTrip({ ...trip, openNegotiation: true }); }}
+                className={`px-4 h-10 rounded-xl text-sm font-black flex items-center justify-center gap-1.5 ${iconBtn}`}
+              >
+                <Handshake size={15} />
+                سعر تاني
+              </button>
+              {canCall && (
+                <a
+                  href={`tel:${contactPhone}`}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label="اتصال هاتفي"
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBtn}`}
+                >
+                  <Phone size={15} />
+                </a>
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex items-center gap-2 w-full flex-row-reverse">

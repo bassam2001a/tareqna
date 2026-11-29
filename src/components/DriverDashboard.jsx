@@ -13,7 +13,7 @@ const NEXT = {
 };
 const STATUS = { accepted: 'تم القبول', moving: 'في الطريق للراكب', arrived: 'وصلت', in_progress_trip: 'الرحلة جارية' };
 
-export default function DriverDashboard({ user, userData, isDarkMode, realTrips = [], myInbox = [], isAdmin, handleTripAction, openChatFromTrip, triggerToast, onOpenPublicProfile, onPost, onSwitchToRider, onOpenRequests, userAreas = [], onOpenChat }) {
+export default function DriverDashboard({ user, userData, isDarkMode, realTrips = [], myInbox = [], isAdmin, handleTripAction, openChatFromTrip, triggerToast, onOpenPublicProfile, onPost, onSwitchToRider, onOpenRequests, userAreas = [], onOpenChat, onAcceptRequest }) {
   const [busy, setBusy] = useState('');
   const [track, setTrack] = useState(null);
   // تحديث كل 15 ثانية + لما السواق يرفض كارت منبثق، عشان الطلب يتحول لكارت عادي بعد 5 دقايق أو رفضتين
@@ -35,6 +35,7 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
   const first = (userData?.name || 'كابتن').split(' ')[0];
 
   const act = async (chat, type) => { setBusy(chat.chatId); try { await handleTripAction(chat, type); } finally { setBusy(''); } };
+  const actReq = async (t) => { setBusy('req_' + t.id); try { await onAcceptRequest(t); } finally { setBusy(''); } };
 
   return (
     <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-40">
@@ -108,7 +109,20 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
         <div className={`rounded-2xl border p-5 text-center mb-5 ${card}`}><p className="font-black text-sm">مفيش طلبات ركاب في منطقتك دلوقتي</p><p className={`text-xs font-bold mt-1 ${sub}`}>أول ما راكب يطلب رحلة هتظهرله هنا.</p></div>
       ) : (
         <div className="space-y-3 mb-5">
-          {paxReq.slice(0, 6).map(t => <TripCard key={t.id} trip={t} user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={onOpenPublicProfile} />)}
+          {paxReq.slice(0, 6).map(t => {
+            // لو فيه شات مفتوح على الطلب والراكب ردّ بسعر، نعرض السعر الجديد وزرار قبول على الكارت نفسه
+            const counter = myInbox.find(c => c.tripId === t.id && c.requestStatus === 'pending' && Number(c.proposedPrice) > 0 && c.requestSenderId && c.requestSenderId !== user.uid);
+            return (
+              <TripCard
+                key={t.id} trip={t} user={user} isAdmin={isAdmin} isDarkMode={isDarkMode}
+                openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={onOpenPublicProfile}
+                counterOffer={counter} counterBusy={busy === counter?.chatId}
+                onAcceptCounter={counter ? (c) => act(c, 'accept') : null}
+                onOpenCounterChat={counter ? () => openChatFromTrip(t) : null}
+                onAcceptRequest={!counter && onAcceptRequest ? () => actReq(t) : null} acceptBusy={busy === 'req_' + t.id}
+              />
+            );
+          })}
         </div>
       )}
 

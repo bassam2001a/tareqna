@@ -768,6 +768,49 @@ export default function App() {
     }
   };
 
+  // قبول مباشر من كارت الطلب الخارجي: ينشئ الشات (لو مش موجود) ويقبل بسعر الطلب المعروض فوراً من غير ما السواق يدخل الشات
+  const acceptRequestFromCard = async (trip) => {
+    if (!trip || typeof trip !== 'object' || !trip.userId || !trip.id) { triggerToast('عذراً، بيانات هذه الرحلة غير مكتملة أو بها خلل.'); return; }
+    if (isGuest || !user) { forceSignUpScreen(); return; }
+    if (checkUserRestriction('chat')) return;
+    if (user.uid === trip.userId) { triggerToast('هذه رحلتك الخاصة!'); return; }
+    try {
+      const user1 = user.uid < trip.userId ? user.uid : trip.userId;
+      const user2 = user.uid < trip.userId ? trip.userId : user.uid;
+      const chatId = `${user1}_${user2}`;
+      const safeFrom = trip.from ? String(trip.from) : 'مكان غير محدد';
+      const safeTo = trip.to ? String(trip.to) : 'مكان غير محدد';
+      const tripRouteName = `${safeFrom} ${safeTo}`;
+      const safeTripType = trip.type ? String(trip.type) : 'offer';
+      const safeUserName = trip.userName ? String(trip.userName) : 'مستخدم';
+      const originalTripPrice = Number(trip.cost || trip.price || 0);
+
+      const chatRefMe = doc(db, `inbox_${user.uid}`, chatId);
+      const chatSnapMe = await getDoc(chatRefMe);
+      if (chatSnapMe.exists()) {
+        const ex = chatSnapMe.data();
+        if (ex.tripId === trip.id && ['accepted', 'moving', 'arrived', 'in_progress_trip'].includes(ex.requestStatus)) { triggerToast('الطلب ده اتقبل قبل كده'); return; }
+      }
+
+      const base = {
+        chatId, tripId: trip.id, tripType: safeTripType, tripOwnerId: trip.userId,
+        tripInfo: tripRouteName, tripOriginalPrice: originalTripPrice, tripAvailableSeats: Number(trip.seats || 1),
+        requestStatus: 'none', requestSenderId: null, requestSenderName: null, requestSentAt: null,
+        proposedPrice: null, requestedSeats: 1, agreedPrice: null,
+        isSupportChat: false, actingAsAdmin: false,
+      };
+      const chatDataMe = { ...base, otherPersonId: trip.userId, otherPersonName: safeUserName, otherPersonPhoto: trip.userPhoto || null, otherPersonVerified: Boolean(trip.verified), lastMessageTime: Date.now() };
+      const safeMyName = userData?.name ? String(userData.name) : 'مستخدم';
+      const chatDataOther = { ...base, otherPersonId: user.uid, otherPersonName: safeMyName, otherPersonPhoto: userData?.photoURL || null, otherPersonVerified: Boolean(userData?.isVerified) };
+      await setDoc(chatRefMe, chatDataMe, { merge: true });
+      await setDoc(doc(db, `inbox_${trip.userId}`, chatId), chatDataOther, { merge: true });
+      await handleTripAction(chatDataMe, 'accept');
+      triggerToast(`تم قبول طلب ${safeUserName} بسعر ${originalTripPrice} ج`);
+    } catch (err) {
+      triggerToast('حدث خطأ في النظام أثناء قبول الطلب.');
+    }
+  };
+
   const openAdminChat = async (targetUser) => {
     if (!user || isGuest || !targetUser?.id) return;
     try {
@@ -1688,7 +1731,7 @@ export default function App() {
           handleTripAction={handleTripAction} openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
           onPost={() => { if (checkUserRestriction('trip')) return; setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' })); setShowAddModal(true); }}
           onSwitchToRider={async () => { try { await updateDoc(doc(db, USERS_COLLECTION, user.uid), { accountRole: 'passenger' }); setUserData(p => ({ ...(p || {}), accountRole: 'passenger' })); triggerToast('رجعت لوضع الراكب'); } catch (e) { triggerToast('حصل خطأ'); } }}
-          onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} userAreas={userAreas} />
+          onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} userAreas={userAreas} onAcceptRequest={acceptRequestFromCard} />
       )}
 
       {riderHomeActive && (

@@ -2,6 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
+import { formatTripDateTime } from '../utils/helpers';
+
+// يعرض موعد الطلب بتنسيق عربي حتى لو التاريخ متخزن كامل (ISO) في حقل date
+const fmtReqDate = (t) => {
+  if (t?.date && String(t.date).includes('T')) {
+    const d = new Date(t.date);
+    if (!isNaN(d.getTime())) return d.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  }
+  const s = formatTripDateTime(t?.date, t?.time);
+  return s === 'موعد غير محدد' && t?.time ? `${t.date || ''} ${t.time}`.trim() : s;
+};
 
 const ACTIVE = ['accepted', 'moving', 'arrived', 'in_progress_trip'];
 
@@ -16,6 +27,7 @@ const Avatar = ({ chat, size = 'w-12 h-12', isSupport }) => (
 const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDarkMode, isGuest, handleTripAction, setActiveChat, setPublicProfileUserId, formatShortSentTime, onLogin }) => {
   const [busy, setBusy] = useState('');
   const [ratings, setRatings] = useState({});
+  const [names, setNames] = useState({});
   const pendingIds = (myInbox || []).filter(c => c.requestStatus === 'pending' && c.otherPersonId).map(c => c.otherPersonId).join(',');
   useEffect(() => {
     pendingIds.split(',').filter(Boolean).forEach(uid => {
@@ -23,6 +35,14 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
       getDoc(doc(db, USERS_COLLECTION, uid)).then(s => setRatings(p => ({ ...p, [uid]: s.exists() ? { r: Number(s.data().rating || 0), v: !!s.data().isVerified } : { r: 0, v: false } }))).catch(() => {});
     });
   }, [pendingIds]);
+  // لو الاسم المتخزن في الشات ناقص أو حرف واحد (بيانات قديمة)، نجيب الاسم الصح من ملف المستخدم
+  const missingNameIds = (myInbox || []).filter(c => c.otherPersonId && (!c.otherPersonName || String(c.otherPersonName).trim().length < 2)).map(c => c.otherPersonId).join(',');
+  useEffect(() => {
+    missingNameIds.split(',').filter(Boolean).forEach(uid => {
+      if (names[uid] !== undefined) return;
+      getDoc(doc(db, USERS_COLLECTION, uid)).then(s => setNames(p => ({ ...p, [uid]: s.exists() ? String(s.data().name || s.data().displayName || '') : '' }))).catch(() => {});
+    });
+  }, [missingNameIds]);
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
 
@@ -60,7 +80,7 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
       <Avatar chat={chat} isSupport={isSupport(chat)} />
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-2">
-          <span className="font-black truncate">{chat.otherPersonName}</span>
+          <span className="font-black truncate">{names[chat.otherPersonId] || chat.otherPersonName}</span>
           {badge && <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${badgeCls}`}>{badge}</span>}
         </span>
         {chat.tripInfo && !isSupport(chat) && <span className="block text-xs font-bold text-emerald-700 truncate">{chat.tripInfo}</span>}
@@ -114,7 +134,7 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
                   <span className="w-11 h-11 rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center shrink-0"><Car size={18} /></span>
                   <span className="flex-1 min-w-0 text-right">
                     <span className="block font-black truncate">{t.from} ← {t.to}</span>
-                    <span className={`block text-xs font-bold ${sub}`}>{t.date} · {t.time}{t.cost ? ` · ${t.cost} ج.م` : ''}</span>
+                    <span className={`block text-xs font-bold ${sub}`}>{fmtReqDate(t)}{t.cost ? ` · ${t.cost} ج.م` : ''}</span>
                   </span>
                   <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">مستني سواق</span>
                 </div>
