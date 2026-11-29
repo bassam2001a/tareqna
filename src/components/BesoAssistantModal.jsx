@@ -707,12 +707,19 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
   // العقل: بيحلل الرسالة ويرد
   // ------------------------------------------------------------------
   // إجابة المسار من شبكة TfC (بيانات حقيقية). بترجع null لو مقدرتش تحدد المكانين.
-  const tfcPick = (q) => {
-    const c = tfcSearch(tfcNet, q, 20); if (!c.length) return null;
-    const k = norm(q), ex = c.find(x => norm(tfcLabel(x)) === k);
-    if (ex) return ex;
-    const deg = (x) => (tfcNet.routesAt.get(x.id) || new Set()).size;
-    return [...c].sort((a, b) => deg(b) - deg(a))[0];
+  const tfcDeg = (x) => (tfcNet.routesAt.get(x.id) || new Set()).size;
+  const tfcCands = (q) => {
+    const k = norm(q), known = ctxRef.current.tfcLabels && ctxRef.current.tfcLabels[k];
+    if (known && tfcNet.stations.has(known)) return { st: tfcNet.stations.get(known) };
+    const c = tfcSearch(tfcNet, q, 40); if (!c.length) return null;
+    const ex = c.filter(x => norm(tfcLabel(x)) === k);
+    if (ex.length) return { st: [...ex].sort((x, y) => tfcDeg(y) - tfcDeg(x))[0] };
+    const g = new Map();
+    c.forEach(x => { const l = norm(tfcLabel(x)); if (!g.has(l) || tfcDeg(x) > tfcDeg(g.get(l))) g.set(l, x); });
+    const uc = ctxRef.current.userCoords;
+    const dd = (x) => (uc ? getDistanceKm(uc[0], uc[1], x.lat, x.lng) : 0);
+    const list = [...g.values()].sort((x, y) => (uc ? dd(x) - dd(y) : tfcDeg(y) - tfcDeg(x)));
+    return list.length === 1 ? { st: list[0] } : { ask: list.slice(0, 3) };
   };
   // تقسيم "من X لـ Y" بشكل عامي (بما فيها اللام الملزوقة) والتحقق إن الجهتين محطات فعلية
   const tfcSplit = (text) => {
@@ -726,9 +733,17 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       else if (t.startsWith('لل') && t.length > 4) dest = [t.slice(2), ...toks.slice(i + 1)];
       else continue;
       const o = trim(toks.slice(0, i)), d = trim(dest);
-      if (o && d && tfcSearch(tfcNet, o, 1).length && tfcSearch(tfcNet, d, 1).length) return { o, d };
+      if (o && d && tfcCands(o) && tfcCands(d)) return { o, d };
     }
     return null;
+  };
+  const tfcAsk = (list, side, other, raw) => {
+    const ctx = ctxRef.current; ctx.tfcLabels = ctx.tfcLabels || {};
+    list.forEach(x => { ctx.tfcLabels[norm(tfcLabel(x))] = x.id; });
+    const otherT = typeof other === 'string' ? other : tfcLabel(other);
+    if (typeof other !== 'string') ctx.tfcLabels[norm(otherT)] = other.id;
+    const sugg = list.map(x => side === 'o' ? `من ${tfcLabel(x)} إلى ${raw}` : `من ${otherT} إلى ${tfcLabel(x)}`);
+    return { text: `"${side === 'o' ? other : raw}" فيه كذا مكان بالاسم ده. تقصد أنهي واحدة؟ اختار واحدة أو اكتب الاسم بالتفصيل:\n${list.map((x, i) => `${i + 1}. ${tfcLabel(x)}`).join('\n')}`, queryContext: '', suggestions: sugg };
   };
   const tfcRouteReply = async (oText, dText, useMyLoc) => {
     if (!tfcNet) return null;
@@ -737,8 +752,15 @@ const BesoAssistantModal = ({ stations = [], links: linksProp, transit: transitP
       const c = ctxRef.current.userCoords || await ensureCoords();
       const n = c ? tfcNearest(tfcNet, c[0] ?? c.lat, c[1] ?? c.lng) : null;
       if (n) { from = n.station; fromNote = ` **من موقعك الحالي** أقرب محطة ليك: **${tfcLabel(n.station)}** (${n.meters} م)\n\n`; }
-    } else if (oText) from = tfcPick(oText);
-    const to = dText ? tfcPick(dText) : null;
+    } else if (oText) {
+      const r = tfcCands(oText);
+      if (r && r.ask) return tfcAsk(r.ask, 'o', oText, dText);
+      from = r && r.st;
+    }
+    const rd = dText ? tfcCands(dText) : null;
+    if (rd && rd.ask && from) return tfcAsk(rd.ask, 'd', from, dText);
+    if (rd && rd.ask) return tfcAsk(rd.ask, 'd', oText, dText);
+    const to = rd && rd.st;
     if (!from || !to) return null;
     const opts = tfcPlan(tfcNet, from.id, to.id);
     const head = `${fromNote}**${tfcLabel(from)}** ← **${tfcLabel(to)}**\n`;
