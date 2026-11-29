@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Car, Plus, MapPin, Users, ArrowLeftRight, Radio, Loader2, Check, X } from 'lucide-react';
 import TripCard from './TripCard';
 import TrackingView from './TrackingView';
+import { normalizeArabic } from '../App';
 
 const ACTIVE = ['accepted', 'moving', 'arrived', 'in_progress_trip'];
 const NEXT = {
@@ -12,7 +13,7 @@ const NEXT = {
 };
 const STATUS = { accepted: 'تم القبول', moving: 'في الطريق للراكب', arrived: 'وصلت', in_progress_trip: 'الرحلة جارية' };
 
-export default function DriverDashboard({ user, userData, isDarkMode, realTrips = [], myInbox = [], isAdmin, handleTripAction, openChatFromTrip, triggerToast, onOpenPublicProfile, onPost, onSwitchToRider, onOpenRequests, onOpenChat }) {
+export default function DriverDashboard({ user, userData, isDarkMode, realTrips = [], myInbox = [], isAdmin, handleTripAction, openChatFromTrip, triggerToast, onOpenPublicProfile, onPost, onSwitchToRider, onOpenRequests, userAreas = [], onOpenChat }) {
   const [busy, setBusy] = useState('');
   const [track, setTrack] = useState(null);
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
@@ -21,6 +22,11 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
     .sort((a, b) => String((a.date || '') + (a.time || '')).localeCompare(String((b.date || '') + (b.time || ''))));
   const incoming = myInbox.filter(c => c.requestStatus === 'pending' && c.requestSenderId && c.requestSenderId !== user.uid && c.tripOwnerId === user.uid);
   const active = myInbox.filter(c => ACTIVE.includes(c.requestStatus) && c.tripOwnerId === user.uid && (c.tripType === 'offer' || c.tripType === 'delivery'));
+  const tsOf = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
+  const am = (a, b) => { if (!a || !b) return false; const x = normalizeArabic(a), y = normalizeArabic(b); return x === y || x.includes(y) || y.includes(x); };
+  const paxReqAll = realTrips.filter(t => t && t.type === 'request' && t.category === 'travel' && t.userId !== user.uid && t.status !== 'cancelled' && t.status !== 'completed' && tsOf(t) >= Date.now() - 30 * 60000);
+  const paxReqNear = userAreas.length ? paxReqAll.filter(t => userAreas.some(a => am(t.from, a) || am(t.to, a))) : paxReqAll;
+  const paxReq = paxReqNear.slice().sort((a, b) => tsOf(a) - tsOf(b));
   const seatsTaken = myRides.reduce((n, t) => n + (Array.isArray(t.joinedMembers) ? t.joinedMembers.reduce((x, m) => x + (Number(m.seats) || 1), 0) : 0), 0);
   const first = (userData?.name || 'كابتن').split(' ')[0];
 
@@ -87,6 +93,18 @@ export default function DriverDashboard({ user, userData, isDarkMode, realTrips 
               <button disabled={busy === c.chatId} onClick={() => act(c, 'accept')} className="h-10 px-4 rounded-xl bg-emerald-600 text-white font-black text-sm">قبول</button>
             </div>
           ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mb-2 px-1">
+        <p className="text-sm font-black">ركاب محتاجين رحلة ({paxReq.length})</p>
+        <span className={`text-[11px] font-bold ${sub}`}>{userAreas.length ? userAreas.slice(0, 2).join('، ') : 'كل المناطق'}</span>
+      </div>
+      {paxReq.length === 0 ? (
+        <div className={`rounded-2xl border p-5 text-center mb-5 ${card}`}><p className="font-black text-sm">مفيش طلبات ركاب في منطقتك دلوقتي</p><p className={`text-xs font-bold mt-1 ${sub}`}>أول ما راكب يطلب رحلة هتظهرله هنا.</p></div>
+      ) : (
+        <div className="space-y-3 mb-5">
+          {paxReq.slice(0, 6).map(t => <TripCard key={t.id} trip={t} user={user} isAdmin={isAdmin} isDarkMode={isDarkMode} openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={onOpenPublicProfile} />)}
         </div>
       )}
 

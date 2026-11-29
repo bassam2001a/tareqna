@@ -11,6 +11,7 @@ const TEXT = {
   status: (n) => ['تحديث على طلبك', `${n} حدّث حالة طلبك`],
   chat: (n) => ['رسالة جديدة', `رسالة جديدة من ${n}`],
   area: (n, a) => ['رحلة جديدة في منطقتك', `فيه رحلة جديدة في ${a}`],
+  areareq: (n, a) => ['راكب محتاج رحلة في منطقتك', `فيه طلب رحلة جديد من ${a}`],
 };
 
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -92,7 +93,7 @@ export async function onRequestPost({ request, env }) {
   const meDoc = await getDoc(`khodni_maak_users/${me}`, token);
   const myName = String(fv(meDoc?.name) || 'حد').split(' ')[0].slice(0, 20);
 
-  if (kind !== 'area') {
+  if (kind !== 'area' && kind !== 'areareq') {
     const to = String(req.to || ''); const chatId = String(req.chatId || '');
     if (!to || !chatId || to === me) return json({ error: 'bad' }, 400);
     // لازم يكون فيه محادثة بينك وبين المستلم في صندوقك
@@ -112,7 +113,7 @@ export async function onRequestPost({ request, env }) {
   if (!area || !tripId) return json({ error: 'bad' }, 400);
   const trip = await getDoc(`khodni_maak_trips/${encodeURIComponent(tripId)}`, token);
   if (!trip || fv(trip.userId) !== me || fv(trip.from) !== area) return json({ error: 'bad_trip' }, 403);
-  if (await limited(`area:${me}`, 600)) return json({ ok: true, skipped: 'rate' });
+  if (await limited(`${kind}:${me}`, 600)) return json({ ok: true, skipped: 'rate' });
   const q = await fetch(`${DB}:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'khodni_maak_users' }], where: { fieldFilter: { field: { fieldPath: 'pushAreas' }, op: 'ARRAY_CONTAINS', value: { stringValue: area } } }, limit: AREA_MAX } }) });
   if (!q.ok) return json({ error: 'query' }, 502);
   const rows = (await q.json()).filter((r) => r.document);
@@ -120,11 +121,12 @@ export async function onRequestPost({ request, env }) {
   for (const r of rows) {
     const uid = r.document.name.split('/').pop();
     if (uid === me) continue;
+    if (kind === 'areareq' && fv(r.document.fields?.accountRole) !== 'driver') continue;
     const sub = fv(r.document.fields?.pushSub);
     if (!sub) continue;
-    if (await limited(`areauser:${uid}`, 1800)) continue;
-    const [title, bodyText] = TEXT.area(myName, area);
-    const st = await sendOne(sub, { title, body: bodyText, tag: 'area:' + area, kind: 'area' }, env);
+    if (await limited(`${kind}user:${uid}`, 1800)) continue;
+    const [title, bodyText] = TEXT[kind](myName, area);
+    const st = await sendOne(sub, { title, body: bodyText, tag: kind + ':' + area, kind: 'area' }, env);
     if (st === 201 || st === 200) sent++;
   }
   return json({ ok: true, sent, candidates: rows.length });

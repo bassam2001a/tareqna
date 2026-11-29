@@ -198,7 +198,7 @@ const TripCard = ({ showRoute = true,
           {price ? (
             <>
               <div className="leading-none"><span className="text-2xl font-black text-slate-900 dark:text-white">{price}</span><span className="text-[11px] font-bold text-slate-500 mr-0.5"> ج.م</span></div>
-              <div className={`text-[11px] font-bold mt-1 ${textSecondary}`}>{trip?.category === 'parcel' ? 'للطرد' : 'للفرد'}</div>
+              <div className={`text-[11px] font-bold mt-1 ${textSecondary}`}>{trip?.category === 'parcel' ? 'للطرد' : (isRequest ? 'السعر اللي الراكب عايزه' : 'للفرد')}</div>
             </>
           ) : (
             <span className={`text-xs font-bold ${textSecondary}`}>غير محدد</span>
@@ -220,7 +220,7 @@ const TripCard = ({ showRoute = true,
         {!canOpen && <span className={`inline-flex items-center gap-1 text-xs font-bold ${textPrimary}`}>
           <Clock size={13} className="text-emerald-600" /> {formatTripDateTime(trip?.date, trip?.time)}
         </span>}
-        {!canOpen && <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600' : chip}`}>
+        {!canOpen && !isRequest && <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg ${isFull ? 'bg-rose-500/15 text-rose-600' : chip}`}>
           {trip?.category === 'parcel' ? <Package size={11} /> : <Users size={11} />}
           {isFull ? 'مكتمل' : getSeatsText(trip?.seats, trip?.category)}
         </span>}
@@ -270,17 +270,17 @@ const TripCard = ({ showRoute = true,
         ) : (
           <div className="flex items-center gap-2 w-full flex-row-reverse">
             <span className={`inline-flex items-center gap-1 text-xs font-black ${textPrimary}`}><Clock size={13} className="text-slate-400" /> {formatTripDateTime(trip?.date, trip?.time)}</span>
-            <span className={`inline-flex items-center gap-1 text-xs font-bold ${textSecondary}`}><Users size={13} className="text-slate-400" /> {getSeatsText(trip?.seats, trip?.category)}</span>
+            {!isRequest && <span className={`inline-flex items-center gap-1 text-xs font-bold ${textSecondary}`}><Users size={13} className="text-slate-400" /> {getSeatsText(trip?.seats, trip?.category)}</span>}
             <span className="flex-1" />
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openChatFromTrip(trip); }}
               className={`px-5 h-10 rounded-xl text-sm font-black text-white shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5 ${isFemalesOnly ? 'bg-pink-600' : 'bg-[#0b6b52]'}`}
             >
-              احجز مقعد
+              {isRequest ? 'اعرض توصيلة' : 'احجز مقعد'}
             </button>
 
-            <button
+            {!isRequest && <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openChatFromTrip({ ...trip, openNegotiation: true }); }}
               aria-label="تفاوض على السعر أو المقاعد"
@@ -288,7 +288,7 @@ const TripCard = ({ showRoute = true,
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBtn}`}
             >
               <Handshake size={15} />
-            </button>
+            </button>}
 
             {canCall && (
               <a

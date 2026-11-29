@@ -612,7 +612,7 @@ export default function App() {
           where('to', '==', newTrip.to),
           where('active', '==', true)
         );
-        if (newTrip.type === 'offer' && !newTrip.groupId) sendPush({ kind: 'area', area: newTrip.from, tripId: docRef.id });
+        if ((newTrip.type === 'offer' || newTrip.type === 'request') && !newTrip.groupId) sendPush({ kind: newTrip.type === 'request' ? 'areareq' : 'area', area: newTrip.from, tripId: docRef.id });
         const alertsSnap = await getDocs(alertsQuery);
         
         if (!alertsSnap.empty) {
@@ -839,7 +839,7 @@ export default function App() {
           ? ` بسعر مقترح (${proposedPriceVal} ج للمقعد بدلاً من ${originalPriceVal} ج) ` 
           : (originalPriceVal ? ` بالسعر المعروض (${originalPriceVal} ج)` : '');
 
-        systemText = ` طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
+        systemText = chatInfo.tripType === 'request' ? ` ${myFullName} عرض عليك توصيلة لطلبك (${chatInfo.tripInfo}) • الساعة ${formattedTime}` : ` طلب انضمام من (${myFullName}) لرحلة (${chatInfo.tripInfo}) الخاصة بـ ${ownerName} • المطلوب: ${seatsLabel}${priceOfferLabel} • الساعة ${formattedTime}`; 
       } 
       else if (actionType === 'cancel_request') { 
         newStatus = 'none'; 
@@ -1640,7 +1640,7 @@ export default function App() {
           handleTripAction={handleTripAction} openChatFromTrip={openChatFromTrip} triggerToast={triggerToast} onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
           onPost={() => { if (checkUserRestriction('trip')) return; setNewTrip(n => ({ ...n, type: 'offer', category: 'travel' })); setShowAddModal(true); }}
           onSwitchToRider={async () => { try { await updateDoc(doc(db, USERS_COLLECTION, user.uid), { accountRole: 'passenger' }); setUserData(p => ({ ...(p || {}), accountRole: 'passenger' })); triggerToast('رجعت لوضع الراكب'); } catch (e) { triggerToast('حصل خطأ'); } }}
-          onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} />
+          onOpenRequests={() => setActiveTab('inbox')} onOpenChat={(c) => setActiveChat(c)} userAreas={userAreas} />
       )}
 
       {riderHomeActive && (

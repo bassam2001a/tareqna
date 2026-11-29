@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import TripCard from './TripCard';
 import BesoAssistantModal from './BesoAssistantModal';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { SUPPORTED_AREAS, normalizeArabic } from '../App';
 
@@ -155,6 +155,8 @@ const RiderHome = ({
     return r.slice().sort((a, b) => toTs(a) - toTs(b)).slice(0, 2);
   }, [offers, userAreas]);
 
+  const myReqs = useMemo(() => upcoming.filter(t => t.type === 'request' && user && t.userId === user.uid).sort((a, b) => toTs(a) - toTs(b)), [upcoming, user]);
+  const cancelMyReq = async (t) => { try { await updateDoc(doc(db, 'khodni_maak_trips', t.id), { status: 'cancelled' }); triggerToast('اتلغى الطلب'); } catch (e) { triggerToast('حصل خطأ'); } };
   const today = new Date();
   const dateLine = today.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
   const areaLine = userAreas.length ? userAreas[0] : 'كل المناطق';
@@ -311,6 +313,24 @@ const RiderHome = ({
             ))}
           </div>
         </>
+      )}
+
+      {myReqs.length > 0 && (
+        <div className="mt-5">
+          <h3 className="font-black text-slate-900 mb-2 text-right">طلباتك</h3>
+          <div className="space-y-2">
+            {myReqs.map(t => (
+              <div key={t.id} className="rounded-2xl bg-white border border-slate-200 p-3.5 flex items-center gap-3">
+                <button onClick={() => cancelMyReq(t)} className="h-9 px-3 rounded-xl border border-slate-300 text-xs font-black text-slate-700 shrink-0">إلغاء</button>
+                <span className="flex-1 min-w-0 text-right">
+                  <span className="block font-black text-sm truncate">{t.from} ← {t.to}</span>
+                  <span className="block text-xs font-bold text-slate-500">{fmtTime(t.time)} · {t.date}</span>
+                </span>
+                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">مستني سواق</span>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       <div className="flex items-center justify-between mt-5 mb-2">

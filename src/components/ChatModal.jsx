@@ -401,7 +401,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                         onClick={() => onActionClick('request', { requestedSeats: 1, proposedPrice: originalTripPrice || null })} 
                         className="flex-1 bg-emerald-600 text-white font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-md hover:bg-emerald-700 active:scale-95 transition-transform"
                       >
-                        طلب انضمام {originalTripPrice ? `(${originalTripPrice} ج)` : ''} 
+                        {liveChatInfo?.tripType === 'request' ? 'اعرض توصيلة' : 'طلب انضمام'} {originalTripPrice ? `(${originalTripPrice} ج)` : ''} 
                       </button>
                       <button
                         type="button"
@@ -415,7 +415,7 @@ const ChatModal = ({ baseChatData, user, userData, isDarkMode, onClose, triggerT
                         }`}
                       >
                         <Handshake size={15} />
-                        <span>تفاوض / مقاعد</span>
+                        <span>{liveChatInfo?.tripType === 'request' ? 'اقترح سعر' : 'تفاوض / مقاعد'}</span>
                       </button>
                     </div>
                   ) : (

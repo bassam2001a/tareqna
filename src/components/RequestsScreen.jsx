@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, USERS_COLLECTION } from '../firebase';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
 
 const ACTIVE = ['accepted', 'moving', 'arrived', 'in_progress_trip'];
@@ -47,6 +47,9 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
     .sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)))[0];
   const joined = myOpen && Array.isArray(myOpen.joinedMembers) ? myOpen.joinedMembers.reduce((n, m) => n + (Number(m.seats) || 1), 0) : 0;
 
+  const myReqs = (trips || []).filter(t => t && t.userId === user.uid && t.type === 'request' && t.status !== 'cancelled' && t.status !== 'completed')
+    .sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)));
+  const cancelReq = async (t) => { setBusy('c' + t.id); try { await updateDoc(doc(db, APP_COLLECTION_NAME, t.id), { status: 'cancelled' }); } catch (e) { /* ignore */ } finally { setBusy(''); } };
   const act = async (chat, type) => {
     setBusy(chat.chatId + type);
     try { await handleTripAction(chat, type); } finally { setBusy(''); }
@@ -101,7 +104,28 @@ const RequestsScreen = ({ onBack, onOpenGroups, trips = [], myInbox, user, isDar
         </div>
       )}
 
-      {chats.length === 0 && (
+      {myReqs.length > 0 && (
+        <div className="mb-5">
+          <p className="text-sm font-black mb-2 px-1">طلبات الرحلات اللي نشرتها ({myReqs.length})</p>
+          <div className="space-y-2.5">
+            {myReqs.map(t => (
+              <div key={t.id} className={`rounded-2xl border p-3.5 ${card}`}>
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-2xl bg-[#dcebe5] text-[#0b4f3c] flex items-center justify-center shrink-0"><Car size={18} /></span>
+                  <span className="flex-1 min-w-0 text-right">
+                    <span className="block font-black truncate">{t.from} ← {t.to}</span>
+                    <span className={`block text-xs font-bold ${sub}`}>{t.date} · {t.time}{t.cost ? ` · ${t.cost} ج.م` : ''}</span>
+                  </span>
+                  <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">مستني سواق</span>
+                </div>
+                <button type="button" disabled={busy === 'c' + t.id} onClick={() => cancelReq(t)} className="w-full mt-3 h-10 rounded-xl border border-slate-300 text-xs font-black text-slate-700 disabled:opacity-50">إلغاء الطلب</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {chats.length === 0 && myReqs.length === 0 && (
         <div className={`rounded-2xl border p-10 text-center ${card}`}>
           <Car size={40} className="mx-auto mb-3 text-slate-300" />
           <p className="font-black">لسه مفيش طلبات أو رحلات</p>
