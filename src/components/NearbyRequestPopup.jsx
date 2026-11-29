@@ -3,7 +3,7 @@ import { MapPin, X, Clock, Car } from 'lucide-react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 import { normalizeArabic } from '../App';
 import TripRouteMap from './TripRouteMap';
-import MultiRequestsPopup from './MultiRequestsPopup';
+import MultiRequestsList from './MultiRequestsList';
 
 const RADIUS_KM = 5;
 const WINDOW_MS = 5 * 60000; // مرحلة الكارت المنبثق
@@ -51,9 +51,15 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
   }, [pos, realTrips, rej, user, now, userAreas]);
   const doneFor = (tr, final) => {
     try { setTimeout(() => window.dispatchEvent(new Event('tq-rej')), 0); } catch (e) { /* ignore */ } const n = { ...rej, [tr.id]: { n: final ? 2 : (rej[tr.id]?.n || 0) + 1, at: Date.now() } }; setRej(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) { /* ignore */ } };
-  if (list.length > 1) return <MultiRequestsPopup list={list} pos={pos} onOffer={(tr, neg) => { doneFor(tr, true); onOffer(tr, neg); }} onDismiss={(tr) => doneFor(tr)} />;
-  const hit = list[0] || null;
-  if (!hit) return null;
+  // أكتر من طلب: الافتراضي نمط إن درايف (قايمة كروت تحت الخريطة). نمط أوبر (شاشة كاملة واحد واحد) متاح بعلم tq_multi_v = 'uber'.
+  if (list.length > 1) {
+    let mv = 'indrive';
+    try { mv = localStorage.getItem('tq_multi_v') || 'indrive'; } catch (e) { /* ignore */ }
+    if (mv !== 'uber') return <MultiRequestsList list={list} pos={pos} onOffer={(tr, neg) => { doneFor(tr, true); onOffer(tr, neg); }} onDismiss={(tr) => doneFor(tr)} />;
+  }
+  if (list.length === 0) return null;
+  const hit = list[0];
+  const queue = list.length - 1; // الطلبات المنتظرة بعد الأقرب (نمط أوبر)
   const { t, d } = hit;
   const done = (final) => doneFor(t, final);
   let variant = '';
@@ -68,6 +74,7 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
         <TripRouteMap trip={t} heightClass="h-[46vh]" />
         <button aria-label="تجاهل" onClick={() => done()} className="absolute top-4 left-4 z-[500] w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center"><X size={18} /></button>
         <div className="absolute top-4 right-4 z-[500] bg-white shadow-lg rounded-full px-3 h-10 flex items-center gap-2 text-sm font-black text-emerald-700"><Clock size={15} />{mm}:{ss}</div>
+        {queue > 0 && <div className="absolute top-16 left-1/2 -translate-x-1/2 z-[500] bg-slate-900/90 text-white shadow-lg rounded-full px-4 h-9 flex items-center gap-1.5 text-xs font-black whitespace-nowrap">+{queue} {queue === 1 ? 'طلب' : 'طلبات'} في الانتظار</div>}
       </div>
       <div className="flex-1 -mt-5 relative z-[600] rounded-t-3xl bg-white shadow-2xl px-5 pt-5 pb-6 flex flex-col">
         <div className="flex items-center justify-between mb-3">
