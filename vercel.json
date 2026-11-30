@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/push", "destination": "https://tareqna-dev.pages.dev/api/push" }
+  ]
+}
