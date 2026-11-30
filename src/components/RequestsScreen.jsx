@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
-import { Car, Lock, Clock, MessageCircle, Check, X, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
+import { Car, Lock, Clock, MessageCircle, Check, Loader2, Users, ChevronRight, ShieldCheck } from 'lucide-react';
 import { formatTripDateTime } from '../utils/helpers';
 
 // يعرض موعد الطلب بتنسيق عربي حتى لو التاريخ متخزن كامل (ISO) في حقل date

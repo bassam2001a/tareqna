@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import SuggestLinkModal from './SuggestLinkModal';
 import { stationConnections } from './BesoAssistantModal';
 import { isApprovedLink } from '../utils/gis';

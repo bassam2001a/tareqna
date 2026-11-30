@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Route, ArrowLeftRight, Search, X, Loader2, BusFront, MapPin, ChevronDown } from 'lucide-react';
 import { useTfc } from '../utils/tfcStore';
 import { planTrips, searchStations, nearestStation, stationLabel } from '../utils/tfc';

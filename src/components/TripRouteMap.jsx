@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 
 export const loadLeaflet = () => new Promise((resolve, reject) => {

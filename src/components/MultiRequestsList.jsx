@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { MapPin, X, Clock, Car } from 'lucide-react';
 import { loadLeaflet, ensureSoftTiles } from './TripRouteMap';
 

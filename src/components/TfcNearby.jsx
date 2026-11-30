@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { MapPin, Loader2, X, BusFront, ChevronDown } from 'lucide-react';
 import { useTfc } from '../utils/tfcStore';
 import { distM, stationLabel } from '../utils/tfc';

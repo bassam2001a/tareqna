@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Car, Plus, MapPin, Users, ArrowLeftRight, Radio, Loader2, Check, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Car, MapPin, Users, ArrowLeftRight, Radio, Loader2, Check, X } from 'lucide-react';
 import TripCard from './TripCard';
 import TrackingView from './TrackingView';
 import { normalizeArabic } from '../App';

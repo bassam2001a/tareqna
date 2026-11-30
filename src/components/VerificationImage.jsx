@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getVerificationUrl } from '../utils/verification';
 
 // يعرض صورة توثيق: من Storage (path) أو من النسخة القديمة base64 (legacySrc) لحد ما تتنقل

@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
-import { X, ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, Star, BadgeCheck } from 'lucide-react';
+import { ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, BadgeCheck } from 'lucide-react';
 import { db, auth, APP_COLLECTION_NAME, USERS_COLLECTION, LIVE_COLLECTION } from '../firebase';
 import { createShareLink } from '../utils/shareLink';
 import { locState, LOC_HELP } from '../utils/perm';
-import { ensureSoftTiles, resolvePlace, cacheGet, cacheSet } from './TripRouteMap';
+import { ensureSoftTiles, resolvePlace } from './TripRouteMap';
 
 const useLeaflet = () => {
   const [ready, setReady] = useState(Boolean(typeof window !== 'undefined' && window.L));

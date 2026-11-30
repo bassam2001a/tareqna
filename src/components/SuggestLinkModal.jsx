@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { X, Link2, Loader2 } from 'lucide-react';
 import { db, LINKS_COLLECTION } from '../firebase';

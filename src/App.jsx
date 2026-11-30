@@ -5,7 +5,7 @@ import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
 import RatingScreen, { ratingKey } from './components/RatingScreen';
 import DriverDashboard from './components/DriverDashboard';
-import { Loader2, ChevronRight, Car, MessageCircle, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, Phone, Clock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { Loader2, ChevronRight, Car, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
 import { safeMillis, useEgyptianLocation } from './utils/helpers';

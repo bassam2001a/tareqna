@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { X, ShieldCheck, Star, Car, MapPin, MessageSquareQuote, CheckCircle2, Sparkles, Loader2 } from 'lucide-react';
 import { db, USERS_COLLECTION } from '../firebase';

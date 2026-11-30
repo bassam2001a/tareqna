@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, where, getDocs, writeBatch, addDoc, serverTimestamp 
 } from 'firebase/firestore';
@@ -10,7 +10,7 @@ import { db, USERS_COLLECTION, APP_COLLECTION_NAME, STATIONS_COLLECTION, LINKS_C
 import VerificationImage from './VerificationImage';
 import VerificationMigration from './VerificationMigration';
 import { hasVerificationDocs } from '../utils/verification';
-import { resizeAndConvertToBase64, formatTripDateTime, getPlaceCoords, EGYPT_CITIES } from '../utils/helpers';
+import { resizeAndConvertToBase64, formatTripDateTime } from '../utils/helpers';
 import { SUPPORTED_AREAS, NODE_TYPES } from '../utils/gisConstants';
 import { linkDocId, distanceBetween } from '../utils/gis';
 import GisMapTab from './GisMapTab';

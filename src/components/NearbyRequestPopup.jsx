@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapPin, X, Clock, Car } from 'lucide-react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 import { normalizeArabic } from '../App';

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { sendPush } from '../utils/push';
 import { collection, onSnapshot, addDoc, doc, setDoc, serverTimestamp, getDoc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { ChevronLeft, Users, User, Loader2, Send, ShieldAlert, CheckCircle2, MessageCircle, Ban, Star, Phone, ShieldCheck, Check, X, Clock, Handshake } from 'lucide-react';
+import { ChevronLeft, Users, User, Loader2, Send, ShieldAlert, CheckCircle2, MessageCircle, Ban, Star, ShieldCheck, Check, X, Clock, Handshake } from 'lucide-react';
 
 import { db, USERS_COLLECTION, APP_COLLECTION_NAME } from '../firebase';
 import { safeMillis } from '../utils/helpers';

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import TripRouteMap, { fmtDuration } from './TripRouteMap';
-import { X, ChevronRight, ShieldCheck, Star, Car, Users, Lock, MessageCircle, MapPin, Clock, Share2, Package } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Star, Car, Lock, MessageCircle, MapPin, Share2, Package } from 'lucide-react';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
 
 const fmtT = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); if (Number.isNaN(h)) return hhmm; return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };

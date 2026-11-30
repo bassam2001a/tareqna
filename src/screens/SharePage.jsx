@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // صفحة تتبع الرحلة العامة: بتفتح لأي حد من اللينك من غير تسجيل. قراءة بس، وبتجيب مستند المشاركة + موقع الرحلة الحي.
 const KEY = 'AIzaSyArZiWOQOEfAuKFLGuNZqU3FmuX_snZ0Fc';

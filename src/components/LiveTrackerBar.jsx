@@ -1,8 +1,6 @@
 import { createPortal } from 'react-dom';
-import React, { useState, useEffect } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { MapPin, Loader2, MessageCircle, ChevronDown, Check, X, Navigation, Car, Share2, Phone, ChevronRight, ChevronLeft, Clock, User, Handshake } from 'lucide-react';
-import { db, USERS_COLLECTION } from '../firebase';
+import { useState, useEffect } from 'react';
+import { MapPin, Loader2, MessageCircle, ChevronDown, Check, X, Navigation, Car, Share2, ChevronRight, ChevronLeft, Clock, User, Handshake } from 'lucide-react';
 import { safeMillis } from '../utils/helpers';
 import TrackingView, { useLivePublisher } from './TrackingView';
 import { createShareLink } from '../utils/shareLink';

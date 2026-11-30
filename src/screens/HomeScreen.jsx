@@ -1,6 +1,6 @@
 import TfcPlanner from '../components/TfcPlanner';
 import TfcNearby from '../components/TfcNearby';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Users, Bell, BusFront, MapPinned, List, X, ChevronRight, ChevronLeft, Plus, 
   Loader2, ChevronLeft as ChevronLeftIcon, Search, MapPin, Sparkles, Compass, 

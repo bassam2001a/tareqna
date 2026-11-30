@@ -1,5 +1,5 @@
 import MapPicker from './MapPicker';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 import {
   Bell, MapPin, MapPinned, Search, ArrowUpDown, Home, Briefcase, GraduationCap, Plus, Car, ChevronRight, ChevronLeft,
