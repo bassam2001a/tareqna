@@ -88,7 +88,7 @@ service cloud.firestore {
         && d.driverId == me && d.riderId is string && d.riderId != me
         && d.chatId is string && d.tripId is string && d.cycle is int && d.cycle > 0
         && d.cycle <= request.time.toMillis() && d.at == request.time
-        && cid == d.chatId + '_' + string(d.cycle)
+        && cid == d.tripId + '_' + d.riderId
         && d.chatId == (me < d.riderId ? me + '_' + d.riderId : d.riderId + '_' + me)
         && exists(/databases/$(database)/documents/khodni_maak_users/$(d.riderId))
         // the driver's own inbox says this ride cycle is completed for this trip and counterpart
@@ -195,10 +195,59 @@ service cloud.firestore {
     }
 
     // ---- inbox_<uid> and chats_<chatId> (dynamic collection names) ----
+    // Own inbox: free (it is the user's own state). Someone else's inbox: only the other participant of that exact
+    // conversation (chatId = "<uidA>_<uidB>"), only the mirrored fields the app delivers, and only valid status steps.
+    function crossInboxWrite(coll, chatId) {
+      let me = request.auth.uid;
+      let p = chatId.split('_');
+      let d = request.resource.data;
+      let other = p.size() == 2 ? (p[0] == me ? p[1] : p[0]) : '';
+      let ch = resource == null ? d.keys().toSet() : changedKeys();
+      let ps = resource == null ? 'none' : resource.data.get('requestStatus', 'none');
+      let psSender = resource == null ? '' : resource.data.get('requestSenderId', '');
+      let ns = d.get('requestStatus', 'none');
+      let tripType = d.get('tripType', '');
+      let driver = tripType in ['offer', 'delivery'] ? d.get('tripOwnerId', '') : (d.get('tripOwnerId', '') == me ? other : me);
+      return p.size() == 2 && p[0] != p[1] && (p[0] == me || p[1] == me) && coll == 'inbox_' + other
+        && ch.hasOnly(['chatId','tripId','tripType','tripOwnerId','tripInfo','tripOriginalPrice','tripAvailableSeats',
+                       'requestStatus','requestSenderId','requestSenderName','requestSentAt','proposedPrice','requestedSeats','agreedPrice',
+                       'isSupportChat','actingAsAdmin','otherPersonId','otherPersonName','otherPersonPhoto','otherPersonVerified',
+                       'lastMessage','lastSenderId','lastMessageTime','tripStartTime','completedCycleId'])
+        && d.get('otherPersonId', '') == me
+        && d.get('chatId', chatId) == chatId
+        && (!ch.hasAny(['lastSenderId']) || d.lastSenderId == me)
+        && (!ch.hasAny(['isSupportChat']) || d.isSupportChat == false)
+        && (!ch.hasAny(['actingAsAdmin']) || d.actingAsAdmin == false)
+        && (!ch.hasAny(['otherPersonVerified']) || d.otherPersonVerified == get(/databases/$(database)/documents/khodni_maak_users/$(me)).data.get('isVerified', false))
+        && (!ch.hasAny(['otherPersonName']) || d.otherPersonName == get(/databases/$(database)/documents/khodni_maak_users/$(me)).data.get('name', 'مستخدم'))
+        && (!ch.hasAny(['requestSenderId']) || d.requestSenderId == null || d.requestSenderId == me)
+        // the trip must be real, typed as claimed, and owned by one of the two participants
+        && (!ch.hasAny(['tripId','tripOwnerId','tripType']) || (
+              d.tripType in ['offer','request','delivery']
+              && exists(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId))
+              && get(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId)).data.userId == d.tripOwnerId
+              && get(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId)).data.get('type', 'offer') == d.tripType
+              && (d.tripOwnerId == me || d.tripOwnerId == other)))
+        && (!ch.hasAny(['completedCycleId']) || (ns == 'completed' && d.completedCycleId is int && d.completedCycleId <= request.time.toMillis()))
+        && (!ch.hasAny(['tripStartTime']) || ns == 'accepted')
+        // status steps
+        && (!ch.hasAny(['requestStatus']) || ns == ps
+            || (ns == 'none' && ps != 'in_progress_trip')
+            || (ns == 'blocked')
+            || (ns == 'pending' && ps in ['none','rejected','completed'] && d.get('requestSenderId', '') == me)
+            || (ns == 'accepted' && ((ps == 'pending' && psSender != me)
+                                      || (ps in ['none','rejected','completed'] && tripType == 'request' && me == driver)))
+            || (ns == 'rejected' && ps == 'pending' && psSender != me)
+            || (ns == 'moving' && ps == 'accepted' && me == driver)
+            || (ns == 'arrived' && ps in ['accepted','moving'] && me == driver)
+            || (ns == 'in_progress_trip' && ps == 'arrived')
+            || (ns == 'completed' && ps == 'in_progress_trip' && me == driver));
+    }
     match /{coll}/{docId} {
-      // inbox: owner reads own; any member may write into another's inbox (app delivers requests this way)
+      // inbox: owner reads own
       allow read: if signedIn() && coll == ('inbox_' + request.auth.uid);
-      allow write: if member() && coll.matches('inbox_.+');
+      allow write: if member() && coll.matches('inbox_.+')
+        && (coll == ('inbox_' + request.auth.uid) || crossInboxWrite(coll, docId));
       allow read, write: if isAdmin() && coll.matches('(inbox|chats)_.+');
     }
     match /{coll}/{msgId} {

@@ -1059,7 +1059,7 @@ export default function App() {
       if (actionType === 'complete' && chatInfo.tripId && chatInfo.tripId !== 'system' && !chatInfo.isGroup && chatInfo.otherPersonId && chatInfo.otherPersonId !== 'system') {
         // سجل إنجاز + زيادة عدّاد السواق (+1) في batch واحد ذري. القواعد بتقبل الزيادة بس مع سجل جديد للدورة دي، فمفيش عدّ مرتين.
         try {
-          const cid = `${chatId}_${nowMillis}`;
+          const cid = `${chatInfo.tripId}_${chatInfo.otherPersonId}`;
           const wb = writeBatch(db);
           wb.set(doc(db, 'tareqna_completions', cid), { driverId: user.uid, riderId: chatInfo.otherPersonId, chatId, tripId: chatInfo.tripId, cycle: nowMillis, at: serverTimestamp() });
           wb.update(doc(db, USERS_COLLECTION, user.uid), { completedTripsCount: increment(1), lastCompletionId: cid });
