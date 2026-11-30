@@ -1063,8 +1063,21 @@ export default function App() {
           const wb = writeBatch(db);
           wb.set(doc(db, 'tareqna_completions', cid), { driverId: user.uid, riderId: chatInfo.otherPersonId, chatId, tripId: chatInfo.tripId, cycle: nowMillis, at: serverTimestamp() });
           wb.update(doc(db, USERS_COLLECTION, user.uid), { completedTripsCount: increment(1), lastCompletionId: cid });
-          await wb.commit();
-        } catch (e) {}
+          try { await wb.commit(); }
+          catch (e1) {
+            // إعادة محاولة مرة واحدة (آمنة: لو الأولى اتسجلت فعلاً، القواعد هترفض التكرار)
+            await new Promise(r => setTimeout(r, 2500));
+            const wb2 = writeBatch(db);
+            wb2.set(doc(db, 'tareqna_completions', cid), { driverId: user.uid, riderId: chatInfo.otherPersonId, chatId, tripId: chatInfo.tripId, cycle: nowMillis, at: serverTimestamp() });
+            wb2.update(doc(db, USERS_COLLECTION, user.uid), { completedTripsCount: increment(1), lastCompletionId: cid });
+            try { await wb2.commit(); }
+            catch (e2) {
+              let counted = false;
+              try { counted = (await getDoc(doc(db, 'tareqna_completions', cid))).exists(); } catch (e3) {}
+              if (!counted) { console.error('completion counter failed', e2); triggerToast('الرحلة خلصت لكن تعذّر تسجيلها في عدّاد رحلاتك. هنحاول تاني لاحقاً.'); }
+            }
+          }
+        } catch (e) { console.error('completion counter error', e); }
       }
       await addDoc(collection(db, `chats_${chatId}`), { text: systemText, senderId: 'system', isSystem: true, createdAt: serverTimestamp() });
       
