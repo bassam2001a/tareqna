@@ -372,9 +372,17 @@ export default function App() {
     }
     let live = []; let mine = [];
     const merge = () => { const m = new Map(); live.forEach(t => m.set(t.id, t)); mine.forEach(t => m.set(t.id, t)); push([...m.values()]); };
-    const u1 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('status', 'in', ['open', 'full'])), (snapshot) => { live = snapshot.docs.map(norm); merge(); }, () => {});
+    // الكاش المحلي (IndexedDB) ممكن يفيه طلبات قديمة اتقفلت/اتلغت: منعرضش لقطة الكاش الأولى وننتظر أول رد من السيرفر (أو 4 ثواني، أو لو مفيش نت).
+    let serverSeen = false; let cachedLive = null;
+    const cacheTimer = setTimeout(() => { if (!serverSeen && cachedLive) { live = cachedLive; merge(); } }, 4000);
+    const u1 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('status', 'in', ['open', 'full'])), (snapshot) => {
+      const list = snapshot.docs.map(norm);
+      if (snapshot.metadata.fromCache && !serverSeen && navigator.onLine !== false) { cachedLive = list; return; }
+      if (!snapshot.metadata.fromCache) serverSeen = true;
+      live = list; merge();
+    }, () => {});
     const u2 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('userId', '==', user.uid)), (snapshot) => { mine = snapshot.docs.map(norm); merge(); }, () => {});
-    return () => { u1(); u2(); };
+    return () => { clearTimeout(cacheTimer); u1(); u2(); };
   }, [user, isAdmin]);
 
   useEffect(() => {
