@@ -66,13 +66,11 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
   const hit = list[0];
   const { t, d } = hit;
   const done = (final) => doneFor(t, final);
-  let variant = '';
-  try { variant = localStorage.getItem('tq_popup_v') || '1'; } catch (e) { /* ignore */ }
   const left = Math.max(0, WINDOW_MS - (now - ms(t)));
   const mm = Math.floor(left / 60000), ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
   const where = d == null ? 'في منطقتك' : d < 1 ? `${Math.round(d * 1000)} م منك` : `${d.toFixed(1)} كم منك`;
   const price = t.cost ? `${t.cost} ج.م` : 'السعر مفتوح';
-  if (variant === '1') return (
+  return (
     <div dir="rtl" className="fixed inset-0 z-[300] bg-slate-50 flex flex-col">
       <div className="relative">
         <TripRouteMap trip={t} heightClass="h-[46vh]" />
@@ -99,50 +97,6 @@ const NearbyRequestPopup = ({ user, realTrips = [], onOffer, userAreas = [] }) =
       </div>
     </div>
   );
-  if (variant === '2') return (
-    <div dir="rtl" className="fixed inset-x-0 top-3 z-[300] px-3 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-md rounded-2xl bg-white shadow-2xl border border-emerald-100 overflow-hidden">
-        <div className="h-1 bg-emerald-100"><div className="h-full bg-emerald-500" style={{ width: `${(left / WINDOW_MS) * 100}%` }} /></div>
-        <div className="p-3 flex gap-3">
-          <div className="w-28 shrink-0 rounded-xl overflow-hidden"><TripRouteMap trip={t} heightClass="h-28" /></div>
-          <div className="flex-1 min-w-0 text-right">
-            <div className="flex items-center justify-between">
-              <button aria-label="تجاهل" onClick={() => done()} className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center"><X size={12} /></button>
-              <span className="text-lg font-black text-emerald-600">{price}</span>
-            </div>
-            <p className="font-black text-sm text-slate-900 truncate mt-1"><span className="text-[10px] font-bold text-emerald-600 ml-1">من</span>{t.from}</p>
-            <p className="font-black text-sm text-slate-900 truncate"><span className="text-[10px] font-bold text-orange-500 ml-1">إلى</span>{t.to}</p>
-            <p className="text-[11px] font-bold text-slate-500 mt-1 flex items-center gap-2"><span className="flex items-center gap-1"><Clock size={11} />{t.time}</span><span>{where}</span></p>
-          </div>
-        </div>
-        <div className="px-3 pb-3 flex gap-2">
-          <button onClick={() => { done(true); onOffer(t); }} className="flex-1 h-10 rounded-xl bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-1"><Car size={14} /> قبول</button>
-          <button onClick={() => { done(true); onOffer(t, true); }} className="h-10 px-3 rounded-xl border border-amber-400 text-amber-600 font-black text-xs">اقترح سعر</button>
-          <button onClick={() => done()} className="h-10 px-3 rounded-xl bg-slate-100 text-slate-600 font-black text-xs">تجاهل</button>
-        </div>
-      </div>
-    </div>
-  );
-  return (
-    <div dir="rtl" className="fixed inset-x-0 bottom-24 z-[300] px-4 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-[#0b2a22] text-white p-4 shadow-2xl">
-        <div className="flex items-center justify-between mb-2">
-          <button aria-label="تجاهل" onClick={() => done()} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><X size={15} /></button>
-          <span className="text-xs font-black text-emerald-300 flex items-center gap-1"><MapPin size={13} /> راكب قريب منك · {d == null ? 'في منطقتك' : d < 1 ? `${Math.round(d * 1000)} م` : `${d.toFixed(1)} كم`}</span>
-        </div>
-        <div className="mb-2"><TripRouteMap trip={t} isDarkMode heightClass="h-28" /></div>
-        <div className="space-y-1 text-right">
-          <p className="font-black text-sm truncate"><span className="text-[10px] font-bold text-emerald-300 ml-1">من</span>{t.from}</p>
-          <p className="font-black text-sm truncate"><span className="text-[10px] font-bold text-orange-300 ml-1">إلى</span>{t.to}</p>
-        </div>
-        <p className="text-xs font-bold text-slate-300 text-right mt-0.5 flex items-center justify-end gap-2"><span>{t.cost ? `${t.cost} ج.م` : 'السعر مفتوح'}</span><span className="flex items-center gap-1"><Clock size={12} />{t.time}</span><span>{t.userName}</span></p>
-        <div className="grid grid-cols-2 gap-2 mt-3">
-          <button onClick={() => done()} className="h-11 rounded-xl bg-white/10 font-black text-sm">تجاهل</button>
-          <button onClick={() => { done(true); onOffer(t); }} className="h-11 rounded-xl bg-emerald-500 font-black text-sm flex items-center justify-center gap-1.5"><Car size={15} /> قبول</button>
-        </div>
-        <button onClick={() => { done(true); onOffer(t, true); }} className="w-full mt-2 h-10 rounded-xl border border-amber-400/50 text-amber-300 font-black text-xs">اقترح سعر تاني</button>
-      </div>
-    </div>
-  );
 };
+
 export default NearbyRequestPopup;
