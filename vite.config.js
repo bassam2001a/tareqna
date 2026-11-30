@@ -6,7 +6,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 // رقم الإصدار بيتقرأ من package.json ويظهر في التطبيق (مثال: v11)
 const vp = String(pkg.version).split('.')
-const major = vp[0] === '0' ? `0.${vp[1]}` : vp[0]
+const major = vp[0] === '0' ? String(pkg.version) : vp[0]
 
 export default defineConfig({
   plugins: [react()],
