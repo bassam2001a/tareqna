@@ -17,6 +17,17 @@ const TEXT = {
   areareq: (n, a) => ['راكب محتاج رحلة في منطقتك', `فيه طلب رحلة جديد من ${a}`],
 };
 
+// نص الإشعار حسب الإجراء. أي إجراء مش معروف أو ناقص (عملاء قدام) بيرجع للنص العام.
+const STATUS_ACTION = {
+  accept: (n, p) => ['تم قبول الطلب', `${n} قبل طلبك${p ? ` بسعر ${p} ج` : ''}`],
+  accept_original_price: (n, p) => ['تم قبول الطلب', `${n} قبل طلبك${p ? ` بسعر ${p} ج` : ''}`],
+  start_moving: (n) => ['في الطريق إليك', `${n} في الطريق`],
+  arrive: (n) => ['وصل نقطة الالتقاء', `${n} وصل نقطة الالتقاء`],
+  start_trip: (n) => ['بدأت الرحلة', `بدأت الرحلة مع ${n}`],
+  complete: (n) => ['الرحلة خلصت', `الرحلة مع ${n} خلصت، قيّم رحلتك`],
+  reject: (n) => ['تم رفض الطلب', `${n} رفض الطلب`],
+  cancel_request: (n) => ['تم إلغاء الطلب', `${n} ألغى الطلب`],
+};
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const enc = new TextEncoder();
@@ -102,12 +113,13 @@ export async function onRequestPost({ request, env }) {
     // لازم يكون فيه محادثة بينك وبين المستلم في صندوقك
     const ib = await getDoc(`inbox_${me}/${encodeURIComponent(chatId)}`, token);
     if (!ib || fv(ib.otherPersonId) !== to) return json({ error: 'no_chat' }, 403);
-    if (await limited(`${me}:${to}:${kind}`, kind === 'chat' ? 20 : 5)) return json({ ok: true, skipped: 'rate' });
+    const action = kind === 'status' && Object.prototype.hasOwnProperty.call(STATUS_ACTION, req.action) ? String(req.action) : '';
+    if (await limited(`${me}:${to}:${kind}:${action}`, kind === 'chat' ? 20 : 5)) return json({ ok: true, skipped: 'rate' });
     const toDoc = await getDoc(`khodni_maak_users/${to}`, token);
     const sub = fv(toDoc?.pushSub);
     if (!sub) return json({ ok: true, skipped: 'no_sub' });
-    const [title, bodyText] = TEXT[kind](myName);
-    const st = await sendOne(sub, { title, body: bodyText, tag: kind + ':' + chatId, kind, chatId }, env);
+    const [title, bodyText] = (action ? STATUS_ACTION[action] : TEXT[kind])(myName, (action === 'accept' || action === 'accept_original_price') && Number(req.price) > 0 && Number(req.price) < 100000 ? Math.round(Number(req.price)) : 0);
+    const st = await sendOne(sub, { title, body: bodyText, tag: kind + ':' + chatId + (action ? ':' + action : ''), kind, chatId }, env);
     return json({ ok: st === 201 || st === 200, status: st });
   }
 
