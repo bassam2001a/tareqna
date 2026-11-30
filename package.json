@@ -1,5 +1,5 @@
 {
-  "name": "khodnimaak",
+  "name": "tareqna",
   "private": true,
   "version": "0.28.2",
   "type": "module",
@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "firebase": "^10.8.0",
-    "geofire-common": "^6.0.0",
     "lucide-react": "^0.344.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"

@@ -109,24 +109,6 @@ export const safeMillis = (timestamp) => {
   return new Date(timestamp).getTime() || 0;
 };
 
-export const timeToMinutes = (timeStr) => {
-  if (!timeStr || typeof timeStr !== 'string') return 0;
-  const parts = timeStr.split(':');
-  if(parts.length !== 2) return 0;
-  return (parseInt(parts[0], 10) * 60) + parseInt(parts[1], 10);
-};
-
-export const isTripExpired = (dateStr, timeStr) => {
-  if (!dateStr || !timeStr) return false;
-  try {
-    const tripDateTime = new Date(`${dateStr}T${timeStr}`);
-    if (isNaN(tripDateTime.getTime())) return false;
-    const now = new Date();
-    const diffHours = (now.getTime() - tripDateTime.getTime()) / (1000 * 60 * 60);
-    return diffHours > 3; 
-  } catch(e) { return false; }
-};
-
 export const formatTripDateTime = (dateStr, timeStr) => {
   if (!dateStr || !timeStr || typeof timeStr !== 'string') return "موعد غير محدد";
   
