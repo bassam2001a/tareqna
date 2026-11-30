@@ -156,6 +156,23 @@ export default function App() {
   }, [stations]);
   const [myInbox, setMyInbox] = useState([]);
   const [rateSkip, setRateSkip] = useState(() => { try { return JSON.parse(localStorage.getItem('tq_rate_skip') || '[]'); } catch (e) { return []; } });
+  // عدّاد الرحلات المكتملة للسواق: القواعد بتمنع المستخدم يزوّد عدّاده بنفسه، فالطرف التاني (الراكب) هو اللي بيزوّده مرة واحدة لكل رحلة.
+  useEffect(() => {
+    if (!user || isGuest || !Array.isArray(myInbox)) return;
+    const c = myInbox.find(x => x && x.requestStatus === 'completed' && !x.isGroup && x.otherPersonId && x.otherPersonId !== 'system' && x.completedCycleId
+      && (Date.now() - Number(x.completedCycleId)) < 3 * 86400000 && String(x.countedCycle || '') !== String(x.completedCycleId)
+      && ((x.tripType === 'offer' || x.tripType === 'delivery') ? x.tripOwnerId !== user.uid : x.tripOwnerId === user.uid));
+    if (!c) return;
+    const key = 'tq_cnt_' + c.chatId + '_' + c.completedCycleId;
+    if (localStorage.getItem(key)) return;
+    try { localStorage.setItem(key, '1'); } catch (e) {}
+    (async () => {
+      try {
+        await setDoc(doc(db, `inbox_${user.uid}`, c.chatId), { countedCycle: c.completedCycleId }, { merge: true });
+        await updateDoc(doc(db, USERS_COLLECTION, c.otherPersonId), { completedTripsCount: increment(1) });
+      } catch (e) {}
+    })();
+  }, [myInbox, user, isGuest]);
   const [appSettings, setAppSettings] = useState({ logo: null, banners: [], bannerText: '' });
   
   const [notifications, setNotifications] = useState([]);
@@ -1001,9 +1018,6 @@ export default function App() {
         if (chatInfo.tripId && chatInfo.tripId !== 'system') { 
            try { 
              await updateDoc(doc(db, APP_COLLECTION_NAME, chatInfo.tripId), { status: 'completed' }); 
-             if(chatInfo.tripOwnerId && (chatInfo.tripType === 'offer' || chatInfo.tripType === 'delivery')) {
-                await updateDoc(doc(db, USERS_COLLECTION, chatInfo.tripOwnerId), { completedTripsCount: increment(1) });
-             }
            } catch(err) {} 
         }
       }
