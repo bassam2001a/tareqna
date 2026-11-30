@@ -10,6 +10,27 @@ service cloud.firestore {
     }
     function changedKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
+    // rating write from someone else: counter +1, exactly one appended review authored by the caller
+    // (stars 1..5, capped comment), and the stored average must equal the client's own formula
+    function validRatingUpdate() {
+      let oldR = resource.data.get('reviews', []);
+      let newR = request.resource.data.get('reviews', []);
+      let added = newR.removeAll(oldR);
+      let cnt = resource.data.get('ratingsCount', 0);
+      let oldRating = resource.data.get('rating', 0);
+      return changedKeys().hasOnly(['rating','ratingsCount','reviews'])
+        && request.resource.data.ratingsCount == cnt + 1
+        && newR.hasAll(oldR)
+        && added.size() == 1
+        && added[0].get('reviewerId', '') == request.auth.uid
+        && added[0].get('stars', 0) is int
+        && added[0].get('stars', 0) >= 1 && added[0].get('stars', 0) <= 5
+        && added[0].get('comment', '') is string && added[0].get('comment', '').size() <= 500
+        && added[0].get('createdAt', 0) <= request.time.toMillis()
+        && (request.resource.data.rating - (oldRating * cnt + added[0].get('stars', 0)) * 1.0 / (cnt + 1)) > -0.000001
+        && (request.resource.data.rating - (oldRating * cnt + added[0].get('stars', 0)) * 1.0 / (cnt + 1)) < 0.000001;
+    }
+
     // ---- users ----
     match /khodni_maak_users/{uid} {
       allow read: if signedIn();
@@ -29,26 +50,54 @@ service cloud.firestore {
             && !exists(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId))
             && existsAfter(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId))
             && getAfter(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId)).data.driverId == uid)
-        // other users: rating fields only (the completed-trips counter is no longer writable by other users)
-        || (member() && request.auth.uid != uid
-            && changedKeys().hasOnly(['rating','ratingsCount','reviews']));
+        // other users: one rating at a time — counter +1, exactly one appended review written by the caller,
+        // stars 1..5, and the average must equal exactly what the client computes
+        || (member() && request.auth.uid != uid && validRatingUpdate())
       allow delete: if isAdmin();
     }
 
     // ---- trips ----
+    // Non-owner writes are limited to exactly two real flows:
+    //  (a) an accepted participant cancels: their own member entry is removed and their seats come back (status back to open)
+    //  (b) the driver of a rider's request trip marks it completed (an in-progress chat on this trip must exist first)
+    function validJoinRestore() {
+      let oldM = resource.data.get('joinedMembers', []);
+      let newM = request.resource.data.get('joinedMembers', []);
+      let removed = oldM.removeAll(newM);
+      return changedKeys().hasOnly(['seats','status','joinedMembers'])
+        && request.resource.data.status == 'open'
+        && newM.removeAll(oldM).size() == 0
+        && removed.size() == 1
+        && removed[0].get('uid', '') == request.auth.uid
+        && request.resource.data.seats == resource.data.seats + removed[0].get('seats', 1);
+    }
+    function validTripComplete(tripId) {
+      let me = request.auth.uid;
+      let owner = resource.data.userId;
+      let chatId = me < owner ? me + '_' + owner : owner + '_' + me;
+      return changedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'completed'
+        && resource.data.status != 'completed'
+        && me != owner
+        && exists(/databases/$(database)/documents/$('inbox_' + me)/$(chatId))
+        && get(/databases/$(database)/documents/$('inbox_' + me)/$(chatId)).data.get('requestStatus', '') == 'in_progress_trip'
+        && get(/databases/$(database)/documents/$('inbox_' + me)/$(chatId)).data.get('tripId', '') == tripId;
+    }
     match /khodni_maak_trips/{tripId} {
       allow read: if signedIn();
       allow create: if member() && request.resource.data.userId == request.auth.uid;
       allow update: if isAdmin()
         || (member() && resource.data.userId == request.auth.uid)
-        || (member() && changedKeys().hasOnly(['seats','status','joinedMembers']));
+        || (member() && validJoinRestore())
+        || (member() && validTripComplete(tripId));
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
     }
 
     // ---- live driver location (separate from trip doc so it is not fanned out to every listener) ----
+    // get is public for the unauthenticated share page (REST fetch by trip id); listing stays closed so locations cannot be enumerated.
     match /tareqna_live/{tripId} {
       allow get: if true;
-      allow list: if signedIn();
+      allow list: if false;
       allow create: if member() && request.resource.data.userId == request.auth.uid
         && exists(/databases/$(database)/documents/khodni_maak_trips/$(tripId));
       allow update: if member() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
@@ -153,9 +202,22 @@ service cloud.firestore {
     }
 
     // ---- notifications / alerts ----
+    // a member may only notify someone else about a trip they own themselves (the new-trip alert flow)
+    function validNotification() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['userId','title','body','tripId','read','createdAt'])
+        && d.userId is string && d.userId != request.auth.uid
+        && d.title is string && d.title.size() <= 140
+        && d.body is string && d.body.size() <= 500
+        && d.read == false
+        && d.createdAt == request.time
+        && d.tripId is string
+        && exists(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId))
+        && get(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId)).data.userId == request.auth.uid;
+    }
     match /notifications/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
-      allow create: if member();
+      allow create: if member() && validNotification();
       allow update: if isAdmin() || (member() && resource.data.userId == request.auth.uid
                                      && changedKeys().hasOnly(['read']));
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
@@ -167,10 +229,37 @@ service cloud.firestore {
     }
 
     // ---- assistant knowledge ----
+    function validKnowledge() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['placeKeywords','correctedInfo','placeKey','status','submittedBy','submittedByName','supporters','supportCount','createdAt'])
+        && d.placeKeywords is string && d.placeKeywords.size() <= 200
+        && d.correctedInfo is string && d.correctedInfo.size() <= 2000
+        && d.placeKey is string && d.placeKey.size() <= 250
+        && d.submittedBy == request.auth.uid
+        && d.submittedByName is string && d.submittedByName.size() <= 100
+        && d.supporters is list && d.supporters.size() == 1 && d.supporters.hasOnly([request.auth.uid])
+        && d.supportCount == 1
+        && d.createdAt == request.time
+        && (d.status == 'pending' || (d.status == 'approved' && isAdmin()));
+    }
+    // one vote per member: supporters gains only the caller, count +1; the client's auto-approve
+    // (status -> approved with autoApproved/approvedAt) is part of the same update
+    function validKnowledgeVote() {
+      let oldS = resource.data.get('supporters', []);
+      let newS = request.resource.data.get('supporters', []);
+      return changedKeys().hasOnly(['supporters','supportCount','status','autoApproved','approvedAt'])
+        && newS.hasAll(oldS)
+        && ((newS.size() == oldS.size() && request.resource.data.supportCount == resource.data.supportCount)
+            || (newS.size() == oldS.size() + 1 && !oldS.hasAny([request.auth.uid]) && newS.hasAny([request.auth.uid])
+                && request.resource.data.supportCount == resource.data.supportCount + 1))
+        && (!changedKeys().hasAny(['status']) || (request.resource.data.status == 'approved' && resource.data.status == 'pending'))
+        && (!changedKeys().hasAny(['autoApproved']) || request.resource.data.autoApproved == true)
+        && (!changedKeys().hasAny(['approvedAt']) || request.resource.data.approvedAt == request.time);
+    }
     match /beso_knowledge_updates/{id} {
       allow read: if signedIn();
-      allow create: if member();
-      allow update: if isAdmin() || (member() && changedKeys().hasOnly(['supporters','supportCount']));
+      allow create: if member() && validKnowledge();
+      allow update: if isAdmin() || (member() && validKnowledgeVote());
       allow delete: if isAdmin();
     }
     match /beso_search_misses/{id} {
@@ -185,8 +274,10 @@ service cloud.firestore {
     }
 
     // ---- app settings / import pointer ----
+    // the login screen reads system/settings before sign-in; get stays open, listing stays closed
     match /system/{id} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow write: if isAdmin();
     }
     match /tareqna_config/{id} {
