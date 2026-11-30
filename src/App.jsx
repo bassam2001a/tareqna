@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
-import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
+import { collection, onSnapshot, doc, getDoc, getDocsFromServer, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
 import RatingScreen, { ratingKey } from './components/RatingScreen';
@@ -372,17 +372,17 @@ export default function App() {
     }
     let live = []; let mine = [];
     const merge = () => { const m = new Map(); live.forEach(t => m.set(t.id, t)); mine.forEach(t => m.set(t.id, t)); push([...m.values()]); };
-    // الكاش المحلي (IndexedDB) ممكن يفيه طلبات قديمة اتقفلت/اتلغت: منعرضش لقطة الكاش الأولى وننتظر أول رد من السيرفر (أو 4 ثواني، أو لو مفيش نت).
-    let serverSeen = false; let cachedLive = null;
-    const cacheTimer = setTimeout(() => { if (!serverSeen && cachedLive) { live = cachedLive; merge(); } }, 4000);
-    const u1 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('status', 'in', ['open', 'full'])), (snapshot) => {
-      const list = snapshot.docs.map(norm);
-      if (snapshot.metadata.fromCache && !serverSeen && navigator.onLine !== false) { cachedLive = list; return; }
+    // أول ظهور سريع: نعرض لقطة الكاش فوراً، وفي نفس الوقت بنجيب نسخة السيرفر بنفس الاستعلام (قراءة واحدة سريعة) عشان نشيل أي طلب قديم اتقفل/اتلغى خلال ~ثانية. بعد أول رد من السيرفر، لقطات الكاش المتأخرة بتتتجاهل. لو مفيش نت: الكاش بيفضل ظاهر (صح).
+    const q1 = query(collection(db, APP_COLLECTION_NAME), where('status', 'in', ['open', 'full']));
+    let serverSeen = false;
+    const u1 = onSnapshot(q1, (snapshot) => {
+      if (snapshot.metadata.fromCache && serverSeen) return;
       if (!snapshot.metadata.fromCache) serverSeen = true;
-      live = list; merge();
+      live = snapshot.docs.map(norm); merge();
     }, () => {});
+    getDocsFromServer(q1).then((snap) => { serverSeen = true; live = snap.docs.map(norm); merge(); }).catch(() => {});
     const u2 = onSnapshot(query(collection(db, APP_COLLECTION_NAME), where('userId', '==', user.uid)), (snapshot) => { mine = snapshot.docs.map(norm); merge(); }, () => {});
-    return () => { clearTimeout(cacheTimer); u1(); u2(); };
+    return () => { u1(); u2(); };
   }, [user, isAdmin]);
 
   useEffect(() => {
