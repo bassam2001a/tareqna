@@ -16,16 +16,22 @@ service cloud.firestore {
       allow create: if member() && request.auth.uid == uid
         && request.resource.data.isVerified == false
         && request.resource.data.completedTripsCount == 0
-        && !request.resource.data.keys().hasAny(['customBadge','rating','ratingsCount']);
+        && !request.resource.data.keys().hasAny(['customBadge','rating','ratingsCount','lastCompletionId']);
       allow update: if isAdmin()
         // owner: cannot touch trust fields
         || (member() && request.auth.uid == uid
-            && !changedKeys().hasAny(['isVerified','customBadge','completedTripsCount','rating','ratingsCount','reviews']))
-        // other users: only rating fields, or +1 completed trip
+            && !changedKeys().hasAny(['isVerified','customBadge','completedTripsCount','lastCompletionId','rating','ratingsCount','reviews']))
+        // owner: +1 completed trip only together with a brand-new completion record (same batch) that names this user as the driver
+        || (member() && request.auth.uid == uid
+            && changedKeys().hasOnly(['completedTripsCount','lastCompletionId'])
+            && request.resource.data.lastCompletionId is string
+            && request.resource.data.completedTripsCount == resource.data.completedTripsCount + 1
+            && !exists(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId))
+            && existsAfter(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId))
+            && getAfter(/databases/$(database)/documents/tareqna_completions/$(request.resource.data.lastCompletionId)).data.driverId == uid)
+        // other users: rating fields only (the completed-trips counter is no longer writable by other users)
         || (member() && request.auth.uid != uid
-            && changedKeys().hasOnly(['rating','ratingsCount','reviews','completedTripsCount'])
-            && (!changedKeys().hasAny(['completedTripsCount'])
-                || request.resource.data.completedTripsCount == resource.data.completedTripsCount + 1));
+            && changedKeys().hasOnly(['rating','ratingsCount','reviews']));
       allow delete: if isAdmin();
     }
 
@@ -66,6 +72,45 @@ service cloud.firestore {
         || (member() && changedKeys().hasOnly(['memberIds'])
             && (request.resource.data.memberIds.hasAll(resource.data.memberIds.removeAll([request.auth.uid]))));
       allow delete: if isAdmin() || (member() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // ---- completion ledger: one create-only record per completed ride cycle, written with the driver's +1 in one batch ----
+    function inboxDoc(uid, chat) { return get(/databases/$(database)/documents/$('inbox_' + uid)/$(chat)).data; }
+    match /tareqna_completions/{cid} {
+      allow read: if isAdmin() || (member() && (resource.data.driverId == request.auth.uid || resource.data.riderId == request.auth.uid));
+      allow create: if member() && validCompletion(cid, request.resource.data);
+      allow update, delete: if false;
+    }
+    function validCompletion(cid, d) {
+      let me = request.auth.uid;
+      let usersPath = /databases/$(database)/documents/khodni_maak_users;
+      return d.keys().hasOnly(['driverId','riderId','chatId','tripId','cycle','at'])
+        && d.driverId == me && d.riderId is string && d.riderId != me
+        && d.chatId is string && d.tripId is string && d.cycle is int && d.cycle > 0
+        && d.cycle <= request.time.toMillis() && d.at == request.time
+        && cid == d.chatId + '_' + string(d.cycle)
+        && d.chatId == (me < d.riderId ? me + '_' + d.riderId : d.riderId + '_' + me)
+        && exists(/databases/$(database)/documents/khodni_maak_users/$(d.riderId))
+        // the driver's own inbox says this ride cycle is completed for this trip and counterpart
+        && inboxDoc(me, d.chatId).requestStatus == 'completed'
+        && inboxDoc(me, d.chatId).completedCycleId == d.cycle
+        && inboxDoc(me, d.chatId).tripId == d.tripId
+        && inboxDoc(me, d.chatId).otherPersonId == d.riderId
+        // the counterpart's inbox agrees
+        && inboxDoc(d.riderId, d.chatId).requestStatus == 'completed'
+        && inboxDoc(d.riderId, d.chatId).completedCycleId == d.cycle
+        // the trip exists and "me" is really its driver (owner of an offer/delivery, or the counterpart of a rider request)
+        && exists(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId))
+        && ((inboxDoc(me, d.chatId).tripType in ['offer','delivery']
+              && inboxDoc(me, d.chatId).tripOwnerId == me
+              && get(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId)).data.userId == me)
+            || (inboxDoc(me, d.chatId).tripType == 'request'
+              && inboxDoc(me, d.chatId).tripOwnerId == d.riderId
+              && get(/databases/$(database)/documents/khodni_maak_trips/$(d.tripId)).data.userId == d.riderId))
+        // atomic with the counter: same batch bumps this user's counter by exactly 1 and names this record
+        && getAfter(/databases/$(database)/documents/khodni_maak_users/$(me)).data.lastCompletionId == cid
+        && getAfter(/databases/$(database)/documents/khodni_maak_users/$(me)).data.completedTripsCount
+           == get(/databases/$(database)/documents/khodni_maak_users/$(me)).data.completedTripsCount + 1;
     }
 
     // ---- stations ----
