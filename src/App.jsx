@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, updateProfile, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
-import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, query, where, getDocs, arrayUnion } from 'firebase/firestore';
+import { collection, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, serverTimestamp, increment, writeBatch, runTransaction, query, where, getDocs, arrayUnion } from 'firebase/firestore';
 import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
 import RatingScreen, { ratingKey } from './components/RatingScreen';
@@ -157,20 +157,31 @@ export default function App() {
   const [myInbox, setMyInbox] = useState([]);
   const [rateSkip, setRateSkip] = useState(() => { try { return JSON.parse(localStorage.getItem('tq_rate_skip') || '[]'); } catch (e) { return []; } });
   // عدّاد الرحلات المكتملة للسواق: القواعد بتمنع المستخدم يزوّد عدّاده بنفسه، فالطرف التاني (الراكب) هو اللي بيزوّده مرة واحدة لكل رحلة.
+  const countingRef = React.useRef(new Set());
   useEffect(() => {
     if (!user || isGuest || !Array.isArray(myInbox)) return;
     const c = myInbox.find(x => x && x.requestStatus === 'completed' && !x.isGroup && x.otherPersonId && x.otherPersonId !== 'system' && x.completedCycleId
       && (Date.now() - Number(x.completedCycleId)) < 3 * 86400000 && String(x.countedCycle || '') !== String(x.completedCycleId)
       && ((x.tripType === 'offer' || x.tripType === 'delivery') ? x.tripOwnerId !== user.uid : x.tripOwnerId === user.uid));
     if (!c) return;
-    const key = 'tq_cnt_' + c.chatId + '_' + c.completedCycleId;
-    if (localStorage.getItem(key)) return;
-    try { localStorage.setItem(key, '1'); } catch (e) {}
+    const key = c.chatId + '_' + c.completedCycleId;
+    if (countingRef.current.has(key)) return;
+    countingRef.current.add(key);
     (async () => {
       try {
-        await setDoc(doc(db, `inbox_${user.uid}`, c.chatId), { countedCycle: c.completedCycleId }, { merge: true });
-        await updateDoc(doc(db, USERS_COLLECTION, c.otherPersonId), { completedTripsCount: increment(1) });
-      } catch (e) {}
+        // معاملة واحدة: القراءة والعلامة والزيادة ينجحوا مع بعض أو يفشلوا مع بعض، وأي جهاز تاني بيشوف العلامة.
+        const inboxRef = doc(db, `inbox_${user.uid}`, c.chatId);
+        const drvRef = doc(db, USERS_COLLECTION, c.otherPersonId);
+        await runTransaction(db, async (tx) => {
+          const [ib, dv] = await Promise.all([tx.get(inboxRef), tx.get(drvRef)]);
+          if (!ib.exists() || !dv.exists()) return;
+          const ibd = ib.data();
+          if (ibd.requestStatus !== 'completed' || String(ibd.completedCycleId) !== String(c.completedCycleId)) return;
+          if (String(ibd.countedCycle || '') === String(c.completedCycleId)) return;
+          tx.update(drvRef, { completedTripsCount: (Number(dv.data().completedTripsCount) || 0) + 1 });
+          tx.update(inboxRef, { countedCycle: c.completedCycleId });
+        });
+      } catch (e) { countingRef.current.delete(key); }
     })();
   }, [myInbox, user, isGuest]);
   const [appSettings, setAppSettings] = useState({ logo: null, banners: [], bannerText: '' });
