@@ -1057,7 +1057,7 @@ export default function App() {
       await setDoc(doc(db, `inbox_${user.uid}`, chatId), updateDataMe, { merge: true });
       if (chatInfo.otherPersonId && !chatInfo.isGroup && chatInfo.otherPersonId !== 'system') { 
         await setDoc(doc(db, `inbox_${chatInfo.otherPersonId}`, chatId), updateDataOther, { merge: true }); 
-        sendPush({ kind: actionType === 'request' ? 'join' : 'status', ...(actionType === 'request' ? {} : { action: actionType }), to: chatInfo.otherPersonId, chatId });
+        sendPush({ kind: actionType === 'request' ? 'join' : 'status', ...(actionType === 'request' ? {} : { action: actionType }), ...((actionType === 'accept' || actionType === 'accept_original_price') ? { price: actionType === 'accept_original_price' ? originalPriceVal : (proposedPriceVal || originalPriceVal) } : {}), to: chatInfo.otherPersonId, chatId });
       }
       await addDoc(collection(db, `chats_${chatId}`), { text: systemText, senderId: 'system', isSystem: true, createdAt: serverTimestamp() });
       
