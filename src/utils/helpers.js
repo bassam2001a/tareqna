@@ -54,6 +54,16 @@ export const getDistanceKm = (lat1, lon1, lat2, lon2) => {
 };
 
 // استخراج إحداثيات أي مكان أو موقف (سواء مسجلة صراحة أو من رابط جوجل ماب أو من اسم المنطقة)
+// أقرب منطقة مدعومة لإحداثيات معينة (تحديد المنطقة تلقائيًا من اللوكيشن)
+export const nearestSupportedArea = (lat, lon) => {
+  let closest = null; let min = Infinity;
+  for (const [name, [aLat, aLon]] of Object.entries(SUPPORTED_AREAS_COORDS)) {
+    const d = getDistanceKm(lat, lon, aLat, aLon);
+    if (d < min) { min = d; closest = name; }
+  }
+  return closest;
+};
+
 export const getPlaceCoords = (itemOrName, fallbackSeed = 0) => {
   if (!itemOrName) return [30.0444, 31.2357];
 
