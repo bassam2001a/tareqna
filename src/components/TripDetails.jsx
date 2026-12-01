@@ -62,6 +62,24 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
           <span className="text-xs font-black px-3 py-1.5 rounded-full bg-[#dcebe5] text-[#0b4f3c] flex items-center gap-1">{(!isParcel && Number(trip.seats) > 0) ? `${trip.seats} ${Number(trip.seats) === 1 ? 'كرسي' : 'كراسي'}` : getSeatsText(trip.seats, trip.category)}</span>
         </div>
 
+        {price && !isParcel && (
+          <div className={`rounded-2xl border p-4 ${card}`}>
+            <p className={`text-[11px] font-bold ${sub} mb-2`}>تقسيمة الرحلة</p>
+            <div className="flex items-center justify-between gap-2 text-sm font-black flex-wrap">
+              <span>الكرسي: {price} ج</span>
+              {Number(trip.seats) > 1 && <span>الكراسي الفاضية: {trip.seats}</span>}
+              {Number(trip.seats) > 1 && <span className="text-emerald-700 dark:text-emerald-400">لو اكتملت: {Number(price) * Number(trip.seats)} ج</span>}
+            </div>
+            <p className={`text-[11px] font-bold mt-2 ${sub}`}>السواق بيحدد سعر الكرسي، والتطبيق بيحسب نصيب كل راكب على عدد كراسيه.</p>
+          </div>
+        )}
+
+        {trip.recurring && (
+          <div className="rounded-2xl px-3.5 py-3 bg-indigo-50/70 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 text-xs font-bold flex items-center justify-between gap-2">
+            <span>رحلة ثابتة بتتكرر أسبوعيًا في نفس الموعد.</span>
+          </div>
+        )}
+
         <div className="rounded-2xl px-3.5 py-3 bg-emerald-50/60 text-emerald-800 text-xs font-bold flex items-center justify-between gap-2">
           <span>الرقم والاسم الكامل يظهروا بعد قبول الطلب. الدفع كاش للسواق.</span>
           <Lock size={15} className="shrink-0" />
