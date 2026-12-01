@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL_PLACES_COORDS } from '../utils/helpers';
 import {
   Bell, MapPin, MapPinned, Search, ArrowUpDown, Home, Briefcase, GraduationCap, Plus, Car, ChevronRight, ChevronLeft,
-  SlidersHorizontal, CalendarDays, BusFront, Package, Users, X, Lock, Share2,
+  SlidersHorizontal, CalendarDays, BusFront, Package, Users, X, Lock, Share2, Repeat,
 } from 'lucide-react';
 import TripCard from './TripCard';
 import BesoAssistantModal from './BesoAssistantModal';
-import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { collection, addDoc, doc, updateDoc, query, where, onSnapshot } from 'firebase/firestore';
+import { db, USERS_COLLECTION } from '../firebase';
 import { SUPPORTED_AREAS, normalizeArabic } from '../App';
 
 const toTs = (t) => { try { return new Date(`${t.date}T${t.time || '00:00'}`).getTime(); } catch (e) { return 0; } };
@@ -27,6 +27,13 @@ const fmtTime = (hhmm) => {
   return `${h % 12 === 0 ? 12 : h % 12}:${pad(m || 0)} ${h < 12 ? 'ص' : 'م'}`;
 };
 const initials = (n) => (n || 'م').split(' ').slice(0, 2).map(w => w.charAt(0)).join(' ');
+const DAY_LABELS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+// أقرب تاريخ قادم (من النهاردة) بيوافق واحد من أيام المشوار الثابت
+const nextCommuteDate = (days) => {
+  const d = new Date();
+  for (let i = 0; i < 8; i++) { if ((days || []).includes(d.getDay())) return ymd(d); d.setDate(d.getDate() + 1); }
+  return ymd(new Date());
+};
 
 const nearestArea = (lat, lng) => {
   let best = null, bd = 25;
@@ -118,6 +125,19 @@ const RiderHome = ({
   const [filters, setFilters] = useState({ verified: false, females: false, ac: false });
   const [showFilters, setShowFilters] = useState(false);
   const [beso, setBeso] = useState(false);
+  const [myAlerts, setMyAlerts] = useState([]);
+  const [showCommuteEdit, setShowCommuteEdit] = useState(false);
+  const [commuteDraft, setCommuteDraft] = useState(null);
+  const [commutePicker, setCommutePicker] = useState(null); // 'from' | 'to' جوه محرر المشوار الثابت
+
+  // طرقك المفضلة: تنبيهات الخطوط المحفوظة (trip_alerts) بتتتابع لحظيًا
+  useEffect(() => {
+    if (!user || isGuest) { setMyAlerts([]); return undefined; }
+    const q = query(collection(db, 'trip_alerts'), where('userId', '==', user.uid), where('active', '==', true));
+    return onSnapshot(q, (snap) => setMyAlerts(snap.docs.map(d => ({ id: d.id, ...d.data() }))), () => {});
+  }, [user, isGuest]);
+
+  const commute = userData?.commute && userData.commute.from && userData.commute.to ? userData.commute : null;
 
   const places = userData?.savedPlaces || {};
   const savedList = [
@@ -167,8 +187,39 @@ const RiderHome = ({
     if (isGuest || !user) return triggerToast('سجل دخولك الأول علشان التنبيهات تشتغل');
     const f = from || userAreas[0];
     if (!f || !to) return triggerToast('اختار من فين ورايح فين الأول');
+    if (myAlerts.some(a => areaMatch(a.from, f) && areaMatch(a.to, to))) return triggerToast('التنبيه متفعل على الخط ده بالفعل');
     try { await addDoc(collection(db, 'trip_alerts'), { userId: user.uid, userName: user.displayName || userData?.name || 'مستخدم', from: f, to, category: 'travel', createdAt: new Date(), active: true }); triggerToast('تمام، هنبلغك أول ما رحلة تظهر على الخط ده'); }
     catch (e) { triggerToast('حصل خطأ أثناء تفعيل التنبيه'); }
+  };
+  const removeAlert = async (a) => {
+    try { await updateDoc(doc(db, 'trip_alerts', a.id), { active: false }); triggerToast('اتوقف التنبيه على الخط ده'); }
+    catch (e) { triggerToast('حصل خطأ'); }
+  };
+
+  // مشوارك الثابت (شغل/جامعة): بيتحفظ على الحساب وبيعمل تنبيه على الخط تلقائي
+  const openCommuteEdit = () => {
+    setCommuteDraft(commute ? { label: commute.label || 'الشغل', from: commute.from, to: commute.to, days: [...(commute.days || [])], time: commute.time || '' } : { label: 'الشغل', from: '', to: '', days: [], time: '' });
+    setShowCommuteEdit(true);
+  };
+  const saveCommute = async () => {
+    const d = commuteDraft;
+    if (!d || !d.from || !d.to) return triggerToast('حدد خط المشوار: من فين لفين');
+    if (!d.days.length) return triggerToast('اختار أيام المشوار في الأسبوع');
+    if (!d.time) return triggerToast('حدد وقت التحرك');
+    try {
+      await updateDoc(doc(db, USERS_COLLECTION, user.uid), { commute: { label: d.label, from: d.from, to: d.to, days: d.days, time: d.time } });
+      if (!myAlerts.some(a => areaMatch(a.from, d.from) && areaMatch(a.to, d.to))) {
+        try { await addDoc(collection(db, 'trip_alerts'), { userId: user.uid, userName: user.displayName || userData?.name || 'مستخدم', from: d.from, to: d.to, category: 'travel', createdAt: new Date(), active: true }); } catch (e) { /* ignore */ }
+      }
+      setShowCommuteEdit(false);
+      triggerToast('اتحفظ مشوارك الثابت، وهنبلغك بأي رحلة على الخط ده');
+    } catch (e) { triggerToast('حصل خطأ أثناء الحفظ'); }
+  };
+  const postCommute = (mode) => {
+    if (!commute) return;
+    const dt = nextCommuteDate(commute.days);
+    if (mode === 'offer') onPost && onPost('offer', commute.from, commute.to, { time: commute.time, date: dt, recurring: true, recurDays: commute.days });
+    else onPost && onPost('request', commute.from, commute.to, { time: commute.time, date: dt });
   };
   const swap = () => { setFrom(to); setTo(from); };
 
@@ -292,12 +343,60 @@ const RiderHome = ({
 
       <button onClick={go} className="w-full h-14 rounded-2xl bg-[#0b6b52] text-white font-black text-lg mt-3 flex items-center justify-center gap-2 shadow-sm"><Search size={18} /> ابحث عن رحلة</button>
 
+      {from && to && !isGuest && !myAlerts.some(a => areaMatch(a.from, from) && areaMatch(a.to, to)) && (
+        <button onClick={setAlert} className="w-full mt-2 h-11 rounded-2xl bg-white border border-slate-200 text-sm font-black flex items-center justify-center gap-2 text-slate-700">
+          <Bell size={15} className="text-emerald-700" /> بلّغني بأي رحلة على خط {from} ← {to}
+        </button>
+      )}
+
       <div className="flex gap-2 mt-3 flex-wrap">
         <button onClick={() => { setViewMode('list'); setHomeCategory('parcel'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Package size={13} /> توصيل</button>
         <button onClick={() => { setViewMode('list'); setHomeCategory('stations'); }} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><BusFront size={13} /> مواقف مصر</button>
         <button onClick={() => setViewMode('map')} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><MapPinned size={13} /> الخريطة</button>
         {onOpenGroups && !isGuest && <button onClick={onOpenGroups} className="px-4 h-10 rounded-full bg-white border border-slate-200 text-xs font-black flex items-center gap-1.5"><Users size={13} /> المجموعات</button>}
       </div>
+
+      {!isGuest && (
+        <div className="mt-4 rounded-3xl bg-white border border-slate-200 p-4 shadow-sm">
+          <div className="flex items-center justify-between mb-1.5">
+            <button onClick={openCommuteEdit} className="text-xs font-black text-emerald-800">{commute ? 'تعديل' : 'حدده دلوقتي'}</button>
+            <h3 className="font-black text-slate-900 flex items-center gap-1.5">مشوارك الثابت <Repeat size={15} className="text-emerald-700" /></h3>
+          </div>
+          {commute ? (
+            <>
+              <p className="text-sm font-black text-slate-800 text-right">{commute.from} ← {commute.to}</p>
+              <p className="text-xs font-bold text-slate-500 text-right mt-0.5">{commute.label ? `${commute.label} · ` : ''}{[...commute.days].sort((a, b) => a - b).map(d => DAY_LABELS[d]).join('، ')} · {fmtTime(commute.time)}</p>
+              <div className="flex gap-2 mt-3">
+                <button onClick={() => { setFrom(commute.from); setTo(commute.to); go(); }} className="flex-1 h-10 rounded-xl bg-[#0b6b52] text-white text-sm font-black">دور على رحلة</button>
+                <button onClick={() => postCommute('request')} className="flex-1 h-10 rounded-xl bg-white border border-slate-300 text-sm font-black">اطلبه كراكب</button>
+                <button onClick={() => postCommute('offer')} className="flex-1 h-10 rounded-xl bg-white border border-emerald-600 text-emerald-800 text-sm font-black">انشره كسواق</button>
+              </div>
+            </>
+          ) : (
+            <button onClick={openCommuteEdit} className="w-full text-right">
+              <p className="text-xs font-bold text-slate-500 leading-relaxed">مشوار شغلك أو جامعتك بيتكرر كل أسبوع؟ حدده مرة واحدة، وهندورلك عليه ونبلغك بأي رحلة على الخط.</p>
+            </button>
+          )}
+        </div>
+      )}
+
+      {!isGuest && myAlerts.length > 0 && (
+        <div className="mt-5">
+          <h3 className="font-black text-slate-900 mb-2 text-right">طرقك المفضلة</h3>
+          <div className="space-y-2">
+            {myAlerts.map(a => (
+              <div key={a.id} className="rounded-2xl bg-white border border-slate-200 p-3.5 flex items-center gap-3">
+                <button onClick={() => removeAlert(a)} className="h-9 px-3 rounded-xl border border-slate-300 text-xs font-black text-rose-600 shrink-0">إيقاف</button>
+                <button onClick={() => { setFrom(a.from); setTo(a.to); go(); }} className="flex-1 min-w-0 text-right">
+                  <span className="block font-black text-sm truncate">{a.from} ← {a.to}</span>
+                  <span className="block text-xs font-bold text-slate-500">هنبلغك بأي رحلة جديدة على الخط ده</span>
+                </button>
+                <Bell size={15} className="text-emerald-700 shrink-0" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* أماكنك المحفوظة مخفية من الرئيسية بطلب بسام، والبيانات والتعديل لسه من الحساب */}
       {false && !isGuest && (
@@ -374,6 +473,43 @@ const RiderHome = ({
 
       {picker && <AreaPicker title={picker === 'from' ? 'من فين؟' : 'رايح فين؟'} value={picker === 'from' ? from : to} onPick={(a) => { picker === 'from' ? setFrom(a) : setTo(a); setPicker(null); }} onNoArea={(l) => triggerToast && triggerToast('مفيش منطقة مدعومة قريبة من ' + (l || 'المكان ده'))} onClose={() => setPicker(null)} />}
       {beso && <BesoAssistantModal stations={stations} links={links} transit={transit} isDarkMode={isDarkMode} onClose={() => setBeso(false)} userAreas={userAreas} user={user} isAdmin={isAdmin} />}
+
+      {showCommuteEdit && commuteDraft && (
+        <div className="fixed inset-0 z-[300] bg-slate-950/60 flex items-end" onClick={() => setShowCommuteEdit(false)}>
+          <div dir="rtl" onClick={e => e.stopPropagation()} className="bg-white w-full max-h-[85dvh] rounded-t-3xl p-4 overflow-y-auto">
+            <div className="flex items-center justify-between mb-3">
+              <button aria-label="إغلاق" onClick={() => setShowCommuteEdit(false)} className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center"><X size={16} /></button>
+              <h3 className="font-black text-lg">مشوارك الثابت</h3>
+            </div>
+            <div className="flex gap-2 mb-3">
+              {['الشغل', 'الجامعة', 'مشوار تاني'].map(l => (
+                <button key={l} onClick={() => setCommuteDraft(d => ({ ...d, label: l }))} className={`flex-1 h-10 rounded-xl text-xs font-black border ${commuteDraft.label === l ? 'bg-[#0b6b52] text-white border-[#0b6b52]' : 'bg-white text-slate-700 border-slate-200'}`}>{l}</button>
+              ))}
+            </div>
+            <div className="space-y-2 mb-3">
+              <button onClick={() => setCommutePicker('from')} className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 flex items-center gap-3 text-right">
+                <MapPin size={16} className="text-emerald-700 shrink-0" />
+                <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-500">من</span><span className={`block font-black text-sm truncate ${commuteDraft.from ? 'text-slate-900' : 'text-slate-400'}`}>{commuteDraft.from || 'اختار مكان التحرك'}</span></span>
+              </button>
+              <button onClick={() => setCommutePicker('to')} className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 flex items-center gap-3 text-right">
+                <MapPin size={16} className="text-orange-500 shrink-0" />
+                <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-slate-500">إلى</span><span className={`block font-black text-sm truncate ${commuteDraft.to ? 'text-slate-900' : 'text-slate-400'}`}>{commuteDraft.to || 'اختار الوجهة'}</span></span>
+              </button>
+            </div>
+            <p className="text-[11px] font-black text-slate-500 mb-1.5 text-right">أيام المشوار في الأسبوع</p>
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {DAY_LABELS.map((l, d) => (
+                <button key={d} onClick={() => setCommuteDraft(prev => ({ ...prev, days: prev.days.includes(d) ? prev.days.filter(x => x !== d) : [...prev.days, d] }))} className={`px-3.5 py-2 rounded-full text-xs font-black border ${commuteDraft.days.includes(d) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>{l}</button>
+              ))}
+            </div>
+            <p className="text-[11px] font-black text-slate-500 mb-1.5 text-right">وقت التحرك</p>
+            <input type="time" value={commuteDraft.time} onChange={e => setCommuteDraft(d => ({ ...d, time: e.target.value }))} className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-black outline-none mb-4" />
+            <button onClick={saveCommute} className="w-full h-12 rounded-2xl bg-[#0b6b52] text-white font-black">احفظ المشوار</button>
+            <p className="text-[11px] font-bold text-slate-400 mt-2 text-center">هنفعّل تنبيه تلقائي على الخط ده، تقدر توقفه من طرقك المفضلة.</p>
+          </div>
+        </div>
+      )}
+      {commutePicker && <AreaPicker title={commutePicker === 'from' ? 'المشوار من فين؟' : 'المشوار رايح فين؟'} value={commutePicker === 'from' ? commuteDraft.from : commuteDraft.to} onPick={(a) => { setCommuteDraft(d => (commutePicker === 'from' ? { ...d, from: a } : { ...d, to: a })); setCommutePicker(null); }} onNoArea={(l) => triggerToast && triggerToast('مفيش منطقة مدعومة قريبة من ' + (l || 'المكان ده'))} onClose={() => setCommutePicker(null)} />}
     </div>
   );
 };
