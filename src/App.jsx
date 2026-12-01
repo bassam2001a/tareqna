@@ -5,10 +5,10 @@ import RequestsScreen from './components/RequestsScreen';
 import GroupsScreen from './components/GroupsScreen';
 import RatingScreen, { ratingKey } from './components/RatingScreen';
 import DriverDashboard from './components/DriverDashboard';
-import { Loader2, ChevronRight, Car, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { Loader2, ChevronRight, Car, User, Home, CheckCircle2, Plus, X, Lock, MapPin, Bell, Search, Check, Route, ChevronDown, ChevronUp, Sparkles, LocateFixed } from 'lucide-react';
 
 import { auth, db, APP_COLLECTION_NAME, USERS_COLLECTION, STATIONS_COLLECTION, LINKS_COLLECTION, ADMINS_COLLECTION } from './firebase';
-import { safeMillis, useEgyptianLocation } from './utils/helpers';
+import { safeMillis, useEgyptianLocation, nearestSupportedArea } from './utils/helpers';
 import { sendPush, pushSupported, isIosNotInstalled, enablePush } from './utils/push';
 import { askLocation, permAsked, markPermAsked, locState } from './utils/perm';
 import { alertUser, setUnreadBadge, askNotifyPermissionOnce } from './utils/notify';
@@ -117,6 +117,9 @@ export default function App() {
   const [userAreas, setUserAreas] = useState(getInitialAreas);
   const [tempSelectedAreas, setTempSelectedAreas] = useState(getInitialAreas);
   const [userArea, setUserArea] = useState(() => getInitialAreas().join('، '));
+  // وضع تحديد المنطقة: تلقائي من اللوكيشن المفتوح (افتراضي لما مفيش اختيار يدوي محفوظ) أو يدوي
+  const [areaAuto, setAreaAuto] = useState(() => { try { const v = localStorage.getItem('khodnimaak_area_auto'); if (v !== null) return v === '1'; return getInitialAreas().length === 0; } catch (e) { return true; } });
+  const [autoLocating, setAutoLocating] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [alertMsg, setAlertMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -279,6 +282,52 @@ export default function App() {
   };
 
   const { getMyCity, isLocating, locationError } = useEgyptianLocation();
+
+  // تطبيق المناطق المكتشفة تلقائيًا على كل الفلاتر والتخزين المحلي (نفس تأثير التأكيد اليدوي)
+  const applyDetectedAreas = (areas) => {
+    const clean = (areas || []).filter(Boolean);
+    setUserAreas(clean); setTempSelectedAreas(clean); setUserArea(clean.join('، '));
+    setFilterFrom(clean.length === 1 ? clean[0] : '');
+    try { localStorage.setItem('khodnimaak_areas_list', JSON.stringify(clean)); localStorage.setItem('khodnimaak_area', clean.join('، ')); } catch (e) { /* ignore */ }
+    if (user && !isGuest) { try { updateDoc(doc(db, USERS_COLLECTION, user.uid), { preferredArea: clean.join('، '), preferredAreas: clean }); } catch (e) { /* ignore */ } }
+  };
+
+  // تحديد المنطقة تلقائيًا من موقع الجهاز: أقرب منطقة مدعومة للإحداثيات (بدون شبكة)
+  const detectAreaAuto = (silent = false) => new Promise((resolve) => {
+    if (!navigator.geolocation) { if (!silent) triggerToast('متصفحك لا يدعم تحديد الموقع'); return resolve(false); }
+    if (!silent) setAutoLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setAutoLocating(false);
+        try { localStorage.setItem('tareqna_last_loc', JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() })); } catch (e) { /* ignore */ }
+        const city = nearestSupportedArea(p.coords.latitude, p.coords.longitude);
+        if (!city) { if (!silent) triggerToast('لم نتمكن من مطابقة منطقتك'); return resolve(false); }
+        applyDetectedAreas([city]);
+        setAreaAuto(true);
+        try { localStorage.setItem('khodnimaak_area_auto', '1'); } catch (e) { /* ignore */ }
+        if (!silent) triggerToast(`منطقتك اتحددت تلقائيًا من موقعك: ${city} `);
+        resolve(true);
+      },
+      () => { setAutoLocating(false); if (!silent) triggerToast('الموقع مش متاح، فعّله من إعدادات الجهاز أو اختار يدويًا'); resolve(false); },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+    );
+  });
+
+  // في الوضع التلقائي: اعرض آخر موقع متخزن فورًا، وبعدها حدّث من الجهاز لو الإذن مسموح (بدون سؤال جديد)
+  useEffect(() => {
+    if (!areaAuto) return undefined;
+    try {
+      const cached = JSON.parse(localStorage.getItem('tareqna_last_loc') || 'null');
+      if (cached && Date.now() - cached.t < 30 * 60000) {
+        const city = nearestSupportedArea(cached.lat, cached.lng);
+        if (city && getInitialAreas().length === 0) { setUserAreas([city]); setUserArea(city); }
+      }
+    } catch (e) { /* ignore */ }
+    let alive = true;
+    locState().then(st => { if (alive && st === 'granted') detectAreaAuto(true); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let unsubUserDoc = null;
@@ -477,6 +526,9 @@ export default function App() {
       localStorage.setItem('khodnimaak_hide_area_modal', 'true');
     }
 
+    // التأكيد من المودال = اختيار يدوي، وبنوقف الوضع التلقائي
+    setAreaAuto(false);
+    try { localStorage.setItem('khodnimaak_area_auto', '0'); } catch (e) { /* ignore */ }
     setShowAreaModal(false);
     triggerToast(cleanAreas.length > 0 ? `تم تحديد منطقتك: ${joinedAreas} ` : 'تم عرض جميع المناطق ');
     if (user && !isGuest) {
@@ -1177,6 +1229,17 @@ export default function App() {
             <p className={`${textSecondary} text-xs font-bold mb-3 leading-relaxed`}>
               يمكنك اختيار <span className="text-emerald-500 font-black">منطقة واحدة أو أكثر</span> لعرض الرحلات المتاحة والمارة بها، ثم اضغط تأكيد:
             </p>
+
+            <button
+              type="button"
+              onClick={async () => { const ok = await detectAreaAuto(false); if (ok) setShowAreaModal(false); }}
+              disabled={autoLocating}
+              className="w-full mb-3 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60"
+            >
+              {autoLocating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
+              {autoLocating ? 'بنحدد مكانك...' : 'حدد منطقتي تلقائيًا من موقعي'}
+            </button>
+            <p className={`${textSecondary} text-[11px] font-bold mb-2 text-center`}>أو اختار يدويًا:</p>
             
             <div className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border mb-3 ${bgInput}`}>
                <Search size={18} className="text-slate-400 shrink-0" />
@@ -1289,7 +1352,7 @@ export default function App() {
           >
             <MapPin size={17} className="text-emerald-500 shrink-0" />
             <span className="flex-1 min-w-0 leading-tight">
-              <span className={`block text-xs font-medium ${textSecondary}`}>منطقتك</span>
+              <span className={`flex items-center gap-1 text-xs font-medium ${textSecondary}`}>{areaAuto && <LocateFixed size={11} className="text-emerald-500" />}{areaAuto ? 'منطقتك تلقائيًا من موقعك' : 'منطقتك'}</span>
               <span className={`block text-sm font-black truncate ${textPrimary}`}>
                 {userAreas.length > 0 ? userAreas.join('، ') : 'جميع المناطق'}
               </span>
@@ -1639,6 +1702,14 @@ export default function App() {
                   </div>
                 </div>
 
+                {newTrip.category === 'travel' && Number(newTrip.cost) > 0 && (
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-xs font-bold text-slate-600 dark:text-slate-300 text-right">
+                    {newTrip.type === 'offer'
+                      ? <>تقسيمة الرحلة: الكرسي بـ <span className="text-emerald-700 dark:text-emerald-400 font-black">{newTrip.cost} ج</span>{Number(newTrip.seats) > 1 ? <> · لو الـ {newTrip.seats} كراسي اتملوا هتقبض <span className="text-emerald-700 dark:text-emerald-400 font-black">{Number(newTrip.cost) * Number(newTrip.seats)} ج</span></> : null}</>
+                      : <>هتدفع <span className="text-emerald-700 dark:text-emerald-400 font-black">{Number(newTrip.cost) * Number(newTrip.seats || 1)} ج</span> إجمالي {Number(newTrip.seats) > 1 ? `(${newTrip.seats} كراسي × ${newTrip.cost} ج)` : 'للكرسي'} كاش للسواق</>}
+                  </div>
+                )}
+
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-800 p-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                    التواصل داخل التطبيق فقط، ولا يظهر رقم هاتفك لأي حد.
                 </div>
@@ -1753,7 +1824,7 @@ export default function App() {
         <RiderHome user={user} userData={userData} isGuest={isGuest} isAdmin={isAdmin} isDarkMode={isDarkMode} realTrips={realTrips.filter(t => !t.groupId)}
           stations={stations} links={links} transit={transit} openChatFromTrip={openChatFromTrip} onOpenPublicProfile={(uid) => setPublicProfileUserId(uid)}
           triggerToast={triggerToast} setHomeCategory={setHomeCategory} setViewMode={setViewMode}
-          onPost={(type, f, t) => { setNewTrip(n => ({ ...n, category: 'travel', type: type || n.type, from: f || n.from, to: t || n.to })); setShowAddModal(true); }}
+          onPost={(type, f, t, extra) => { setNewTrip(n => ({ ...n, category: 'travel', type: type || n.type, from: f || n.from, to: t || n.to, ...(extra || {}) })); setShowAddModal(true); }}
           onOpenNotifications={() => setShowNotificationsModal(true)} unread={notifications.filter(n => !n.read).length}
           onOpenProfile={() => setActiveTab('profile')} onOpenArea={openAreaModalWithSync} onOpenGroups={() => setShowGroups(true)} onLogin={forceLoginScreen}
           userAreas={userAreas} version={String(__APP_VERSION__)} logo={appSettings?.logo || null} />
