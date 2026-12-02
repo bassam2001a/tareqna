@@ -93,10 +93,9 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
     }
 
-    // ---- live driver location (separate from trip doc so it is not fanned out to every listener) ----
-    // get is public for the unauthenticated share page (REST fetch by trip id); listing stays closed so locations cannot be enumerated.
+    // ---- live driver location: signed-in members only. Public viewers never read this doc; they read the per-token relay below. ----
     match /tareqna_live/{tripId} {
-      allow get: if true;
+      allow get: if member();
       allow list: if false;
       allow create: if member() && request.resource.data.userId == request.auth.uid
         && exists(/databases/$(database)/documents/khodni_maak_trips/$(tripId));
@@ -104,11 +103,47 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.userId == request.auth.uid);
     }
 
-    // ---- public trip-share links (read one doc by its long random token; no listing) ----
+    // ---- public trip-share links ----
+    // A link works only while ALL hold: not expired (server clock), not revoked by the owner, and the owner's inbox record for that chat is still an active trip
+    // (accepted / moving / arrived / in_progress_trip). Completion or cancellation therefore ends access on the server, whatever the client does.
+    function activeStatus(owner, chat) {
+      return exists(/databases/$(database)/documents/$('inbox_' + owner)/$(chat))
+        && get(/databases/$(database)/documents/$('inbox_' + owner)/$(chat)).data.get('requestStatus', '') in ['accepted', 'moving', 'arrived', 'in_progress_trip'];
+    }
+    function shareLive(s) {
+      return s.get('revoked', false) == false
+        && s.expiresAt > request.time.toMillis()
+        && activeStatus(s.ownerUid, s.get('chatId', 'none'));
+    }
     match /tareqna_share/{token} {
-      allow get: if true;
-      allow create: if member() && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if member() && resource.data.ownerUid == request.auth.uid;
+      allow get: if (member() && resource.data.ownerUid == request.auth.uid) || shareLive(resource.data);
+      allow list: if false;
+      allow create: if member() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerUid','tripId','chatId','from','to','name','createdAt','expiresAt','revoked','fromLat','fromLng','toLat','toLng'])
+        && request.resource.data.get('revoked', false) == false
+        && request.resource.data.expiresAt > request.time.toMillis()
+        && request.resource.data.expiresAt <= request.time.toMillis() + 8 * 3600000 + 300000
+        && get(/databases/$(database)/documents/$('inbox_' + request.auth.uid)/$(request.resource.data.get('chatId', 'none'))).data.get('tripId', '') == request.resource.data.tripId
+        && activeStatus(request.auth.uid, request.resource.data.get('chatId', 'none'));
+      // owner can only revoke (revoked: true) or shorten; never extend or edit the record
+      allow update: if member() && resource.data.ownerUid == request.auth.uid
+        && changedKeys().hasOnly(['revoked','expiresAt'])
+        && request.resource.data.expiresAt <= resource.data.expiresAt;
+      allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // location relay for a share link (only point the public viewer can read). Written by the sharer's app while the link is live.
+    match /tareqna_share_live/{token} {
+      allow get: if shareLive(get(/databases/$(database)/documents/tareqna_share/$(token)).data);
+      allow list: if false;
+      allow create, update: if member()
+        && get(/databases/$(database)/documents/tareqna_share/$(token)).data.ownerUid == request.auth.uid
+        && shareLive(get(/databases/$(database)/documents/tareqna_share/$(token)).data)
+        && request.resource.data.keys().hasOnly(['lat','lng','acc','ts'])
+        && request.resource.data.lat is number && request.resource.data.lng is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180;
+      allow delete: if member() && get(/databases/$(database)/documents/tareqna_share/$(token)).data.ownerUid == request.auth.uid;
     }
 
     // ---- groups (work / university / compound) ----

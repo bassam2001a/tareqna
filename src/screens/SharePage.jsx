@@ -23,19 +23,22 @@ export default function SharePage({ token }) {
     let dead = false;
     const run = async () => {
       const sh = await get(`tareqna_share/${token}`).catch(() => null);
-      if (dead) return; setShare(sh);
-      if (sh && sh.tripId) { const lv = await get(`tareqna_live/${sh.tripId}`).catch(() => null); if (!dead) setLive(lv); }
+      if (dead) return;
+      // الوصول انتهى (وقت / إلغاء / الرحلة خلصت): السيرفر بيرفض القراءة، فنمسح كل حاجة من الشاشة
+      if (!sh || (sh.expiresAt && Date.now() > sh.expiresAt)) { setShare(prev => (prev ? 'ended' : null)); setLive(null); setRoute(null); tick(n => n + 1); return; }
+      setShare(sh);
+      const lv = await get(`tareqna_share_live/${token}`).catch(() => null); if (!dead) setLive(lv);
       tick(n => n + 1);
     };
     run(); const i = setInterval(run, 10000);
     return () => { dead = true; clearInterval(i); };
   }, [token]);
   useEffect(() => {
-    if (!share || !Number.isFinite(share.fromLat) || route) return;
+    if (!share || share === 'ended' || !Number.isFinite(share.fromLat) || route) return;
     fetch(`https://router.project-osrm.org/route/v1/driving/${share.fromLng},${share.fromLat};${share.toLng},${share.toLat}?overview=full&geometries=geojson`).then(r => r.json()).then(j => { const c = j?.routes?.[0]?.geometry?.coordinates; setRoute(c ? c.map(([x, y]) => [y, x]) : []); }).catch(() => setRoute([]));
   }, [share]);
   useEffect(() => {
-    if (!ready || !el.current || !share) return;
+    if (!ready || !el.current || !share || share === 'ended') return;
     const L = window.L;
     if (!map.current) {
       setTimeout(() => { map.current && map.current.invalidateSize(); }, 800); setTimeout(() => { map.current && map.current.invalidateSize(); }, 3000);
@@ -58,6 +61,7 @@ export default function SharePage({ token }) {
   const ended = share && share.expiresAt && Date.now() > share.expiresAt;
   const age = live && live.ts ? Math.max(0, Math.round((Date.now() - live.ts) / 1000)) : null;
   const status = !share ? '' : ended ? 'المشاركة انتهت' : age === null ? 'لسه مفيش موقع مباشر' : age < 120 ? 'موقع مباشر الآن' : `آخر موقع من ${Math.round(age / 60)} دقيقة`;
+  if (share === 'ended') return <div dir="rtl" className="p-8 text-center"><p className="font-black text-lg">المشاركة انتهت</p><p className="text-sm text-slate-500 mt-1">الرحلة خلصت أو صاحبها وقف المشاركة.</p></div>;
   if (share === undefined) return <div dir="rtl" className="p-8 text-center font-bold text-slate-500">جاري التحميل...</div>;
   if (share === null) return <div dir="rtl" className="p-8 text-center"><p className="font-black text-lg">اللينك ده مش شغال</p><p className="text-sm text-slate-500 mt-1">يمكن اتمسح أو غلط.</p></div>;
   return (
