@@ -22,6 +22,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import ChatModal from './components/ChatModal';
 import { resumeShareRelays } from './utils/shareLink';
 import LiveTrackerBar from './components/LiveTrackerBar';
+import FairPriceHint from './components/FairPriceHint';
 import VerifyModal from './components/VerifyModal'; 
 import AdminPanel from './components/AdminPanel';   
 import StationModal from './components/StationModal'; 
@@ -1703,6 +1704,8 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                <FairPriceHint trip={newTrip} onUse={(c) => setNewTrip({ ...newTrip, cost: String(c) })} />
 
                 {newTrip.category === 'travel' && Number(newTrip.cost) > 0 && (
                   <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-xs font-bold text-slate-600 dark:text-slate-300 text-right">
