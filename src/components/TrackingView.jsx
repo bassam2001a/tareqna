@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { ChevronRight, Share2, Car, Loader2, MapPinOff, Clock, Siren, ShieldCheck, Phone, MessageCircle, BadgeCheck } from 'lucide-react';
 import { db, auth, APP_COLLECTION_NAME, USERS_COLLECTION, LIVE_COLLECTION } from '../firebase';
-import { createShareLink } from '../utils/shareLink';
+import { createShareLink, revokeAllShares, activeShareTokens } from '../utils/shareLink';
 import { locState, LOC_HELP } from '../utils/perm';
 import { ensureSoftTiles, resolvePlace } from './TripRouteMap';
 
@@ -203,9 +203,12 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
   const ageText = ageSec === null ? '' : ageSec < 60 ? 'من لحظات' : `من ${Math.round(ageSec / 60)} دقيقة`;
   const firstName = (data?.otherPersonName || 'الكابتن').split(' ')[0];
   const primary = primaryFor(isActualDriver, st);
+  const [sharing, setSharing] = useState(() => activeShareTokens().length > 0);
+  const stopShare = async () => { await revokeAllShares(); setSharing(false); };
   const share = async () => {
     let link = null;
     try { link = await createShareLink(data); } catch (e) { link = null; }
+    if (link) setSharing(true);
     const text = `أنا الآن في رحلة عبر (طريقنا).\nمسار الرحلة: ${trip ? `${trip.from} ← ${trip.to}` : (data?.tripInfo || '')}\nللاطمئنان عليّ، تابع رحلتي لحظة بلحظة${link ? ':\n' + link : '، يرجى المتابعة.'}`;
     if (navigator.share) navigator.share(link ? { title: 'مشاركة الرحلة للأمان', text, url: link } : { title: 'مشاركة الرحلة للأمان', text }).catch(() => {});
     else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
@@ -262,6 +265,7 @@ export default function TrackingView({ data, isActualDriver, onClose, onShare, o
         {loc && <p className={`text-[11px] font-black mt-2 ${fresh ? 'text-emerald-700' : 'text-amber-700'}`}>{fresh ? 'موقع مباشر' : 'آخر موقع'} {ageText}</p>}
         <div className="grid grid-cols-2 gap-2 mt-3">
           <button onClick={share} className="h-12 rounded-xl border border-slate-200 text-slate-800 font-black text-sm flex items-center justify-center gap-2"><Share2 size={16} /> شارك الرحلة</button>
+          {sharing && <button onClick={stopShare} className="col-span-2 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-black text-sm">إيقاف مشاركة الرحلة</button>}
           <button onClick={() => setSos(true)} className="h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 font-black text-sm flex items-center justify-center gap-2"><Siren size={16} /> طوارئ</button>
         </div>
         {primary && <button disabled={busy} onClick={() => run(primary[0])} className="w-full h-13 py-3.5 mt-3 rounded-2xl bg-[#0b4f3c] text-white font-black text-base disabled:opacity-60">{busy ? 'ثانية...' : primary[1]}</button>}
