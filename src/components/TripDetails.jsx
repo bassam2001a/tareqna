@@ -2,6 +2,7 @@ import { useState } from 'react';
 import TripRouteMap, { fmtDuration } from './TripRouteMap';
 import { ChevronRight, ShieldCheck, Star, Car, Lock, MessageCircle, MapPin, Share2, Package } from 'lucide-react';
 import { formatTripDateTime, getSeatsText } from '../utils/helpers';
+import { fairSeatPrice, judgePrice } from '../utils/fairPrice';
 
 const fmtT = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); if (Number.isNaN(h)) return hhmm; return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
 const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, liveCarModel, liveCarColor, onClose, onRequest, onOpenProfile, onShare }) => {
@@ -9,6 +10,8 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
   if (!trip) return null;
   const price = trip.cost || trip.price || trip.fare || null;
   const isParcel = trip.category === 'parcel';
+  const fair = (!isParcel && info) ? fairSeatPrice(info.distanceKm, trip.seats) : null;
+  const verdict = fair ? judgePrice(price, fair) : null;
   const closed = trip.status === 'completed' || trip.status === 'full';
   const card = isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
   const sub = isDarkMode ? 'text-slate-400' : 'text-slate-500';
@@ -71,6 +74,17 @@ const TripDetails = ({ trip, isDarkMode, isOwner, liveRating, liveVerified, live
               {Number(trip.seats) > 1 && <span className="text-emerald-700 dark:text-emerald-400">لو اكتملت: {Number(price) * Number(trip.seats)} ج</span>}
             </div>
             <p className={`text-[11px] font-bold mt-2 ${sub}`}>السواق بيحدد سعر الكرسي، والتطبيق بيحسب نصيب كل راكب على عدد كراسيه.</p>
+          </div>
+        )}
+
+        {fair && (
+          <div className={`rounded-2xl border p-4 ${card}`}>
+            <p className={`text-[11px] font-bold ${sub} mb-2`}>تقسيم تكلفة المشوار</p>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-lg font-black">{fair.fair} ج للكرسي</span>
+              {verdict && <span className={`text-xs font-black px-3 py-1.5 rounded-full ${verdict.tone === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{verdict.text}</span>}
+            </div>
+            <p className={`text-[11px] font-bold mt-2 leading-relaxed ${sub}`}>المشوار حوالي {fair.km} كم، تكلفته التقريبية {fair.total} ج (بنزين واستهلاك) على {fair.people} أفراد بالسواق. المعقول من {fair.low} لـ {fair.high} ج. ده تقدير للمساعدة، والاتفاق النهائي بينك وبين السواق.</p>
           </div>
         )}
 
