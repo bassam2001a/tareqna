@@ -20,6 +20,7 @@ import MapPicker from './components/MapPicker';
 import { ALL_PLACES_COORDS } from './utils/helpers';
 import ProfileScreen from './screens/ProfileScreen';
 import ChatModal from './components/ChatModal';
+import { resumeShareRelays } from './utils/shareLink';
 import LiveTrackerBar from './components/LiveTrackerBar';
 import VerifyModal from './components/VerifyModal'; 
 import AdminPanel from './components/AdminPanel';   
@@ -336,6 +337,7 @@ export default function App() {
         if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
         if (currentUser) {
           setUser(currentUser);
+          if (!currentUser.isAnonymous) setTimeout(() => { try { resumeShareRelays(); } catch (e) { /* ignore */ } }, 1500);
           if (currentUser.isAnonymous) { 
             setIsGuest(true); 
             setUserData(null); 
